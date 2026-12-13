@@ -132,6 +132,10 @@ them to every link we share ourselves, so posts can be told apart:
 | `utm_medium` | What kind of link | `post`, `comment`, `video`, `readme`, `profile`, `release-notes` |
 | `utm_campaign` | Why we posted it | `launch`, `v0-1-6`, or the guide's name |
 
+Short links (`public/_redirects`) do this for us and look clean: `oreyard.suraniharsh.com/discord`
+(`discord` / `profile`), `/github` (`readme`), `/reddit` (`post`), `/youtube` (`video`), `/x` (`profile`).
+Add a line there for a new place.
+
 Lowercase, words joined by `-`, the same words every time. Ad click IDs (`gclid`, `fbclid`…) are read too,
 if we ever run ads. The **Attribution** report then shows which posts led to downloads.
 
