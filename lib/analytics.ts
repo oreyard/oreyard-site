@@ -7,7 +7,9 @@ import { site } from "@/lib/site"
  */
 export const analytics = {
   // Umami Cloud's "Oreyard" website (account oreyard@suraniharsh.com). Not secret: it is in every page.
-  websiteId: process.env.UMAMI_WEBSITE_ID ?? "3b99d545-bb99-4566-9593-2250589388d4",
+  // `npm run dev` leaves it out: there is no Worker to answer /m/* there.
+  websiteId:
+    process.env.NODE_ENV === "production" ? (process.env.UMAMI_WEBSITE_ID ?? "3b99d545-bb99-4566-9593-2250589388d4") : "",
   script: "/m/s.js",
   host: `${site.url}/m`,
   /** Only the real site counts; a copy on localhost or a preview address never does. */
