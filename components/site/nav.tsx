@@ -56,8 +56,9 @@ export function Nav() {
         highlightColor="#5fc655"
         highlightTextColor="#06150a"
         collapse="auto"
-        // The open menu on a phone covers the page's big heading: make it nearly solid so its links read.
-        className="data-[panel]:[--pn-surface:rgb(20_21_26/0.96)]!"
+        // On a phone the pill only wraps the logo and the menu button; the menu opens wider than it.
+        // The open menu covers the page's big heading: make it nearly solid so its links read.
+        className="data-[collapsed]:w-auto! data-[collapsed]:gap-2! [--pn-panel-w:min(16rem,calc(100vw-24px))] data-[panel]:[--pn-surface:rgb(20_21_26/0.96)]!"
       />
       <StarBorder
         as={Link}
