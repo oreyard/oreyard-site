@@ -2,11 +2,12 @@ import { site } from "@/lib/site"
 
 /**
  * The visit counter: Umami Cloud, reached through this site's own address (worker/index.js).
- * Until a website ID is set nothing is loaded, so local builds and tests never count.
+ * Only the real address counts (`domain`); set UMAMI_WEBSITE_ID="" at build time to leave the counter out.
  * Every event and its details are listed in ANALYTICS.md: keep that file and this code in step.
  */
 export const analytics = {
-  websiteId: process.env.UMAMI_WEBSITE_ID ?? "",
+  // Umami Cloud's "Oreyard" website (account oreyard@suraniharsh.com). Not secret: it is in every page.
+  websiteId: process.env.UMAMI_WEBSITE_ID ?? "3b99d545-bb99-4566-9593-2250589388d4",
   script: "/m/s.js",
   host: `${site.url}/m`,
   /** Only the real site counts; a copy on localhost or a preview address never does. */

@@ -1,6 +1,7 @@
 # Analytics
 
-The website counts visits with [Umami Cloud](https://umami.is) (free Hobby plan). This file is the plan:
+The website counts visits with [Umami Cloud](https://umami.is) (free Hobby plan, account
+`oreyard@suraniharsh.com`, US data region). This file is the plan:
 what we want to learn, what is counted for it, and how to read the numbers. Change the code and this
 file together.
 
@@ -80,7 +81,8 @@ every month, and does not store the address. The privacy page says the same in p
   and the visitor's browser only talks to this site.
 - `lib/analytics.ts`: settings, and `track()`, the only way the site sends an event.
 - `app/layout.tsx`: the tracker tags. Speed (`data-performance`) and script errors (`data-errors`) are on.
-- The website ID comes from `UMAMI_WEBSITE_ID` at build time, with the real one as the default.
+- The website ID is in `lib/analytics.ts` (Umami Cloud account `oreyard@suraniharsh.com`, website "Oreyard");
+  `UMAMI_WEBSITE_ID` at build time overrides it, and an empty value leaves the counter out.
 
 ## Set up in Umami (once)
 
