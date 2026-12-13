@@ -3,8 +3,10 @@
 import { ArrowDownToLine, ArrowUpRight, Terminal } from "lucide-react"
 import { useState } from "react"
 
+import LightRays from "@/components/LightRays"
+import RubberSegment from "@/components/RubberSegment"
+import StarBorder from "@/components/StarBorder"
 import { Button } from "@/components/ui/button"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { CopyCommand } from "@/components/site/copy-command"
 import { LinuxIcon, WindowsIcon } from "@/components/site/brand"
 import { useOs } from "@/lib/browser"
@@ -45,23 +47,30 @@ export function Download(props: Props) {
   const [tab, setTab] = useState<string | undefined>(undefined)
   const shown = tab ?? (os === "windows" ? "windows" : "linux")
   return (
-    <section id="download" aria-labelledby="download-title" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-24 sm:px-8 sm:py-28">
-      <Tabs value={shown} onValueChange={setTab}>
-        <div className="mb-12 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-          <div className="flex flex-col gap-4">
-            <p className="font-mono text-[12px] tracking-wide text-muted-foreground">DOWNLOAD</p>
-            <h2 id="download-title" className="text-[clamp(2.4rem,5.6vw,4.75rem)] leading-[1] font-medium tracking-[-0.04em]">
-              Get Oreyard.
-            </h2>
-          </div>
-          <TabsList className="h-11 rounded-full p-1">
-            <TabsTrigger value="windows" className="h-9 gap-2 rounded-full px-4">
-              <WindowsIcon className="size-3.5" /> Windows
-            </TabsTrigger>
-            <TabsTrigger value="linux" className="h-9 gap-2 rounded-full px-4">
-              <LinuxIcon className="size-3.5" /> Linux
-            </TabsTrigger>
-          </TabsList>
+    <section id="download" aria-labelledby="download-title" className="relative isolate scroll-mt-20 overflow-hidden">
+      {/* Green light falls on the download, from above. */}
+      <div className="absolute inset-x-0 top-0 -z-10 h-[520px] opacity-60 [mask-image:linear-gradient(#000,transparent)]">
+        <LightRays raysOrigin="top-center" raysColor="#7fdc6a" raysSpeed={0.6} lightSpread={0.9} rayLength={1.4} intensity={0.55} fadeDistance={0.9} saturation={0.9} followMouse mouseInfluence={0.08} />
+      </div>
+      <div className="mx-auto max-w-6xl px-5 py-28 sm:px-8 sm:py-36">
+        <div className="mb-14 flex flex-col items-center gap-6 text-center">
+          <h2 id="download-title" className="text-[clamp(2.6rem,6vw,5rem)] leading-[1] font-semibold tracking-[-0.045em]">
+            Get Oreyard.
+          </h2>
+          <RubberSegment
+            aria-label="System"
+            items={[
+              { value: "windows", label: "Windows", icon: <WindowsIcon className="size-3.5" /> },
+              { value: "linux", label: "Linux", icon: <LinuxIcon className="size-3.5" /> },
+            ]}
+            value={shown}
+            onChange={setTab}
+            size="md"
+            trackColor="rgb(255 255 255 / 0.06)"
+            thumbColor="rgb(255 255 255 / 0.14)"
+            textColor="#9aa59f"
+            activeTextColor="#f2f5f2"
+          />
         </div>
 
         {(["windows", "linux"] as const).map((system) => {
@@ -69,9 +78,9 @@ export function Download(props: Props) {
           const app = system === "windows" ? props.windows : props.linux
           const cli = system === "windows" ? props.cliWindows : props.cliLinux
           return (
-            <TabsContent key={system} value={system} className="grid gap-10 lg:grid-cols-[1fr_1.25fr] lg:gap-16">
+            <div key={system} hidden={system !== shown} className="grid gap-10 lg:grid-cols-[1fr_1.25fr] lg:gap-16">
               <div className="flex flex-col justify-end">
-                <div className="flex size-16 items-center justify-center rounded-2xl border bg-card">
+                <div className="flex size-16 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04]">
                   <Icon className="size-7" />
                 </div>
                 <h3 className="mt-8 text-[clamp(1.8rem,3vw,2.5rem)] leading-tight font-medium tracking-[-0.03em]">
@@ -82,12 +91,23 @@ export function Download(props: Props) {
                   {app && <> · {megabytes(app.size)}</>}
                 </p>
                 <div className="mt-8 flex flex-wrap items-center gap-3">
-                  <Button asChild size="lg" className="h-12 gap-2.5 rounded-full px-6 text-[15px] glow-green hover:bg-primary hover:brightness-110">
-                    <a href={app?.url ?? props.releaseUrl}>
+                  <StarBorder
+                    as="a"
+                    href={app?.url ?? props.releaseUrl}
+                    color="#d9ffc9"
+                    trailColor="#8be35c"
+                    duration={4}
+                    radius={999}
+                    hover="brighten"
+                    backgroundColor="#5fc655"
+                    textColor="#06150a"
+                    className="glow-green"
+                  >
+                    <span className="flex h-12 items-center gap-2.5 px-6 text-[15px] font-medium">
                       <ArrowDownToLine className="size-[18px]" />
                       {system === "windows" ? "Download the installer" : "Download the AppImage"}
-                    </a>
-                  </Button>
+                    </span>
+                  </StarBorder>
                   <Button asChild variant="ghost" size="lg" className="h-12 gap-1.5 rounded-full px-4 text-muted-foreground hover:text-foreground">
                     <a href={props.releaseUrl} target="_blank" rel="noreferrer">
                       What&rsquo;s new <ArrowUpRight className="size-4" />
@@ -101,7 +121,7 @@ export function Download(props: Props) {
                 </p>
               </div>
 
-              <div className="overflow-hidden rounded-[20px] border bg-card">
+              <div className="overflow-hidden rounded-[20px] border border-white/[0.08] bg-[#0c100f]/90 backdrop-blur">
                 {system === "windows" ? (
                   <Row label="Installer">
                     <Pill href={app?.url}>
@@ -142,10 +162,10 @@ export function Download(props: Props) {
                   <span className="text-[13px] text-muted-foreground">Not yet</span>
                 </Row>
               </div>
-            </TabsContent>
+            </div>
           )
         })}
-      </Tabs>
+      </div>
     </section>
   )
 }
