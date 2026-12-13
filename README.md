@@ -1,28 +1,78 @@
 # Oreyard website
 
-The website for [Oreyard](https://github.com/oreyard/oreyard), the app that runs a Minecraft world
-for your friends on your own PC.
+The website for [Oreyard](https://github.com/oreyard/oreyard), the free app that runs a Minecraft Java
+server for your friends on your own PC. It will live at **https://oreyard.suraniharsh.com**.
+
+The hero is Oreyard's own window building itself round the pixel land, and inside it is a working copy of
+the app to click around in. Below it: how it works, features, guides, questions and downloads.
 
 Built with Next.js, Tailwind CSS, [shadcn/ui](https://ui.shadcn.com) and [React Bits](https://reactbits.dev).
-The site is exported as plain static files.
+The site is exported as plain static files (`out/`), so any static host can serve it.
 
 ```sh
 npm install
-npm run dev      # http://localhost:3000
-npm run build    # static site in out/
+npm run dev        # http://localhost:3000 (open it as localhost, not 127.0.0.1)
+npm run build      # static site in out/
 npm run lint
+npm run indexnow   # after the site is online: tells Bing and others what changed
 ```
 
-The download buttons read the newest release from GitHub when the site is built, so rebuild it after a
-release.
+## Pages
+
+| Page | What it is |
+|---|---|
+| `/` | Home: the app copy, how it works, features, guides, questions |
+| `/download` | Windows and Linux downloads, what a PC needs, the command line, every version |
+| `/learn` | Guides about Minecraft servers (one page each, from `content/learn/`) |
+| `/guide` | How to use Oreyard, from installing to closing it |
+| `/faq` | Every question and answer |
+| `/changelog` | Release notes, read from GitHub (also as RSS at `/changelog/feed.xml`) |
+| `/privacy` | What the site and the app send, and what they never send |
+| `/invite` | Shows a friend how to join a world (kept out of search) |
+
+## Release data
+
+Versions, downloads and release notes are read live from GitHub's API when the site is built. Nothing is
+kept in the repo. Rebuild after every release. GitHub allows 60 requests an hour without a token; set
+`GITHUB_TOKEN` (read-only, no scopes needed) in the build environment to avoid running out.
+
+## Search
+
+- `lib/seo.ts`: titles, descriptions, canonical links and share data for each page (`pageMeta`), and the
+  structured data (JSON-LD) Google and others read: the app, the organisation, FAQs, articles, breadcrumbs.
+- `lib/facts.ts`: plain facts about Oreyard, used by `/llms.txt` and `/llms-full.txt`. Keep them true to the
+  latest release.
+- `app/og/[name]/`: the share picture of each page (`/og/<page>.png`, 1200×630), drawn when the site is built.
+- `app/sitemap.ts`, `app/robots.ts`, `app/manifest.ts`, `public/.well-known/security.txt`, `public/_headers`.
+- Search Console and Bing site codes: set `GOOGLE_SITE_VERIFICATION` and `BING_SITE_VERIFICATION` when building.
+
+### Writing a guide
+
+Add a Markdown file to `content/learn/`. Its name is the page's address. It starts with:
+
+```md
+---
+title: How much RAM does a Minecraft server need?
+description: One or two sentences, about 150 characters, shown in search results.
+short: RAM for a server
+keywords: minecraft server ram, how much ram for minecraft server
+updated: 2026-12-14
+---
+```
+
+Add `lang: hi` for a guide in Hindi. Start with a short paragraph that answers the question. A
+`## Questions` section at the end (each question a `###` heading) becomes FAQ data for search engines. Then
+add the guide to a group in `lib/learn.ts`.
 
 ## Where things are
 
-- `app/`: the page, its layout and the global styles.
-- `components/site/`: the page's sections (hero, how it works, features, download, FAQ…).
-- `components/ui/`: shadcn/ui components.
-- `components/*.tsx`: React Bits components.
+- `app/`: the pages, their layout and the global styles.
+- `components/site/`: the sections (hero, how it works, features, download, FAQ…).
+- `components/site/app/`: the working copy of Oreyard inside the hero.
+- `components/ui/`: shadcn/ui components. `components/*.tsx`: React Bits components.
+- `content/learn/`: the guides. `lib/`: site details, releases, guides, search data.
 - `public/shots/`: photos of the app. `public/art/`: the pixel land and the little people, drawn by the app's own code.
+- `assets/`: pictures used only while building (the share picture background).
 
 ## Licences
 
