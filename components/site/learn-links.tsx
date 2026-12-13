@@ -15,14 +15,14 @@ export function LearnLinks() {
             New to Minecraft servers? Start here.
           </h2>
         </div>
-        <Link href="/learn" className="text-[15px] text-muted-foreground transition-colors hover:text-foreground">
+        <Link href="/learn" data-track="home-all-guides" className="text-[15px] text-muted-foreground transition-colors hover:text-foreground">
           All guides →
         </Link>
       </div>
       <ul className="grid gap-px overflow-hidden rounded-2xl bg-white/[0.07] ring-1 ring-white/[0.07] sm:grid-cols-2 lg:grid-cols-3">
         {list.map((a) => (
           <li key={a.slug} className="bg-background">
-            <Link href={`/learn/${a.slug}`} className="group flex h-full flex-col gap-2 p-6 transition-colors hover:bg-white/[0.03]">
+            <Link href={`/learn/${a.slug}`} data-track="home-guide" className="group flex h-full flex-col gap-2 p-6 transition-colors hover:bg-white/[0.03]">
               <span className="text-[17px] leading-snug font-medium tracking-[-0.01em]">{a.title}</span>
               <span className="text-[14px] leading-relaxed text-muted-foreground">{a.description}</span>
               <span className="mt-auto pt-3 font-mono text-[12px] text-foreground/45">

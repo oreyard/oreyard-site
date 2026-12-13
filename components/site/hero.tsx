@@ -33,6 +33,7 @@ function Words({ version, releaseUrl, links }: Props) {
         href={releaseUrl}
         target="_blank"
         rel="noreferrer"
+        data-track="hero-release"
         className="pointer-events-auto group mb-5 inline-flex sm:mb-7 items-center gap-2 rounded-full bg-white/[0.06] py-1 pr-3 pl-1 text-[13px] text-foreground/80 ring-1 ring-white/10 backdrop-blur-md transition hover:bg-white/10"
       >
         <span className="rounded-full bg-primary px-2 py-0.5 font-pixel text-[11px] text-primary-foreground">{version ? `v${version}` : "NEW"}</span>
@@ -53,9 +54,9 @@ function Words({ version, releaseUrl, links }: Props) {
 
       {/* Side by side even on phones, so the words stay above the land. */}
       <div className="pointer-events-auto mt-6 flex flex-wrap items-center justify-center gap-2 sm:mt-8 sm:gap-3">
-        <DownloadButton links={links} />
+        <DownloadButton links={links} track="hero-download" />
         <Button asChild variant="ghost" size="lg" className="h-12 gap-2.5 rounded-full px-5 text-[15px] text-foreground/80 hover:bg-white/10 hover:text-foreground">
-          <a href={site.github} target="_blank" rel="noreferrer">
+          <a href={site.github} target="_blank" rel="noreferrer" data-track="hero-github">
             <GitHubIcon className="size-[18px]" />
             <span className="sm:hidden">GitHub</span>
             <span className="hidden sm:inline">Source on GitHub</span>
