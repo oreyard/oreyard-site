@@ -105,6 +105,8 @@
   body {
     font-feature-settings: "ss01", "cv11";
     text-rendering: optimizeLegibility;
+    /* Nothing may make a phone scroll sideways. "clip", not "hidden": it keeps sticky parts working. */
+    overflow-x: clip;
   }
   ::selection {
     background: rgb(95 198 85 / 0.32);
