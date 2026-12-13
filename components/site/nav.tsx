@@ -56,6 +56,8 @@ export function Nav() {
         highlightColor="#5fc655"
         highlightTextColor="#06150a"
         collapse="auto"
+        // The open menu on a phone covers the page's big heading: make it nearly solid so its links read.
+        className="data-[panel]:[--pn-surface:rgb(20_21_26/0.96)]!"
       />
       <StarBorder
         as={Link}
