@@ -26,7 +26,8 @@ const PAGES: Record<string, [eyebrow: string, title: string]> = {
 
 function pages() {
   const all = { ...PAGES }
-  for (const a of articles()) all[`learn-${a.slug}`] = [a.lang === "hi" ? "सीखें" : "LEARN", a.title]
+  // Hindi titles use their Latin-letter part: the picture maker can't join Devanagari letters.
+  for (const a of articles()) all[`learn-${a.slug}`] = a.lang === "hi" ? ["LEARN · IN HINDI", a.title.split(":")[0]] : ["LEARN", a.title]
   return all
 }
 
@@ -45,7 +46,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ nam
 
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: "#0b1a22", fontFamily: "Geist, Noto Sans Devanagari" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: "#0b1a22", fontFamily: "Geist" }}>
         <img src={land} width={1200} height={630} alt="" style={{ position: "absolute", inset: 0 }} />
         <div
           style={{
@@ -69,7 +70,6 @@ export async function GET(_request: Request, { params }: { params: Promise<{ nam
       height: 630,
       fonts: [
         { name: "Geist", data: readFileSync(path.join(process.cwd(), "node_modules/next/dist/compiled/@vercel/og/Geist-Regular.ttf")), weight: 400, style: "normal" },
-        { name: "Noto Sans Devanagari", data: asset("NotoSansDevanagari-Medium.ttf"), weight: 500, style: "normal" },
       ],
     },
   )
