@@ -82,8 +82,7 @@ function Words({ version, releaseUrl, links }: Props) {
 /** A seal that turns slowly, in the bottom corner of the first screen. */
 function Seal() {
   return (
-    // A dark glass disc behind it: down here it sits on the land, whose pixels would swallow the letters.
-    <div className="pointer-events-auto absolute right-[3%] bottom-[4%] z-10 hidden rounded-full bg-[#0b1a22]/60 p-2 ring-1 ring-white/10 backdrop-blur-md xl:block">
+    <div className="pointer-events-auto absolute right-[3%] bottom-[4%] z-10 hidden xl:block">
       <CircularText
         text="FREE · OPEN SOURCE · FOR FRIENDS · "
         size={136}
@@ -91,7 +90,7 @@ function Seal() {
         letterSpacing={2}
         spinDuration={26}
         onHover="slowDown"
-        color="rgba(242,245,242,0.8)"
+        color="rgba(242,245,242,0.7)"
         className="font-pixel"
       >
         <img src="/logo.svg" alt="" width={44} height={44} className="size-11" />
