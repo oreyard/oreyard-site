@@ -73,6 +73,11 @@ export default function PrivacyPage() {
             covers how it keeps the numbers; it keeps them for six months.
           </p>
           <p>
+            The visitor number at the bottom of each page: the first time you open the site, it adds one to a single
+            total kept by this site, and your browser keeps your number in its own storage (not a cookie, never sent
+            back). Nothing else about you is kept with it. Robots aren&apos;t counted.
+          </p>
+          <p>
             The fonts and pictures come from this site itself. Downloads come from GitHub, where{" "}
             <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noreferrer">
               GitHub&apos;s privacy statement

@@ -2,6 +2,7 @@ import { ArrowUpRight } from "lucide-react"
 
 import { GitHubIcon, Logo } from "@/components/site/brand"
 import { FooterName } from "@/components/site/footer-name"
+import { VisitorNumber } from "@/components/site/visitor-number"
 import { articles } from "@/lib/learn"
 import { day, releases } from "@/lib/release"
 import { site } from "@/lib/site"
@@ -75,6 +76,7 @@ export async function Footer() {
               <ArrowUpRight className="size-3 opacity-60" />
             </a>
           </div>
+          <VisitorNumber />
         </div>
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
           {[learnColumn(), ...COLUMNS].map((column) => (

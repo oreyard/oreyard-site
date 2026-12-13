@@ -1,5 +1,5 @@
 // The Oreyard website on Cloudflare: plain files, plus worker/index.js for /m/* (the visit counter, see
-// ANALYTICS.md). `npm run deploy` builds and puts it online.
+// ANALYTICS.md, and the footer's visitor number). `npm run deploy` builds and puts it online.
 {
   "name": "oreyard-site",
   "compatibility_date": "2026-12-01",
@@ -12,6 +12,15 @@
   // No request logs: they would keep visitors' internet addresses.
   "observability": { "enabled": false },
   "send_metrics": false,
+  // The footer's visitor number (worker/migrations): one row, one number. Nothing about visitors is kept.
+  "d1_databases": [
+    {
+      "binding": "VISITS",
+      "database_name": "oreyard-site-visits",
+      "database_id": "34065ace-d256-4c4f-95a4-d8f275aed98c",
+      "migrations_dir": "worker/migrations"
+    }
+  ],
   "assets": {
     "directory": "./out",
     // /learn/x serves learn/x.html; a missing page gets the site's own 404 page.
