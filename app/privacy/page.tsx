@@ -61,8 +61,8 @@ export default function PrivacyPage() {
             </a>
             , through this site&apos;s own address. It counts which pages are read, where visitors came from (the site or
             campaign, never who), country, browser, system and screen size, how fast pages load, script errors, and a few
-            clicks: downloads (Windows or Linux, which version), links to other sites (just the site), tasks done in the
-            copy of the app, questions opened and copy buttons pressed. Never what you type, never a friend&apos;s address
+            clicks: downloads (Windows or Linux, which version), links to other sites (just the site), which of the site&apos;s
+            buttons and menu links are used, tasks done in the copy of the app, questions opened and copy buttons pressed. Never what you type, never a friend&apos;s address
             from an invite link, and never your internet address: Umami uses it for the country and a visitor number
             that changes every month, then drops it. Browsers that ask not to be followed (Do Not Track, Global Privacy
             Control) are not counted at all. Umami&apos;s own{" "}

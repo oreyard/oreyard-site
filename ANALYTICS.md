@@ -11,7 +11,9 @@ file together.
 | How many people come, and is it growing? | Overview: visitors, visits; **Compare** with the previous period |
 | Where do they come from (Google, Reddit, Discord, YouTube…)? | Overview: Referrers, Channels; **UTM** for links we post ourselves |
 | Which pages bring people in, and which Learn guides are read? | Overview: Pages, Entry pages |
-| Do visitors download? On which system? | Events: `download`; Goal "Downloaded" |
+| Do visitors download? On which system? From which button? | Events: `download` (properties `system`, `button`); Goal "Downloaded" |
+| How many click GitHub, and which GitHub link? | Events: `outbound` (properties `to`, `button`) |
+| Which buttons and menu links are used? | Events: `click` (property `button`) |
 | What leads to a download? | Funnel "Home to download", **Journey**, **Attribution** (last click) on `download` |
 | Does the copy of the app on the home page help? | Events: `demo-task`, `demo-done`; compare downloads with and without it (Breakdown, filter Event) |
 | What are people unsure about? | Events: `faq-open` (property `question`) |
@@ -27,12 +29,32 @@ event with two details costs three), so there are few of them.
 
 | Event | Fires when | Details | Code |
 | --- | --- | --- | --- |
-| `download` | A link to a file in a GitHub release is clicked | `system`: `windows`, `linux` or `other`; `version`: like `0.1.6` | `components/site/count-links.tsx` |
-| `outbound` | Any other link to another site is clicked | `to`: the site and the first two parts of the path, like `github.com/oreyard/oreyard` | `components/site/count-links.tsx` |
+| `download` | A link to a file in a GitHub release is clicked | `system`: `windows`, `linux` or `other`; `version`: like `0.1.6`; `button` when it has a name | `components/site/count-links.tsx` |
+| `outbound` | Any other link to another site is clicked | `to`: the site and the first two parts of the path, like `github.com/oreyard/oreyard`; `button` when it has a name | `components/site/count-links.tsx` |
+| `click` | A named button or link inside the site is clicked | `button`: its name (below) | `components/site/count-links.tsx` |
 | `demo-task` | A task in the copy of the app is done the first time | `task`: `chat`, `friend`, `backup`, `anywhere`, `stop` or `theme` | `components/site/try.tsx` |
 | `demo-done` | All five tasks are done | none | `components/site/try.tsx` |
 | `faq-open` | A question is opened | `question`: its text (first 120 characters) | `components/site/faq-accordion.tsx` |
 | `copy` | A copy button is pressed | `what`: `linux-run` or `invite-address` | `components/site/copy-command.tsx` |
+
+### Button names
+
+A click has one event, never two: a named GitHub button is an `outbound` event with a `button` detail.
+Name a new button with a `data-track` attribute, lowercase words joined by `-`, and add it here.
+
+| `button` | What it is |
+| --- | --- |
+| `hero-download` | The big green button at the top of the home page |
+| `hero-github` | "Source on GitHub" at the top of the home page |
+| `hero-release` | The version pill above the heading (opens the release notes) |
+| `finale-download` | The green button at the bottom of the home page |
+| `finale-other-systems` | "Other systems and every version" under it |
+| `home-guide` | A guide card on the home page |
+| `home-all-guides` | "All guides" on the home page |
+| `home-all-questions` | "All questions" under the home page's FAQ |
+| `faq-ask-github` | "Ask on GitHub" beside the FAQ |
+| `nav <path>` | A link in the top bar, like `nav /learn` or `nav /download` (the Download button) |
+| `footer <path or site>` | A link in the footer, like `footer /privacy` or `footer github.com` |
 
 A download is counted when the link is clicked, which is the wish to download; GitHub's own download
 counts (shown on `/stats`) say how many files were really fetched.
@@ -71,11 +93,20 @@ every month, and does not store the address. The privacy page says the same in p
 - **Notes** (annotations) on the traffic chart for every release and every post we make (Reddit, Discord,
   YouTube), so a jump in the chart explains itself.
 
-## Links we post
+## Links we post (UTM)
 
-Add UTM words to links we share ourselves, so Umami can tell the posts apart:
+Umami reads UTM words from any link to the site by itself (the **UTM** report, and the UTM filters). Add
+them to every link we share ourselves, so posts can be told apart:
 `https://oreyard.suraniharsh.com/?utm_source=reddit&utm_medium=post&utm_campaign=launch`.
-Use lowercase, and the same words every time (`reddit`, `discord`, `youtube`, `github`).
+
+| Word | Use | Values we use |
+| --- | --- | --- |
+| `utm_source` | Where the link was posted | `reddit`, `discord`, `youtube`, `github`, `x`, `app` |
+| `utm_medium` | What kind of link | `post`, `comment`, `video`, `readme`, `profile`, `release-notes` |
+| `utm_campaign` | Why we posted it | `launch`, `v0-1-6`, or the guide's name |
+
+Lowercase, words joined by `-`, the same words every time. Ad click IDs (`gclid`, `fbclid`…) are read too,
+if we ever run ads. The **Attribution** report then shows which posts led to downloads.
 
 ## Limits of the free plan
 
