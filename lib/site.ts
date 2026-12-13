@@ -9,6 +9,8 @@ export const site = {
   license: "https://github.com/oreyard/oreyard/blob/main/LICENSE",
   notices: "https://github.com/oreyard/oreyard/blob/main/THIRD-PARTY-LICENSES.txt",
   playit: "https://playit.gg",
+  // The Oreyard community server; lands in #welcome, never expires, no use limit (made 2026-12-14).
+  discord: "https://discord.gg/vnRXtwZqG2",
 } as const
 
 /** The site's pages, as the menu shows them. */
