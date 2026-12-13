@@ -139,7 +139,7 @@ export function BackupsPage() {
                 key={b.id}
                 className={cn("flex items-center gap-3 rounded-[8px] px-2.5 py-2 hover:bg-[var(--ap-hover)]", i === 0 && b.day === "Today" && "[animation:page-in_0.35s_ease-out]")}
               >
-                <span className="w-20 shrink-0 text-[12.5px] font-medium">{first ? b.day : ""}</span>
+                <span className="w-[4.5rem] shrink-0 text-[12.5px] font-medium @[480px]/app:w-20">{first ? b.day : ""}</span>
                 <span className="w-11 shrink-0 font-mono text-[12px]">{b.time}</span>
                 <span className="min-w-0 flex-1 truncate text-[12.5px] text-[var(--ap-muted)]">{b.why}</span>
                 <span className="hidden text-[12px] text-[var(--ap-muted)] @[560px]/app:inline">{b.size} MB</span>
@@ -153,9 +153,10 @@ export function BackupsPage() {
                     </Btn>
                   </span>
                 ) : (
-                  <Btn kind="quiet" className="h-7 px-2.5" onClick={() => setAsking(b.id)}>
+                  <Btn kind="quiet" className="h-7 px-2" aria-label="Restore" onClick={() => setAsking(b.id)}>
                     <History />
-                    Restore
+                    {/* Only the icon on a phone, so the reason has room. */}
+                    <span className="hidden @[480px]/app:inline">Restore</span>
                   </Btn>
                 )}
               </div>
@@ -193,7 +194,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--ap-line)] py-3 last:border-0">
       <span className="text-[13px]">{label}</span>
-      <div className="flex items-center gap-2">{children}</div>
+      <div className="flex max-w-full min-w-0 items-center gap-2">{children}</div>
     </div>
   )
 }
@@ -205,8 +206,12 @@ export function SettingsPage() {
   const [pvp, setPvp] = useState(true)
   const [notify, setNotify] = useState(true)
   return (
-    <Screen className="grid gap-4 @[700px]/app:grid-cols-[170px_1fr]">
-      <nav aria-label="Settings" className="flex gap-1 overflow-x-auto @[700px]/app:flex-col @[700px]/app:overflow-visible">
+    // Narrow: the menu is one row you can swipe (it fades at the edge), the page below it.
+    <Screen className="grid grid-rows-[auto_minmax(0,1fr)] gap-4 @[700px]/app:grid-cols-[170px_1fr] @[700px]/app:grid-rows-[minmax(0,1fr)]">
+      <nav
+        aria-label="Settings"
+        className="flex items-center gap-1 overflow-x-auto [mask-image:linear-gradient(to_right,black_80%,transparent)] [scrollbar-width:none] @[700px]/app:flex-col @[700px]/app:items-stretch @[700px]/app:overflow-visible @[700px]/app:[mask-image:none]"
+      >
         {MENU.map(([group, items]) => (
           <div key={group} className="contents @[700px]/app:mb-3 @[700px]/app:flex @[700px]/app:flex-col @[700px]/app:gap-0.5">
             <p className="hidden px-2 pb-1 text-[11px] text-[var(--ap-muted)] @[700px]/app:block">{group}</p>
@@ -232,7 +237,7 @@ export function SettingsPage() {
           <>
             <p className="mb-2 text-[18px] font-semibold">Look</p>
             <Row label="Name">
-              <Field value={state.title} onChange={(e) => title(e.target.value.slice(0, 32))} aria-label="World name" className="w-52" />
+              <Field value={state.title} onChange={(e) => title(e.target.value.slice(0, 32))} aria-label="World name" className="w-52 max-w-full" />
             </Row>
             <Row label="Message">
               <span className="font-mono text-[12px] text-[var(--ap-muted)]">{state.title || WORLD.title}</span>
@@ -243,10 +248,10 @@ export function SettingsPage() {
           <>
             <p className="mb-2 text-[18px] font-semibold">Game</p>
             <Row label="Difficulty">
-              <Seg label="Difficulty" value={difficulty} onChange={setDifficulty} className="w-72" options={[["peaceful", "Peaceful"], ["easy", "Easy"], ["normal", "Normal"], ["hard", "Hard"]]} />
+              <Seg label="Difficulty" value={difficulty} onChange={setDifficulty} className="w-72 max-w-full" options={[["peaceful", "Peaceful"], ["easy", "Easy"], ["normal", "Normal"], ["hard", "Hard"]]} />
             </Row>
             <Row label="Game mode for new friends">
-              <Seg label="Game mode for new friends" value={mode} onChange={setMode} className="w-64" options={[["survival", "Survival"], ["creative", "Creative"], ["adventure", "Adventure"]]} />
+              <Seg label="Game mode for new friends" value={mode} onChange={setMode} className="w-64 max-w-full" options={[["survival", "Survival"], ["creative", "Creative"], ["adventure", "Adventure"]]} />
             </Row>
             <Row label="Friends can hurt each other">
               <Toggle on={pvp} onChange={setPvp} label="Friends can hurt each other" />
@@ -385,7 +390,7 @@ export function ConsolePage() {
     <Screen className="flex flex-col gap-2">
       <div ref={log} className="min-h-0 flex-1 overflow-auto rounded-[10px] bg-black/40 p-3 font-mono text-[11.5px] leading-[1.7] text-[#c9d3cc] ring-1 ring-[var(--ap-line)]">
         {state.console.map((l, i) => (
-          <p key={i} className="break-all whitespace-pre-wrap">
+          <p key={i} className="whitespace-pre-wrap [overflow-wrap:anywhere]">
             {l}
           </p>
         ))}
