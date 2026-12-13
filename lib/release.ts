@@ -4,7 +4,7 @@
  */
 
 export type Asset = { name: string; url: string; size: number }
-export type Release = { version: string; date: string; url: string; assets: Asset[] }
+export type Release = { version: string; date: string; url: string; assets: Asset[]; notes?: string }
 
 const KNOWN: Record<"app" | "core", Release> = {
   app: {
@@ -31,7 +31,23 @@ type GitHubRelease = {
   tag_name: string
   published_at: string
   html_url: string
+  body?: string | null
+  draft?: boolean
   assets: { name: string; browser_download_url: string; size: number }[]
+}
+
+function fromGitHub(release: GitHubRelease): Release {
+  return {
+    version: release.tag_name.replace(/^v/, ""),
+    date: release.published_at.slice(0, 10),
+    url: release.html_url,
+    notes: release.body ?? undefined,
+    assets: release.assets.map((asset) => ({
+      name: asset.name,
+      url: asset.browser_download_url,
+      size: asset.size,
+    })),
+  }
 }
 
 async function latest(repo: string, fallback: Release): Promise<Release> {
@@ -40,17 +56,7 @@ async function latest(repo: string, fallback: Release): Promise<Release> {
       headers: { Accept: "application/vnd.github+json" },
     })
     if (!response.ok) return fallback
-    const release = (await response.json()) as GitHubRelease
-    return {
-      version: release.tag_name.replace(/^v/, ""),
-      date: release.published_at.slice(0, 10),
-      url: release.html_url,
-      assets: release.assets.map((asset) => ({
-        name: asset.name,
-        url: asset.browser_download_url,
-        size: asset.size,
-      })),
-    }
+    return fromGitHub((await response.json()) as GitHubRelease)
   } catch {
     return fallback
   }
@@ -62,6 +68,23 @@ export async function releases() {
     latest("oreyard/oreyard-core", KNOWN.core),
   ])
   return { app, core }
+}
+
+/**
+ * Every release of a repository, newest first, with its notes. Empty if GitHub can't be reached:
+ * the pages then point to GitHub instead.
+ */
+export async function history(repo: "oreyard/oreyard" | "oreyard/oreyard-core"): Promise<Release[]> {
+  try {
+    const response = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=100`, {
+      headers: { Accept: "application/vnd.github+json" },
+    })
+    if (!response.ok) return []
+    const all = (await response.json()) as GitHubRelease[]
+    return all.filter((release) => !release.draft).map(fromGitHub)
+  } catch {
+    return []
+  }
 }
 
 /** The file whose name ends like this, if the release has one. */
