@@ -49,8 +49,10 @@ export async function Footer() {
               href="/changelog"
               className="group inline-flex h-8 items-center gap-2 rounded-full bg-white/[0.04] pr-3 pl-1 text-[13px] text-muted-foreground ring-1 ring-white/10 transition-colors hover:text-foreground"
             >
-              <span className="rounded-full bg-primary px-2 py-0.5 font-pixel text-[11px] text-primary-foreground">v{app.version}</span>
-              {app.date ? `Out ${day(app.date)}` : "Latest"}
+              {app.version && (
+                <span className="rounded-full bg-primary px-2 py-0.5 font-pixel text-[11px] text-primary-foreground">v{app.version}</span>
+              )}
+              <span className={app.version ? "" : "pl-2"}>{app.date ? `Out ${day(app.date)}` : "What's new"}</span>
             </a>
             <a
               href={site.github}

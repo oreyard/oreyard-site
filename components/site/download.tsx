@@ -92,7 +92,7 @@ export function Download(props: Props) {
                   Oreyard for {system === "windows" ? "Windows" : "Linux"}
                 </h3>
                 <p className="mt-2 font-mono text-[12px] text-muted-foreground">
-                  v{props.version} · {day(props.date)}
+                  {props.version ? `v${props.version} · ${day(props.date)}` : "Newest version, from GitHub"}
                   {app && <> · {megabytes(app.size)}</>}
                 </p>
                 <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -147,7 +147,7 @@ export function Download(props: Props) {
                 )}
                 <Row label="Command line">
                   <span className="hidden items-center gap-1.5 font-mono text-[12px] text-muted-foreground sm:flex">
-                    <Terminal className="size-3.5" /> oreyard v{props.cliVersion}
+                    <Terminal className="size-3.5" /> oreyard{props.cliVersion && ` v${props.cliVersion}`}
                   </span>
                   <Pill href={cli?.url}>
                     {system === "windows" ? ".zip" : ".tar.gz"} <ArrowDownToLine className="size-3.5" />

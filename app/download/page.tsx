@@ -31,7 +31,7 @@ export default async function DownloadPage() {
   return (
     <main>
       <PageHeader eyebrow="DOWNLOAD" title="Get Oreyard.">
-        Free and open source, for Windows and Linux. Version {app.version}, from {day(app.date)}.
+        Free and open source, for Windows and Linux.{app.version && ` Version ${app.version}, from ${day(app.date)}.`}
       </PageHeader>
 
       <Download

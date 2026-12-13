@@ -35,7 +35,7 @@ function Words({ version, releaseUrl, links }: Props) {
         rel="noreferrer"
         className="pointer-events-auto group mb-7 inline-flex items-center gap-2 rounded-full bg-white/[0.06] py-1 pr-3 pl-1 text-[13px] text-foreground/80 ring-1 ring-white/10 backdrop-blur-md transition hover:bg-white/10"
       >
-        <span className="rounded-full bg-primary px-2 py-0.5 font-pixel text-[11px] text-primary-foreground">v{version}</span>
+        <span className="rounded-full bg-primary px-2 py-0.5 font-pixel text-[11px] text-primary-foreground">{version ? `v${version}` : "NEW"}</span>
         Everyone in their own skin
         <ArrowUpRight className="size-3.5 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
       </a>

@@ -1,25 +1,25 @@
 /**
- * Oreyard's releases, read from GitHub when a page is built. GitHub allows only 60 questions an
- * hour without a token, so answers are kept for an hour, and when GitHub says no the pages use the
- * copy saved in releases.json (`npm run releases` refreshes it). A build never fails and never
- * shows an empty list.
+ * Oreyard's releases, always read live from GitHub; nothing is kept in the site. If GitHub can't
+ * be asked (it allows 60 questions an hour without a token), there is no version to show, and
+ * every link goes to GitHub's own release page instead.
  */
-
-import saved from "./releases.json"
 
 export type Asset = { name: string; url: string; size: number }
 export type Release = { version: string; date: string; url: string; assets: Asset[]; notes?: string }
 
 type Repo = "oreyard/oreyard" | "oreyard/oreyard-core"
 
-const SAVED = saved as Record<Repo, Release[]>
+/** When GitHub didn't answer: no version, no files, and a link to GitHub's newest release. */
+function unknown(repo: Repo): Release {
+  return { version: "", date: "", url: `https://github.com/${repo}/releases/latest`, assets: [] }
+}
 
-/** Asks GitHub, with the build's token if it has one (CI does), keeping the answer an hour. */
+/** Asks GitHub, with the build's token if it has one (CI does: 5,000 questions an hour). */
 async function ask<T>(path: string): Promise<T | null> {
   const headers: Record<string, string> = { Accept: "application/vnd.github+json" }
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`
   try {
-    const response = await fetch(`https://api.github.com/repos/${path}`, { headers, next: { revalidate: 3600 } })
+    const response = await fetch(`https://api.github.com/repos/${path}`, { headers })
     return response.ok ? ((await response.json()) as T) : null
   } catch {
     return null
@@ -51,7 +51,7 @@ function fromGitHub(release: GitHubRelease): Release {
 
 async function latest(repo: Repo): Promise<Release> {
   const release = await ask<GitHubRelease>(`${repo}/releases/latest`)
-  return release ? fromGitHub(release) : SAVED[repo][0]
+  return release ? fromGitHub(release) : unknown(repo)
 }
 
 export async function releases() {
@@ -62,7 +62,7 @@ export async function releases() {
 /** Every release of a repository, newest first, with its notes. */
 export async function history(repo: Repo): Promise<Release[]> {
   const all = await ask<GitHubRelease[]>(`${repo}/releases?per_page=100`)
-  return all ? all.filter((release) => !release.draft).map(fromGitHub) : SAVED[repo]
+  return all ? all.filter((release) => !release.draft).map(fromGitHub) : []
 }
 
 /** The file whose name ends like this, if the release has one. */
