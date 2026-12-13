@@ -1,8 +1,8 @@
 # Short links we post, each landing on the home page with UTM words, so Umami's UTM report shows where
 # visitors came from (a link opened from an app usually has no referrer). 302: they can still be changed.
-# The words are listed in ANALYTICS.md ("Links we post").
-/discord  /?utm_source=discord&utm_medium=profile  302
-/discord/ /?utm_source=discord&utm_medium=profile  302
+# The words are listed in ANALYTICS.md ("Links we post"). /discord is the exception: the Discord invite.
+/discord  https://discord.gg/vnRXtwZqG2  302
+/discord/ https://discord.gg/vnRXtwZqG2  302
 /github   /?utm_source=github&utm_medium=readme  302
 /github/ /?utm_source=github&utm_medium=readme  302
 /reddit   /?utm_source=reddit&utm_medium=post  302
