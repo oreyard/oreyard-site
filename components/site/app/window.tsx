@@ -213,7 +213,8 @@ export function OreyardWindow({ build, ready = true }: { build?: MotionValue<num
                   onClick={() => tab(id)}
                   aria-current={state.tab === id ? "page" : undefined}
                   className={cn(
-                    "h-7 shrink-0 rounded-[7px] px-2.5 text-[12.5px] transition-colors",
+                    // On a phone all six share the row (none hidden off the edge); wider, each its own size.
+                    "h-7 min-w-0 flex-1 rounded-[7px] px-1 text-[12px] transition-colors @[520px]/app:flex-none @[520px]/app:shrink-0 @[520px]/app:px-2.5 @[520px]/app:text-[12.5px]",
                     state.tab === id ? "bg-[var(--ap-hover)] font-medium text-[var(--ap-fg)] ring-1 ring-[var(--ap-line)]" : "text-[var(--ap-muted)] hover:text-[var(--ap-fg)]",
                   )}
                 >
