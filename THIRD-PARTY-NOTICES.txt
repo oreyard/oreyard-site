@@ -69,3 +69,6 @@ Lucide (https://lucide.dev): ISC License.
 
 Hugeicons free icons (https://hugeicons.com), used inside some React Bits components:
 MIT License, Copyright (c) 2025 Hugeicons. The MIT permission notice above applies.
+
+react-markdown (https://github.com/remarkjs/react-markdown), shows the release notes on the Changelog page:
+MIT License, Copyright (c) Espen Hovlandsdal. The MIT permission notice above applies.
