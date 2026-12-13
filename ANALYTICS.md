@@ -84,16 +84,27 @@ every month, and does not store the address. The privacy page says the same in p
 - The website ID is in `lib/analytics.ts` (Umami Cloud account `oreyard@suraniharsh.com`, website "Oreyard");
   `UMAMI_WEBSITE_ID` at build time overrides it, and an empty value leaves the counter out.
 
-## Set up in Umami (once)
+## Set up in Umami
 
-- **Goal** "Downloaded": Triggered event `download`.
-- **Goal** "Opened the download page": Viewed page `/download`.
-- **Funnel** "Home to download" (window 60 minutes): `/` → `/download` → event `download`.
-- **Funnel** "Guide to download": `/learn*` → event `download`.
-- **Board** "Oreyard weekly": metrics bar, visitors chart, referrers table, pages table, events chart,
-  goal "Downloaded", funnel "Home to download", world map.
+Done on 2026-12-14 in the account `oreyard@suraniharsh.com` (website "Oreyard"):
+
+- **Goals:** "Downloaded" (event `download`), "Opened the download page" (page `/download`), "Finished the
+  demo" (event `demo-done`), "Went to GitHub or another site" (event `outbound`).
+- **Funnels** (60 minutes each): "Home page to download" (`/` → event `download`), "Guides to download"
+  (`/learn*` → event `download`), "Download page to download" (`/download` → event `download`).
+- **Segments:** "Came from GitHub" (referrer contains `github.com`), "Came from our posts (UTM)" (query
+  contains `utm_source`). Pick one in the Filter of any report.
+- **Cohort:** "Downloaded (last 30 days)": everyone who downloaded; use it in Retention and Breakdown.
+- **Board** "Oreyard weekly" (Boards, top left): numbers, visitors chart, where visitors come from, events chart.
+
+Still to add, by hand, once there is data (Umami's pickers list only events that have happened):
+
+- On the board: "Event properties" for `download` → `system`, and for `click` → `button`.
 - **Notes** (annotations) on the traffic chart for every release and every post we make (Reddit, Discord,
   YouTube), so a jump in the chart explains itself.
+
+Your own visits: open the site once in each browser you use and run
+`localStorage.setItem('umami.disabled', 1)` in its console; Umami then ignores that browser.
 
 ## Links we post (UTM)
 
