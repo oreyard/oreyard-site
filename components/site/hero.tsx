@@ -28,12 +28,12 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t
 /** The words on the land: what Oreyard is, and the way to get it. */
 function Words({ version, releaseUrl, links }: Props) {
   return (
-    <div className="mx-auto flex max-w-6xl flex-col items-center px-5 pt-[clamp(6.5rem,15svh,9rem)] text-center">
+    <div className="mx-auto flex max-w-6xl flex-col items-center px-5 pt-[clamp(5.5rem,13svh,9rem)] text-center">
       <a
         href={releaseUrl}
         target="_blank"
         rel="noreferrer"
-        className="pointer-events-auto group mb-7 inline-flex items-center gap-2 rounded-full bg-white/[0.06] py-1 pr-3 pl-1 text-[13px] text-foreground/80 ring-1 ring-white/10 backdrop-blur-md transition hover:bg-white/10"
+        className="pointer-events-auto group mb-5 inline-flex sm:mb-7 items-center gap-2 rounded-full bg-white/[0.06] py-1 pr-3 pl-1 text-[13px] text-foreground/80 ring-1 ring-white/10 backdrop-blur-md transition hover:bg-white/10"
       >
         <span className="rounded-full bg-primary px-2 py-0.5 font-pixel text-[11px] text-primary-foreground">{version ? `v${version}` : "NEW"}</span>
         Everyone in their own skin
@@ -46,29 +46,34 @@ function Words({ version, releaseUrl, links }: Props) {
         <BlurText text="ready when your friends are." animateBy="words" delay={80} stepDuration={0.4} className="justify-center text-[#b9f5a8]" />
       </div>
 
-      <p className="mt-5 max-w-[34rem] text-[17px] leading-relaxed text-balance text-foreground/70">
+      <p className="mt-4 max-w-[34rem] text-[15px] leading-relaxed text-balance text-foreground/70 sm:mt-5 sm:text-[17px]">
         Oreyard is a free Minecraft server app for Windows and Linux. It runs a world for your friends on your own PC: one
         click to start it, one address to share, no port forwarding, and everyone round the same fire.
       </p>
 
-      <div className="pointer-events-auto mt-8 flex flex-col items-center gap-3 sm:flex-row">
+      {/* Side by side even on phones, so the words stay above the land. */}
+      <div className="pointer-events-auto mt-6 flex flex-wrap items-center justify-center gap-2 sm:mt-8 sm:gap-3">
         <DownloadButton links={links} />
         <Button asChild variant="ghost" size="lg" className="h-12 gap-2.5 rounded-full px-5 text-[15px] text-foreground/80 hover:bg-white/10 hover:text-foreground">
           <a href={site.github} target="_blank" rel="noreferrer">
             <GitHubIcon className="size-[18px]" />
-            Source on GitHub
+            <span className="sm:hidden">GitHub</span>
+            <span className="hidden sm:inline">Source on GitHub</span>
           </a>
         </Button>
       </div>
-      <Shuffle
-        text="FREE · LINUX & WINDOWS · GPL-3.0"
-        tag="p"
-        className="mt-6 font-pixel text-[12px] tracking-[0.12em] text-foreground/55"
-        shuffleTimes={2}
-        duration={0.3}
-        animationMode="evenodd"
-        triggerOnce
-      />
+      {/* Not on phones: there it would sit on the people. */}
+      <div className="hidden sm:block">
+        <Shuffle
+          text="FREE · LINUX & WINDOWS · GPL-3.0"
+          tag="p"
+          className="mt-6 font-pixel text-[12px] tracking-[0.12em] text-foreground/55"
+          shuffleTimes={2}
+          duration={0.3}
+          animationMode="evenodd"
+          triggerOnce
+        />
+      </div>
     </div>
   )
 }
@@ -166,7 +171,7 @@ export function Hero(props: Props) {
           <div className="absolute inset-0">
             <OreyardWindow build={still} ready={false} />
           </div>
-          <div className="absolute inset-x-0 top-0 h-[45%] bg-gradient-to-b from-[#0b1a22] to-transparent" />
+          <div className="absolute inset-x-0 top-0 h-[62%] bg-gradient-to-b from-[#0b1a22] via-[#0b1a22]/80 to-transparent sm:h-[45%] sm:via-transparent" />
           <div className="pointer-events-none relative z-10">
             <Words {...props} />
           </div>
@@ -214,7 +219,7 @@ export function Hero(props: Props) {
 
         <motion.div style={{ opacity: wordsOpacity, y: wordsY, display: wordsDisplay }} className="pointer-events-none absolute inset-0 z-10">
           {/* The sky darkens towards the top, so the words read on any screen. */}
-          <div className="absolute inset-x-0 top-0 h-[45%] bg-gradient-to-b from-[#0b1a22] to-transparent" />
+          <div className="absolute inset-x-0 top-0 h-[62%] bg-gradient-to-b from-[#0b1a22] via-[#0b1a22]/80 to-transparent sm:h-[45%] sm:via-transparent" />
           <div className="relative">
             <Words {...props} />
           </div>
