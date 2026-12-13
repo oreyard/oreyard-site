@@ -1,10 +1,12 @@
 "use client"
 
 import { Check } from "lucide-react"
+import { useEffect, useRef } from "react"
 
 import RubberSegment from "@/components/RubberSegment"
 import { useApp, type Tab, type Task } from "@/components/site/app/store"
 import { THEMES, type ThemeId } from "@/components/site/app/theme"
+import { track } from "@/lib/analytics"
 import { cn } from "@/lib/utils"
 
 /** Things to do in the copy of the app; each one ticks itself once you've done it. */
@@ -22,6 +24,23 @@ function showWindow() {
   if (!top) return
   const end = top.offsetTop + top.offsetHeight - window.innerHeight
   if (Math.abs(window.scrollY - end) > 40) window.scrollTo({ top: end, behavior: "smooth" })
+}
+
+/**
+ * Counts each task the first time it ticks, and the moment all of them have: does the copy of the app
+ * make people want the real one? Rendered once, beside the store (the task row itself shows up to three times).
+ */
+export function CountTasks() {
+  const { state } = useApp()
+  const counted = useRef<Task[]>([])
+  useEffect(() => {
+    const fresh = state.done.filter((task) => !counted.current.includes(task))
+    if (!fresh.length) return
+    counted.current = [...counted.current, ...fresh]
+    for (const task of fresh) track("demo-task", { task })
+    if (TASKS.every((t) => counted.current.includes(t.id))) track("demo-done")
+  }, [state.done])
+  return null
 }
 
 /** A few things to try in the copy of the app; each ticks itself once done. */
