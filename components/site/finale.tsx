@@ -1,29 +1,60 @@
 "use client"
 
-import DotGrid from "@/components/DotGrid"
+import { useState } from "react"
+
+import Aurora from "@/components/Aurora"
+import ClickSpark from "@/components/ClickSpark"
+import GlowCursor from "@/components/GlowCursor"
+import PixelSnow from "@/components/PixelSnow"
 import { DownloadButton } from "@/components/site/download-button"
+import { World } from "@/components/site/world"
+import { cn } from "@/lib/utils"
 
-/** The last push: the land at dawn, and the button. */
+/**
+ * Night on the land, the fire out. Northern lights move over the hills, snow falls in pixels, and
+ * your cursor carries a little firelight. Reach for the button and morning comes.
+ */
 export function Finale({ links }: { links: { windows?: string; linux?: string } }) {
+  const [morning, setMorning] = useState(false)
   return (
-    <section aria-label="Download Oreyard" className="relative isolate overflow-hidden">
-      <div className="absolute inset-0 -z-20 opacity-60 [mask-image:linear-gradient(to_bottom,#000,transparent_70%)]">
-        <DotGrid dotSize={2} gap={22} baseColor="#1b231f" activeColor="#5fc655" proximity={130} shockRadius={220} shockStrength={4} />
+    <section aria-label="Download Oreyard" className="relative isolate h-[100svh] min-h-[640px] overflow-hidden bg-[#070c14]">
+      <div className="absolute inset-0">
+        <ClickSpark sparkColor={["#ffd37a", "#ff9e45", "#ffefb8"]} shape="dot" sparkCount={10} sparkRadius={34} sparkSize={5} gravity={0.6}>
+          <World time="night" />
+          <World time="day" className={cn("transition-opacity duration-[1600ms] ease-out", morning ? "opacity-100" : "opacity-0")} />
+          <div className={cn("absolute inset-x-0 top-0 h-[60%] transition-opacity duration-1000", morning ? "opacity-0" : "opacity-100")}>
+            <Aurora colorStops={["#2f8f4e", "#8be35c", "#3fb6a8"]} amplitude={0.9} blend={0.6} speed={0.6} direction="top" opacity={0.55} />
+          </div>
+          <PixelSnow className="absolute inset-0" variant="square" color="#e8f3ff" density={0.25} speed={0.35} flakeSize={0.8} pixelSize={3} depth={3} opacity={0.55} wind={0.15} />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-background to-transparent" />
+        </ClickSpark>
       </div>
-      <picture className="absolute inset-x-0 bottom-0 -z-10">
-        <source media="(max-width: 700px)" srcSet="/art/land-narrow-day.webp" />
-        <img src="/art/land-wide-day.webp" alt="" className="pixelated h-[min(70vw,640px)] w-full object-cover object-bottom" />
-      </picture>
-      <div className="absolute inset-x-0 bottom-0 -z-10 h-[min(70vw,640px)] bg-gradient-to-b from-background via-background/40 to-background/10" />
+      {/* Firelight that follows the cursor, laid over the land so it lights it. */}
+      <GlowCursor
+        color="#ffb35c"
+        secondaryColor="#ff7a3c"
+        intensity={0.55}
+        trailWidth={0.7}
+        glow={0.8}
+        quality="medium"
+        blendMode="screen"
+        className="!pointer-events-none !absolute inset-0 z-[5]"
+      />
 
-      <div className="mx-auto flex min-h-[86svh] max-w-6xl flex-col items-center px-5 pt-28 pb-[min(52vw,420px)] text-center sm:pt-36">
-        <h2 className="text-[clamp(3rem,9vw,8rem)] leading-[0.92] font-medium tracking-[-0.055em] text-balance">
+      <div className="pointer-events-none relative z-10 mx-auto flex h-full max-w-6xl flex-col items-center px-5 pt-[clamp(7rem,20svh,12rem)] text-center">
+        <h2 className="text-[clamp(3.2rem,9vw,8rem)] leading-[0.9] font-semibold tracking-[-0.055em] text-balance">
           Light the fire.
         </h2>
-        <p className="mt-6 max-w-md text-[17px] leading-relaxed text-muted-foreground text-balance">
+        <p className="mt-6 max-w-md text-[17px] leading-relaxed text-foreground/70 text-balance">
           Your friends are one address away. Free, for Linux and Windows.
         </p>
-        <div className="mt-10">
+        <div
+          className="pointer-events-auto mt-10"
+          onPointerEnter={() => setMorning(true)}
+          onPointerLeave={() => setMorning(false)}
+          onFocus={() => setMorning(true)}
+          onBlur={() => setMorning(false)}
+        >
           <DownloadButton links={links} />
         </div>
       </div>

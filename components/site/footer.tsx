@@ -73,7 +73,7 @@ export function Footer() {
       </div>
       {/* The name, big, sinking into the ground. */}
       <div aria-hidden className="pointer-events-none overflow-hidden select-none">
-        <p className="-mb-[0.22em] text-center text-[clamp(5rem,23vw,21rem)] leading-none font-semibold tracking-[-0.07em] bg-gradient-to-b from-foreground/[0.13] to-transparent to-[85%] bg-clip-text text-transparent">
+        <p className="-mb-[0.12em] text-center font-pixel text-[clamp(4.5rem,21vw,19rem)] leading-none tracking-[-0.02em] bg-gradient-to-b from-primary/[0.22] to-transparent to-[90%] bg-clip-text text-transparent">
           Oreyard
         </p>
       </div>
