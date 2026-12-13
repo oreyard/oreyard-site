@@ -7,7 +7,7 @@ import { site } from "@/lib/site"
 
 export const metadata: Metadata = pageMeta({
   title: "Privacy",
-  description: "What Oreyard and this website know about you: very little, and exactly what. Never your name, your chat or your address.",
+  description: "What Oreyard and this website know about you: very little, and exactly what. No cookies; never your name, your chat or your address.",
   path: "/privacy",
   image: "privacy",
 })
@@ -55,8 +55,24 @@ export default function PrivacyPage() {
         <Prose>
           <h2>This website</h2>
           <p>
-            No cookies, no trackers and no analytics. The fonts and pictures come from this site itself. Downloads come from
-            GitHub, where{" "}
+            No cookies, and nothing that follows you to other sites. To see what helps people, the site counts visits with{" "}
+            <a href="https://umami.is" target="_blank" rel="noreferrer">
+              Umami
+            </a>
+            , through this site&apos;s own address. It counts which pages are read, where visitors came from (the site or
+            campaign, never who), country, browser, system and screen size, how fast pages load, script errors, and a few
+            clicks: downloads (Windows or Linux, which version), links to other sites (just the site), tasks done in the
+            copy of the app, questions opened and copy buttons pressed. Never what you type, never a friend&apos;s address
+            from an invite link, and never your internet address: Umami uses it for the country and a visitor number
+            that changes every month, then drops it. Browsers that ask not to be followed (Do Not Track, Global Privacy
+            Control) are not counted at all. Umami&apos;s own{" "}
+            <a href="https://umami.is/privacy" target="_blank" rel="noreferrer">
+              privacy policy
+            </a>{" "}
+            covers how it keeps the numbers; it keeps them for six months.
+          </p>
+          <p>
+            The fonts and pictures come from this site itself. Downloads come from GitHub, where{" "}
             <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noreferrer">
               GitHub&apos;s privacy statement
             </a>{" "}
