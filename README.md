@@ -20,8 +20,9 @@ npm run indexnow   # after a deploy: tells Bing and others what changed
 
 ## Online
 
-The site is a Cloudflare Worker that only serves the built files (`wrangler.jsonc`), at
-`oreyard.suraniharsh.com/*`. The same address also has Oreyard's stats Worker, which answers `/api/*` (the app's
+The site is a Cloudflare Worker that serves the built files (`wrangler.jsonc`), at
+`oreyard.suraniharsh.com/*`. Its only code, `worker/index.js`, answers `/m/*`: the visit counter, see
+[ANALYTICS.md](ANALYTICS.md). The same address also has Oreyard's stats Worker, which answers `/api/*` (the app's
 anonymous numbers) and `/stats*` with more specific routes: never add pages under those paths here.
 `npm run deploy` reads releases with your `gh` login's token, so GitHub's limit doesn't empty the version numbers.
 Deploy again after every release.
