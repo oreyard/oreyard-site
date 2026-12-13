@@ -9,7 +9,7 @@ const SEND = "https://gateway.umami.is/api/send"
 /** Headers the tracker sends that Umami needs back: the visit it belongs to, and the website. */
 const PASSED_ON = ["x-umami-cache", "x-umami-website-id"]
 
-export default {
+const worker = {
   /** @param {Request} request @param {{ ASSETS: { fetch: (r: Request) => Promise<Response> } }} env */
   async fetch(request, env) {
     const { pathname } = new URL(request.url)
@@ -47,3 +47,5 @@ export default {
     return env.ASSETS.fetch(request)
   },
 }
+
+export default worker
