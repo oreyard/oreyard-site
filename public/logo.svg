@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Oreyard</title>
+  <defs>
+    <linearGradient id="top" x1="45" y1="56" x2="211" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8BE35C"/><stop offset="1" stop-color="#2FA84A"/>
+    </linearGradient>
+    <linearGradient id="oreL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#86EFAC"/><stop offset="1" stop-color="#22B357"/></linearGradient>
+    <linearGradient id="oreR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5FDD86"/><stop offset="1" stop-color="#178A41"/></linearGradient>
+  </defs>
+  <g stroke-linejoin="round" stroke-width="10">
+    <polygon points="45,80 128,128 128,224 45,176" fill="#3A4150" stroke="#3A4150"/>
+    <polygon points="128,128 211,80 211,176 128,224" fill="#2A303C" stroke="#2A303C"/>
+    <polygon points="128,32 211,80 128,128 45,80" fill="url(#top)" stroke="url(#top)"/>
+  </g>
+  <g>
+    <polygon points="56.6,104.0 65.6,109.2 65.6,119.6 56.6,114.4" fill="url(#oreL)"/>
+    <polygon points="64.9,108.8 73.9,114.0 73.9,124.4 64.9,119.2" fill="url(#oreL)"/>
+    <polygon points="64.9,118.4 73.9,123.6 73.9,134.0 64.9,128.8" fill="url(#oreL)"/>
+    <polygon points="86.5,152.0 95.5,157.2 95.5,167.6 86.5,162.4" fill="url(#oreL)"/>
+    <polygon points="86.5,161.6 95.5,166.8 95.5,177.2 86.5,172.0" fill="url(#oreL)"/>
+    <polygon points="94.8,166.4 103.8,171.6 103.8,182.0 94.8,176.8" fill="url(#oreL)"/>
+    <polygon points="61.6,158.7 70.6,163.9 70.6,174.3 61.6,169.1" fill="url(#oreL)"/>
+    <polygon points="174.5,114.6 183.4,109.4 183.4,119.7 174.5,124.9" fill="url(#oreR)"/>
+    <polygon points="182.8,109.8 191.7,104.6 191.7,114.9 182.8,120.1" fill="url(#oreR)"/>
+    <polygon points="174.5,124.2 183.4,119.0 183.4,129.3 174.5,134.5" fill="url(#oreR)"/>
+    <polygon points="151.2,158.7 160.2,153.5 160.2,163.9 151.2,169.1" fill="url(#oreR)"/>
+    <polygon points="142.9,173.1 151.9,167.9 151.9,178.3 142.9,183.5" fill="url(#oreR)"/>
+    <polygon points="151.2,168.3 160.2,163.1 160.2,173.5 151.2,178.7" fill="url(#oreR)"/>
+    <polygon points="182.8,163.5 191.7,158.3 191.7,168.7 182.8,173.9" fill="url(#oreR)"/>
+  </g>
+</svg>
