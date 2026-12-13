@@ -66,9 +66,10 @@ export function Nav() {
         radius={999}
         hover="brighten"
         backgroundColor="rgb(10 14 12 / 0.72)"
-        className="shrink-0 backdrop-blur-xl"
+        // No padding of its own: the button is exactly as tall as the pill beside it.
+        className="shrink-0 p-0! backdrop-blur-xl"
       >
-        <span className="flex h-9 items-center gap-2 px-3.5 text-[14px] font-medium">
+        <span className="flex h-11 items-center gap-2 px-4 text-[14px] font-medium">
           <ArrowDownToLine className="size-4" />
           Download
         </span>
