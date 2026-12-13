@@ -14,8 +14,17 @@ npm install
 npm run dev        # http://localhost:3000 (open it as localhost, not 127.0.0.1)
 npm run build      # static site in out/
 npm run lint
-npm run indexnow   # after the site is online: tells Bing and others what changed
+npm run deploy     # builds and puts it online (Cloudflare; needs `npx wrangler login` once)
+npm run indexnow   # after a deploy: tells Bing and others what changed
 ```
+
+## Online
+
+The site is a Cloudflare Worker that only serves the built files (`wrangler.jsonc`), at
+`oreyard.suraniharsh.com/*`. The same address also has Oreyard's stats Worker, which answers `/api/*` (the app's
+anonymous numbers) and `/stats*` with more specific routes: never add pages under those paths here.
+`npm run deploy` reads releases with your `gh` login's token, so GitHub's limit doesn't empty the version numbers.
+Deploy again after every release.
 
 ## Pages
 
@@ -44,7 +53,8 @@ kept in the repo. Rebuild after every release. GitHub allows 60 requests an hour
   latest release.
 - `app/og/[name]/`: the share picture of each page (`/og/<page>.png`, 1200×630), drawn when the site is built.
 - `app/sitemap.ts`, `app/robots.ts`, `app/manifest.ts`, `public/.well-known/security.txt`, `public/_headers`.
-- Search Console and Bing site codes: set `GOOGLE_SITE_VERIFICATION` and `BING_SITE_VERIFICATION` when building.
+- Google Search Console trusts the DNS record of suraniharsh.com. Bing's code is in `app/layout.tsx` (an env var
+  `BING_SITE_VERIFICATION` can replace it). The sitemap is submitted to both.
 
 ### Writing a guide
 

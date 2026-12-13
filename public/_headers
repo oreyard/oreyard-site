@@ -1,4 +1,4 @@
-# Headers for hosts that read this file (Cloudflare Pages, Netlify). Other hosts ignore it.
+# Headers for hosts that read this file (Cloudflare, Netlify). Other hosts ignore it.
 
 /*
   X-Content-Type-Options: nosniff
