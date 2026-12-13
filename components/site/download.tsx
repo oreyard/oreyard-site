@@ -141,7 +141,7 @@ export function Download(props: Props) {
                       </Pill>
                     </Row>
                     <Row label="Make it runnable">
-                      <CopyCommand command={`chmod +x ${app?.name ?? "Oreyard-*.AppImage"}`} />
+                      <CopyCommand command={`chmod +x ${app?.name ?? "Oreyard-*.AppImage"}`} what="linux-run" />
                     </Row>
                   </>
                 )}
