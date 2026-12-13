@@ -18,13 +18,16 @@ file together.
 | What leads to a download? | Funnel "Home to download", **Journey**, **Attribution** (last click) on `download` |
 | Does the copy of the app on the home page help? | Events: `demo-task`, `demo-done`; compare downloads with and without it (Breakdown, filter Event) |
 | What are people unsure about? | Events: `faq-open` (property `question`) |
+| Do people read the home page and guides to the end? | Events: `scroll` (property `depth`), per page |
+| Which links to us are broken? | Events: `not-found` (its page and referrer) |
+| Which states and cities? | Location: Country, Region, City |
 | Do Linux users get stuck after downloading? | Events: `copy` with `what = linux-run` |
 | Is the site fast and working on every device? | **Performance** (Core Web Vitals) and **Errors** |
 | Do invite links get used? | Pages: `/invite`; Events: `copy` with `what = invite-address` |
 
 ## Events
 
-Every event Umami records already has its page, referrer, country, browser, system and screen size, so
+Every event Umami records already has its page, referrer, country, state, city, browser, system and screen size, so
 none of that goes in the details. Each detail counts against the free plan's **100,000 a month** (an
 event with two details costs three), so there are few of them.
 
@@ -37,6 +40,8 @@ event with two details costs three), so there are few of them.
 | `demo-done` | All five tasks are done | none | `components/site/try.tsx` |
 | `faq-open` | A question is opened | `question`: its text (first 120 characters) | `components/site/faq-accordion.tsx` |
 | `copy` | A copy button is pressed | `what`: `linux-run` or `invite-address` | `components/site/copy-command.tsx` |
+| `scroll` | A page is read down to 25, 50, 75 or 100 percent (once each per page visit; not on pages that fit the screen) | `depth`: `25`, `50`, `75` or `100` | `components/site/count-reading.tsx` |
+| `not-found` | A page that doesn't exist is opened (its address is the event's page: a broken link) | none | `components/site/count-reading.tsx`, `app/not-found.tsx` |
 
 ### Button names
 
@@ -70,14 +75,14 @@ counts (shown on `/stats`) say how many files were really fetched.
 - Our own visits, once each of us runs this in the browser console on the site:
   `localStorage.setItem('umami.disabled', 1)` (undo with `localStorage.removeItem('umami.disabled')`).
 
-No cookies are used. Umami turns the internet address into a country and a visitor number that changes
+No cookies are used. Umami turns the internet address into a country, state, city and a visitor number that changes
 every month, and does not store the address. The privacy page says the same in plain words: keep it true.
 
 ## How it is wired
 
 - `worker/index.js`: the only code on Cloudflare. `/m/s.js` is Umami's script and `/m/api/send` passes
-  events on to Umami Cloud, with the visitor's browser and internet address (for country and visitor
-  number). Through the site's own address, blockers that stop every "analytics" address don't stop it,
+  events on to Umami Cloud, with the visitor's browser and internet address (`payload.ip`: Umami's servers are behind Cloudflare
+  too, so without it they see the Worker's address: everyone one visitor, in the city of the Cloudflare building). Through the site's own address, blockers that stop every "analytics" address don't stop it,
   and the visitor's browser only talks to this site.
 - `lib/analytics.ts`: settings, and `track()`, the only way the site sends an event.
 - `app/layout.tsx`: the tracker tags. Speed (`data-performance`) and script errors (`data-errors`) are on.
