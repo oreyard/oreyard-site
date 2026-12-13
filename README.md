@@ -1,7 +1,9 @@
 # Oreyard website
 
 The website for [Oreyard](https://github.com/oreyard/oreyard), the free app that runs a Minecraft Java
-server for your friends on your own PC. It will live at **https://oreyard.suraniharsh.com**.
+server for your friends on your own PC. It lives at **https://oreyard.suraniharsh.com**.
+
+**[Website](https://oreyard.suraniharsh.com) · [The app](https://github.com/oreyard/oreyard) · [Discord](https://discord.gg/vnRXtwZqG2)**
 
 The hero is Oreyard's own window building itself round the pixel land, and inside it is a working copy of
 the app to click around in. Below it: how it works, features, guides, questions and downloads.
