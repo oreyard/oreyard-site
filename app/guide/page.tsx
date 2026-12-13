@@ -1,13 +1,20 @@
 import type { Metadata } from "next"
+
 import Link from "next/link"
 
+import { JsonLd } from "@/components/site/json-ld"
 import { PageHeader, Prose } from "@/components/site/page-header"
+import { article, breadcrumbs, graph, pageMeta } from "@/lib/seo"
 import { site } from "@/lib/site"
 
-export const metadata: Metadata = {
-  title: "Guide",
-  description: "How to set up Oreyard, let your friends in, play from anywhere, and keep your world safe.",
-}
+export const metadata: Metadata = pageMeta({
+  title: "Guide: set up a Minecraft server for your friends",
+  description: "How to make a Minecraft Java server with Oreyard, add friends, let them join from anywhere without port forwarding, and keep your world backed up.",
+  path: "/guide",
+  image: "guide",
+  type: "article",
+  keywords: ["minecraft server guide", "set up minecraft server", "minecraft server for friends"],
+})
 
 const PARTS = [
   ["install", "Install"],
@@ -33,6 +40,19 @@ function Ui({ children }: { children: React.ReactNode }) {
 export default function GuidePage() {
   return (
     <main>
+      <JsonLd
+        data={graph(
+          breadcrumbs([["Guide", "/guide"]]),
+          article({
+            title: "Guide: set up a Minecraft server for your friends",
+            description: "How to make a Minecraft Java server with Oreyard, add friends, let them join from anywhere and keep your world backed up.",
+            path: "/guide",
+            image: "guide",
+            published: "2026-12-13",
+            modified: "2026-12-14",
+          }),
+        )}
+      />
       <PageHeader eyebrow="GUIDE" title="From nothing to playing.">
         Everything Oreyard does, in the order you&apos;ll meet it. Words in boxes, like <Ui>From anywhere</Ui>, are
         exactly what you&apos;ll see in the app.

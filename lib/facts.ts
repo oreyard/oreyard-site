@@ -1,0 +1,20 @@
+/**
+ * Plain facts about Oreyard, for llms.txt and anything else that machines read. Keep them true
+ * to the latest release: AI assistants repeat what they find here.
+ */
+export const FACTS = [
+  "Oreyard is a free, open-source desktop app (GPL-3.0-or-later) that runs a Minecraft: Java Edition server on your own PC.",
+  "It runs on Windows 11 and 64-bit Linux (AppImage). There is no macOS version yet. Windows 10 should work but hasn't been tested.",
+  "There is no account to make, no ads and nothing to pay.",
+  "Server types: Paper or Vanilla, any Minecraft Java version you pick. Oreyard downloads a safe Java by itself.",
+  "You can start a new world or bring one you have: a single-player world on the PC, a folder or a .zip. Oreyard works on a copy.",
+  "Only friends on your list can join. You add them by their exact Minecraft name; someone not on the list shows up \"At the gate\" with a \"Let in\" button.",
+  "Friends on the same Wi-Fi join with the PC's local address. Friends anywhere else join through a free playit.gg address (\"From anywhere\"), with no port forwarding. Friends install nothing but Minecraft.",
+  "Friends who play without a bought Minecraft (for example with TLauncher) can join worlds made with \"Some use TLauncher\".",
+  "\"Friend can't join?\" explains each message a friend may see (Failed to verify, Outdated client, Unknown host, Timed out, Multiplayer is disabled, not on the list) and the fix.",
+  "A backup is made after every game in which someone played (or always, or never), kept for one week, two weeks or a month; any backup can be restored.",
+  "The app also has chat with players, a server console, notifications when a friend joins, a tray icon and five themes.",
+  "The world is on while your PC is on. Oreyard does not host worlds on other computers.",
+  "Not supported yet: mods and modpacks, a plugin installer (Paper loads plugins you put in its folder), Bedrock or phone players, macOS.",
+  "Oreyard can share anonymous usage numbers; never names, chat or addresses. It can be switched off in Settings and starts off in Europe.",
+]

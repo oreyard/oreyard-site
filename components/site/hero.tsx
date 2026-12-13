@@ -47,8 +47,8 @@ function Words({ version, releaseUrl, links }: Props) {
       </div>
 
       <p className="mt-5 max-w-[34rem] text-[17px] leading-relaxed text-balance text-foreground/70">
-        Oreyard runs a world for your friends on your own PC. One click to start it, one address to share, and everyone
-        round the same fire.
+        Oreyard is a free Minecraft server app for Windows and Linux. It runs a world for your friends on your own PC: one
+        click to start it, one address to share, no port forwarding, and everyone round the same fire.
       </p>
 
       <div className="pointer-events-auto mt-8 flex flex-col items-center gap-3 sm:flex-row">

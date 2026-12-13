@@ -1,14 +1,19 @@
 import type { Metadata } from "next"
 
 import { Download } from "@/components/site/download"
+import { JsonLd } from "@/components/site/json-ld"
 import { PageHeader } from "@/components/site/page-header"
 import { asset, day, history, megabytes, releases } from "@/lib/release"
+import { breadcrumbs, graph, pageMeta, software } from "@/lib/seo"
 import { site } from "@/lib/site"
 
-export const metadata: Metadata = {
-  title: "Download",
-  description: "Download Oreyard for Windows or Linux. Free and open source.",
-}
+export const metadata: Metadata = pageMeta({
+  title: "Download the free Minecraft server app for Windows and Linux",
+  description: "Download Oreyard, the free and open-source app that runs a Minecraft Java server on your PC. For Windows 11 and Linux. Friends join without port forwarding.",
+  path: "/download",
+  image: "download",
+  keywords: ["download minecraft server", "minecraft server app", "minecraft server windows", "minecraft server linux", "free minecraft server"],
+})
 
 const NEEDS: [string, string][] = [
   ["Windows", "Windows 11, 64-bit. Windows 10 should work too, but hasn't been tested yet."],
@@ -30,6 +35,9 @@ export default async function DownloadPage() {
   const [{ app, core }, all] = await Promise.all([releases(), history("oreyard/oreyard")])
   return (
     <main>
+      <JsonLd
+        data={graph(breadcrumbs([["Download", "/download"]]), software(app))}
+      />
       <PageHeader eyebrow="DOWNLOAD" title="Get Oreyard.">
         Free and open source, for Windows and Linux.{app.version && ` Version ${app.version}, from ${day(app.date)}.`}
       </PageHeader>

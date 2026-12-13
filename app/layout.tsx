@@ -6,7 +6,9 @@ import { Footer } from "@/components/site/footer"
 import { Nav } from "@/components/site/nav"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
+import { HOME_DESCRIPTION, graph, organization, pageMeta, website } from "@/lib/seo"
 import { site } from "@/lib/site"
+import { JsonLd } from "@/components/site/json-ld"
 
 import "./globals.css"
 
@@ -15,23 +17,29 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 // ELSH (0–100) changes the shape of the pixels; the footer's name uses it.
 const geistPixel = Geist_Pixel({ variable: "--font-geist-pixel", subsets: ["latin"], axes: ["ELSH"] })
 
-const description =
-  "Run a Minecraft world for your friends on your own PC. One click to start, one address to share, backups after every game. Free and open source, for Linux and Windows."
-
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: {
-    default: "Oreyard: your Minecraft world, ready when your friends are",
-    template: "%s · Oreyard",
+  ...pageMeta({
+    title: "Oreyard: free Minecraft server for friends, on your PC",
+    absolute: true,
+    description: HOME_DESCRIPTION,
+    path: "",
+  }),
+  title: { default: "Oreyard: free Minecraft server for friends, on your PC", template: "%s · Oreyard" },
+  applicationName: "Oreyard",
+  category: "games",
+  creator: "Oreyard",
+  publisher: "Oreyard",
+  formatDetection: { telephone: false, address: false, email: false },
+  alternates: {
+    canonical: "/",
+    types: { "application/rss+xml": [{ url: "/changelog/feed.xml", title: "Oreyard releases" }] },
   },
-  description,
-  openGraph: {
-    title: "Oreyard",
-    description,
-    type: "website",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Oreyard: friends round a campfire on a pixel land." }],
+  // Set these when building, from Google Search Console and Bing Webmaster Tools.
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION,
+    other: process.env.BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION } : undefined,
   },
-  twitter: { card: "summary_large_image", title: "Oreyard", description, images: ["/og.png"] },
 }
 
 export const viewport: Viewport = {
@@ -43,6 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`dark ${geistSans.variable} ${geistMono.variable} ${geistPixel.variable} antialiased`}>
       <body className="min-h-svh bg-background font-sans text-foreground">
+        <JsonLd data={graph(organization(), website())} />
         <TooltipProvider delayDuration={300}>
           <Nav />
           {children}

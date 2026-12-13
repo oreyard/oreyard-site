@@ -1,7 +1,7 @@
 /** Everything the site links to, in one place. */
 export const site = {
   name: "Oreyard",
-  url: "https://oreyard.com",
+  url: "https://oreyard.suraniharsh.com",
   github: "https://github.com/oreyard/oreyard",
   core: "https://github.com/oreyard/oreyard-core",
   issues: "https://github.com/oreyard/oreyard/issues",
@@ -13,6 +13,7 @@ export const site = {
 
 /** The site's pages, as the menu shows them. */
 export const nav = [
+  { label: "Learn", href: "/learn" },
   { label: "Guide", href: "/guide" },
   { label: "Download", href: "/download" },
   { label: "Changelog", href: "/changelog" },
