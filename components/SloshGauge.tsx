@@ -203,6 +203,9 @@ const SloshGauge: React.FC<SloshGaugeProps> = ({
     return () => {
       mq.removeEventListener('change', sync);
       cancelAnimationFrame(s.raf);
+      // Forget the stopped frame, so the next wake() starts a new one.
+      s.raf = 0;
+      s.last = 0;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

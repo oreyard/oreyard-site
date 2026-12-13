@@ -542,7 +542,11 @@ function Counter({
 
   useEffect(() => {
     const e = engine.current;
-    return () => cancelAnimationFrame(e.raf);
+    return () => {
+      cancelAnimationFrame(e.raf);
+      // Forget the stopped frame, so the next change starts a new one.
+      e.raf = 0;
+    };
   }, []);
 
   const affix = (node: ReactNode) =>
