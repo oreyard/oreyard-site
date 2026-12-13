@@ -1,17 +1,19 @@
 import { Crowd } from "@/components/site/crowd"
+import { Demos } from "@/components/site/demos"
 import { Download } from "@/components/site/download"
+import { Expand } from "@/components/site/expand"
 import { Faq } from "@/components/site/faq"
 import { Features } from "@/components/site/features"
 import { Finale } from "@/components/site/finale"
 import { Footer } from "@/components/site/footer"
 import { Hero } from "@/components/site/hero"
 import { Nav } from "@/components/site/nav"
-import { Showcase } from "@/components/site/showcase"
 import { Statement } from "@/components/site/statement"
 import { Steps } from "@/components/site/steps"
-import { Why } from "@/components/site/why"
+import { Themes } from "@/components/site/themes"
 import { asset, releases } from "@/lib/release"
 
+/** Dawn on the land at the top, night at the bottom: the page is a day in the world. */
 export default async function Home() {
   const { app, core } = await releases()
   const windows = asset(app, "Setup.exe")
@@ -22,12 +24,13 @@ export default async function Home() {
       <Nav />
       <main>
         <Hero version={app.version} releaseUrl={app.url} links={links} />
-        <Showcase />
+        <Expand />
         <Crowd />
         <Statement />
         <Steps />
+        <Demos />
+        <Themes />
         <Features />
-        <Why />
         <Download
           version={app.version}
           date={app.date}
