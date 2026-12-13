@@ -1,3 +1,4 @@
+import { InView } from "@/components/site/in-view"
 import { cn } from "@/lib/utils"
 
 /**
@@ -87,8 +88,9 @@ export function World({
           const left = LAND.fire + person.x - (16 * DOT) / 2
           const above = over?.[person.name] ?? null
           return (
+            // Left out when the land's cropped sides would cut them (and their name tag) in half.
+            <InView key={person.name} x={LAND.fire - LAND.width / 2 + person.x} half={(16 * DOT) / 2 + 40} landWidth={LAND.width}>
             <div
-              key={person.name}
               className="absolute flex flex-col items-center motion-safe:animate-[arrive_0.6s_cubic-bezier(.2,.9,.3,1.2)_both]"
               style={{
                 left: across(left),
@@ -115,6 +117,7 @@ export function World({
                 style={{ animationDelay: `${index * -0.45}s`, ["--dot" as string]: "-2px" }}
               />
             </div>
+            </InView>
           )
         })}
       </div>

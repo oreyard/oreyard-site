@@ -6,7 +6,7 @@ import Shuffle from "@/components/Shuffle"
 /** The one thing Oreyard is for, written in the land itself. */
 export function Statement() {
   return (
-    <section aria-labelledby="statement" className="mx-auto max-w-6xl px-5 py-28 sm:px-8 sm:py-40">
+    <section aria-labelledby="statement" className="mx-auto max-w-6xl overflow-x-clip px-5 py-28 sm:px-8 sm:py-40">
       <Shuffle
         text="WHY OREYARD"
         tag="p"
