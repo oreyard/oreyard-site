@@ -123,18 +123,19 @@ export function Hero(props: Props) {
   // The stage's size, so the window knows where it ends up.
   const [size, setSize] = useState({ w: 1440, h: 900 })
   const [narrow, setNarrow] = useState(false)
-  const [finalHeight, setFinalHeight] = useState(780)
 
   const still = useMotionValue(0)
   const build = useTransform(scrollYProgress, [0.1, 0.62], [0, 1], { clamp: true })
   const eased = useTransform(build, ease)
   // Where the window ends up: room above it for the caption and themes, below for things to try.
   const gap = narrow ? 76 : 120
-  const below = narrow ? 12 : 76
+  // Below 1200 px the things to try wrap onto a second line: leave room for it.
+  const below = narrow ? 12 : size.w < 1200 ? 120 : 76
+  const finalHeight = Math.min(narrow ? 720 : 780, size.h - gap - below)
   // The size lives in state, not in motion values: each render works the size out again, which
   // the development server's double mount can't break (a size change there was once lost).
   const width = useTransform(eased, (t) => mix(size.w, narrow ? size.w - 16 : Math.min(1240, size.w - 80), t))
-  const height = useTransform(eased, (t) => mix(size.h, Math.min(narrow ? 720 : 780, size.h - gap - below), t))
+  const height = useTransform(eased, (t) => mix(size.h, finalHeight, t))
   const top = useTransform(eased, (t) => t * gap)
   const radius = useTransform(eased, (t) => t * 18)
   const shadow = useTransform(eased, (t) => `0 40px 120px -30px rgb(0 0 0 / ${0.9 * t}), 0 0 0 1px rgb(255 255 255 / ${0.1 * t})`)
@@ -145,7 +146,6 @@ export function Hero(props: Props) {
     const measure = () => {
       setSize((old) => (old.w === el.clientWidth && old.h === el.clientHeight ? old : { w: el.clientWidth, h: el.clientHeight }))
       setNarrow(el.clientWidth < 768)
-      setFinalHeight(Math.min(el.clientWidth < 768 ? 720 : 780, el.clientHeight - (el.clientWidth < 768 ? 88 : 196)))
     }
     measure()
     const observer = new ResizeObserver(measure)
@@ -206,9 +206,10 @@ export function Hero(props: Props) {
           <>
             <motion.div
               style={{ opacity: caption, pointerEvents: captionEvents, top: gap - 68 }}
-              className="absolute inset-x-0 z-10 mx-auto flex max-w-[1240px] items-end justify-between px-10"
+              className="absolute inset-x-0 z-10 mx-auto flex max-w-[1240px] items-end justify-center gap-6 px-10 lg:justify-between"
             >
-              <Caption className="items-start text-left" />
+              {/* On a tablet there's only room for the themes: the words would run into them. */}
+              <Caption className="hidden items-start text-left lg:flex" />
               <ThemePick />
             </motion.div>
             <motion.div style={{ opacity: caption, pointerEvents: captionEvents, top: gap + finalHeight + 22 }} className="absolute inset-x-0 z-10 px-10">
