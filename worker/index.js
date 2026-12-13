@@ -32,8 +32,28 @@ async function withVisitorAddress(request) {
   }
 }
 
+/** Robots, crawlers and test browsers: they open pages too, but aren't visitors. */
+const NOT_A_PERSON = /bot|crawl|spider|slurp|headless|lighthouse|preview|fetch|curl|wget|python|node|go-http|java\//i
+
+/**
+ * The footer's "You're visitor #N": adds one to the total and answers the new number. The browser asks
+ * once and remembers its number itself; nothing about the visitor is kept here, only the total.
+ * Only this site's own pages may ask, and robots get the total without adding to it.
+ * @param {Request} request
+ * @param {{ VISITS: D1Database }} env
+ */
+async function countVisitor(request, env) {
+  const site = new URL(request.url).origin
+  if (request.headers.get("origin") !== site) return new Response("", { status: 403 })
+  const robot = NOT_A_PERSON.test(request.headers.get("user-agent") ?? "")
+  const row = robot
+    ? await env.VISITS.prepare("SELECT total FROM visitors WHERE id = 1").first()
+    : await env.VISITS.prepare("UPDATE visitors SET total = total + 1 WHERE id = 1 RETURNING total").first()
+  return Response.json({ number: row?.total ?? 0, counted: !robot }, { headers: { "cache-control": "no-store" } })
+}
+
 const worker = {
-  /** @param {Request} request @param {{ ASSETS: { fetch: (r: Request) => Promise<Response> } }} env */
+  /** @param {Request} request @param {{ ASSETS: { fetch: (r: Request) => Promise<Response> }, VISITS: D1Database }} env */
   async fetch(request, env) {
     const { pathname } = new URL(request.url)
 
@@ -63,6 +83,8 @@ const worker = {
         headers: { "content-type": answer.headers.get("content-type") ?? "application/json", "cache-control": "no-store" },
       })
     }
+
+    if (pathname === "/m/visitor" && request.method === "POST") return countVisitor(request, env)
 
     if (pathname.startsWith("/m/")) return new Response("Not found", { status: 404 })
     return env.ASSETS.fetch(request)
