@@ -1,7 +1,9 @@
 # Oreyard website
 
 The website for [Oreyard](https://github.com/oreyard/oreyard), the free app that runs a Minecraft Java
-server for your friends on your own PC. It will live at **https://oreyard.suraniharsh.com**.
+server for your friends on your own PC. It lives at **https://oreyard.suraniharsh.com**.
+
+**[Website](https://oreyard.suraniharsh.com) · [The app](https://github.com/oreyard/oreyard) · [Discord](https://discord.gg/vnRXtwZqG2)**
 
 The hero is Oreyard's own window building itself round the pixel land, and inside it is a working copy of
 the app to click around in. Below it: how it works, features, guides, questions and downloads.
@@ -21,8 +23,11 @@ npm run indexnow   # after a deploy: tells Bing and others what changed
 ## Online
 
 The site is a Cloudflare Worker that serves the built files (`wrangler.jsonc`), at
-`oreyard.suraniharsh.com/*`. Its only code, `worker/index.js`, answers `/m/*`: the visit counter, see
-[ANALYTICS.md](ANALYTICS.md). The same address also has Oreyard's stats Worker, which answers `/api/*` (the app's
+`oreyard.suraniharsh.com/*`. Its only code, `worker/index.js`, answers `/m/*`: the visit counter (Umami
+Cloud, passed through the site's own address) and the footer's "You're visitor #N" (one number in the D1
+database `oreyard-site-visits`, set up from `worker/migrations/`). See [ANALYTICS.md](ANALYTICS.md).
+Short links we post (`/discord` opens the Discord invite; `/github`, `/reddit`, `/youtube`, `/x` add UTM
+words) are in `public/_redirects`. The same address also has Oreyard's stats Worker, which answers `/api/*` (the app's
 anonymous numbers) and `/stats*` with more specific routes: never add pages under those paths here.
 `npm run deploy` reads releases with your `gh` login's token, so GitHub's limit doesn't empty the version numbers.
 Deploy again after every release.
@@ -50,6 +55,7 @@ kept in the repo. Rebuild after every release. GitHub allows 60 requests an hour
 
 - `lib/seo.ts`: titles, descriptions, canonical links and share data for each page (`pageMeta`), and the
   structured data (JSON-LD) Google and others read: the app, the organisation, FAQs, articles, breadcrumbs.
+- `lib/site.ts`: every address the site links to (GitHub, the Discord invite…), in one place.
 - `lib/facts.ts`: plain facts about Oreyard, used by `/llms.txt` and `/llms-full.txt`. Keep them true to the
   latest release.
 - `app/og/[name]/`: the share picture of each page (`/og/<page>.png`, 1200×630), drawn when the site is built.
