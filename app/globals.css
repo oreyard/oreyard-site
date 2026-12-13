@@ -10,6 +10,7 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-geist-sans);
+  --font-pixel: var(--font-geist-pixel);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -150,4 +151,20 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+/* The little people breathe: one dot up, one dot down, like in the app. */
+@keyframes idle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(var(--dot, 2px)); }
+}
+.idle { animation: idle 1.6s steps(1, end) infinite; }
+
+/* A speech bubble pops in once it is seen. */
+@keyframes bubble-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.92); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .idle { animation: none; }
 }
