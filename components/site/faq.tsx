@@ -1,4 +1,5 @@
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+import { AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+import { FaqAccordion } from "@/components/site/faq-accordion"
 import Link from "next/link"
 
 import { site } from "@/lib/site"
@@ -90,7 +91,7 @@ export function plainQuestions(count = QUESTIONS.length) {
 /** The questions as an accordion: all of them, or the first few. */
 export function FaqList({ count }: { count?: number }) {
   return (
-    <Accordion type="single" collapsible className="border-t">
+    <FaqAccordion className="border-t">
       {QUESTIONS.slice(0, count).map(([question, answer]) => (
         <AccordionItem key={question} value={question} className="border-b">
           <AccordionTrigger className="py-6 text-left text-[17px] font-normal tracking-[-0.01em] hover:no-underline">
@@ -99,7 +100,7 @@ export function FaqList({ count }: { count?: number }) {
           <AccordionContent className="pb-6 text-[15px] leading-relaxed text-muted-foreground">{answer}</AccordionContent>
         </AccordionItem>
       ))}
-    </Accordion>
+    </FaqAccordion>
   )
 }
 
