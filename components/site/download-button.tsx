@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils"
 type Links = { windows?: string; linux?: string }
 
 /** The big green button: the right file for the visitor's system, or the download section. */
-export function DownloadButton({ links, className }: { links: Links; className?: string }) {
+export function DownloadButton({ links, className, track }: { links: Links; className?: string; track?: string }) {
   const os = useOs()
   const href = os === "windows" ? links.windows : os === "linux" ? links.linux : undefined
   const label = os === "windows" ? "Download for Windows" : os === "linux" ? "Download for Linux" : "Download"
@@ -26,7 +26,7 @@ export function DownloadButton({ links, className }: { links: Links; className?:
           className,
         )}
       >
-        <a href={href ?? "/download"}>
+        <a href={href ?? "/download"} data-track={track}>
           <Icon className="size-[18px]" />
           {label}
         </a>

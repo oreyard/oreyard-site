@@ -1,7 +1,9 @@
-// The Oreyard website on Cloudflare: only files, no code runs. `npm run deploy` builds and puts it online.
+// The Oreyard website on Cloudflare: plain files, plus worker/index.js for /m/* (the visit counter, see
+// ANALYTICS.md). `npm run deploy` builds and puts it online.
 {
   "name": "oreyard-site",
   "compatibility_date": "2026-12-01",
+  "main": "worker/index.js",
   // Everything at the address except /api/* and /stats*, which the stats Worker (oreyard-website)
   // answers with more specific routes. That Worker also holds the address itself (its DNS record).
   "routes": [{ "pattern": "oreyard.suraniharsh.com/*", "zone_name": "suraniharsh.com" }],
@@ -14,6 +16,9 @@
     "directory": "./out",
     // /learn/x serves learn/x.html; a missing page gets the site's own 404 page.
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    "binding": "ASSETS",
+    // Only /m/* starts the Worker; every other file is served straight away, as before.
+    "run_worker_first": ["/m/*"]
   }
 }

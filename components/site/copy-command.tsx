@@ -6,13 +6,18 @@ import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { track } from "@/lib/analytics"
 
-/** A line to paste into a terminal, with a button that copies it. */
-export function CopyCommand({ command }: { command: string }) {
+/**
+ * A line to paste into a terminal, with a button that copies it. `what` names it for the visit counter;
+ * the copied text itself is never counted (on the invite page it is a friend's address).
+ */
+export function CopyCommand({ command, what }: { command: string; what: "linux-run" | "invite-address" }) {
   const [copied, setCopied] = useState(false)
   async function copy() {
     await navigator.clipboard.writeText(command)
     setCopied(true)
+    track("copy", { what })
     toast.success("Copied")
     setTimeout(() => setCopied(false), 1600)
   }

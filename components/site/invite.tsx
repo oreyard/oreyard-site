@@ -74,7 +74,7 @@ export function InviteSteps() {
             <>
               <span>Paste this into the server address:</span>
               <div className="mt-3 max-w-md">
-                <CopyCommand command={invite.address} />
+                <CopyCommand command={invite.address} what="invite-address" />
               </div>
             </>
           ) : (

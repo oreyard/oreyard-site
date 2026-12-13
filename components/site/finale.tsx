@@ -56,9 +56,9 @@ export function Finale({ links }: { links: { windows?: string; linux?: string } 
           onFocus={() => setMorning(true)}
           onBlur={() => setMorning(false)}
         >
-          <DownloadButton links={links} />
+          <DownloadButton links={links} track="finale-download" />
         </div>
-        <Link href="/download" className="pointer-events-auto mt-5 text-[14px] text-foreground/60 transition-colors hover:text-foreground">
+        <Link href="/download" data-track="finale-other-systems" className="pointer-events-auto mt-5 text-[14px] text-foreground/60 transition-colors hover:text-foreground">
           Other systems and every version →
         </Link>
       </div>

@@ -1,4 +1,5 @@
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+import { AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+import { FaqAccordion } from "@/components/site/faq-accordion"
 import Link from "next/link"
 
 import { site } from "@/lib/site"
@@ -90,7 +91,7 @@ export function plainQuestions(count = QUESTIONS.length) {
 /** The questions as an accordion: all of them, or the first few. */
 export function FaqList({ count }: { count?: number }) {
   return (
-    <Accordion type="single" collapsible className="border-t">
+    <FaqAccordion className="border-t">
       {QUESTIONS.slice(0, count).map(([question, answer]) => (
         <AccordionItem key={question} value={question} className="border-b">
           <AccordionTrigger className="py-6 text-left text-[17px] font-normal tracking-[-0.01em] hover:no-underline">
@@ -99,7 +100,7 @@ export function FaqList({ count }: { count?: number }) {
           <AccordionContent className="pb-6 text-[15px] leading-relaxed text-muted-foreground">{answer}</AccordionContent>
         </AccordionItem>
       ))}
-    </Accordion>
+    </FaqAccordion>
   )
 }
 
@@ -115,7 +116,7 @@ export function Faq() {
           </h2>
           <p className="mt-2 max-w-xs text-[15px] leading-relaxed text-muted-foreground">
             Something else on your mind?{" "}
-            <a href={site.issues} target="_blank" rel="noreferrer" className="text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground">
+            <a href={site.issues} target="_blank" rel="noreferrer" data-track="faq-ask-github" className="text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground">
               Ask on GitHub
             </a>
             .
@@ -123,7 +124,7 @@ export function Faq() {
         </div>
         <div>
           <FaqList count={5} />
-          <Link href="/faq" className="mt-6 inline-block text-[14px] text-muted-foreground hover:text-foreground">
+          <Link href="/faq" data-track="home-all-questions" className="mt-6 inline-block text-[14px] text-muted-foreground hover:text-foreground">
             All {QUESTIONS.length} questions →
           </Link>
         </div>
