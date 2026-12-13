@@ -2,6 +2,7 @@ import { ArrowUpRight } from "lucide-react"
 
 import { GitHubIcon, Logo } from "@/components/site/brand"
 import { FooterName } from "@/components/site/footer-name"
+import { articles } from "@/lib/learn"
 import { day, releases } from "@/lib/release"
 import { site } from "@/lib/site"
 
@@ -34,11 +35,20 @@ const COLUMNS = [
   },
 ] as const
 
+/** The most-read guides, and the way to all of them. */
+function learnColumn() {
+  const top = ["how-to-make-a-minecraft-server", "play-minecraft-java-with-friends", "friend-cant-join-minecraft-server", "free-minecraft-server-hosting"]
+  const links = articles()
+    .filter((a) => top.includes(a.slug))
+    .map((a) => [a.short, `/learn/${a.slug}`] as const)
+  return { title: "Learn", links: [...links, ["All guides", "/learn"] as const] }
+}
+
 export async function Footer() {
   const { app } = await releases()
   return (
     <footer className="relative border-t">
-      <div className="mx-auto grid max-w-6xl gap-12 px-5 pt-16 pb-10 sm:px-8 md:grid-cols-[1.4fr_2fr]">
+      <div className="mx-auto grid max-w-6xl gap-12 px-5 pt-16 pb-10 sm:px-8 md:grid-cols-[1fr_2.6fr]">
         <div className="flex flex-col gap-4">
           <Logo />
           <p className="max-w-xs text-[14px] leading-relaxed text-muted-foreground">
@@ -66,8 +76,8 @@ export async function Footer() {
             </a>
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
-          {COLUMNS.map((column) => (
+        <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
+          {[learnColumn(), ...COLUMNS].map((column) => (
             <div key={column.title}>
               <h3 className="mb-4 text-[12px] font-medium text-foreground">{column.title}</h3>
               <ul className="flex flex-col gap-2.5">
