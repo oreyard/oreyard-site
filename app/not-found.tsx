@@ -1,10 +1,12 @@
 import Link from "next/link"
 
+import { CountMissing } from "@/components/site/count-reading"
 import { World } from "@/components/site/world"
 
 export default function NotFound() {
   return (
     <main className="relative isolate flex h-[100svh] min-h-[560px] flex-col items-center overflow-hidden bg-[#070c14] px-5 pt-[clamp(8rem,24svh,14rem)] text-center">
+      <CountMissing />
       <World time="night" className="top-[35%]" />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background/80" />
       <p className="relative font-pixel text-[13px] tracking-[0.16em] text-primary">404</p>

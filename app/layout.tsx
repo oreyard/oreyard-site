@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Geist_Pixel } from "next/font/google"
 
 import Noise from "@/components/Noise"
 import { CountLinks } from "@/components/site/count-links"
+import { CountReading } from "@/components/site/count-reading"
 import { Footer } from "@/components/site/footer"
 import { Nav } from "@/components/site/nav"
 import { Toaster } from "@/components/ui/sonner"
@@ -85,7 +86,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Footer />
         </TooltipProvider>
         <Toaster position="bottom-center" />
-        {analytics.websiteId && <CountLinks />}
+        {analytics.websiteId && (
+          <>
+            <CountLinks />
+            <CountReading />
+          </>
+        )}
         {/* A whisper of film grain over everything, so flat colours feel like a surface. */}
         <Noise opacity={0.035} fps={12} fixed zIndex={60} />
         {/* The bottom edge of the screen softens, so the page seems to go on under it. */}
