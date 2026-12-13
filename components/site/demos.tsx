@@ -1,7 +1,7 @@
 "use client"
 
 import { History, Wifi, Globe } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useEffect, useState, useSyncExternalStore } from "react"
 
 import AnimatedList from "@/components/AnimatedList"
 import Counter from "@/components/Counter"
@@ -146,7 +146,18 @@ function HereNow() {
 const JOINERS = ["KabirBuilds", "RiyaPlays_07", "NeelCrafts", "MeeraMoon_"]
 
 /** The tap on the shoulder, again and again, a different friend each time. */
+/** True only in the browser, after the page has loaded: false while the server makes the page. */
+function useInBrowser() {
+  return useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  )
+}
+
 function Joined() {
+  // The toast checks a browser feature the server can't see, so it's only drawn in the browser.
+  const inBrowser = useInBrowser()
   const [turn, setTurn] = useState(0)
   const [open, setOpen] = useState(true)
   useEffect(() => {
@@ -159,8 +170,8 @@ function Joined() {
   }, [open])
   const name = JOINERS[turn % JOINERS.length]
   return (
-    <div className="w-full max-w-[330px] px-5">
-      <SwipeToast
+    <div className="min-h-[96px] w-full max-w-[330px] px-5">
+      {inBrowser && <SwipeToast
         key={turn}
         inline
         open={open}
@@ -177,7 +188,7 @@ function Joined() {
         fuse="bottom"
         radius={14}
         width={320}
-      />
+      />}
     </div>
   )
 }
