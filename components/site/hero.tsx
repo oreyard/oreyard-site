@@ -116,24 +116,9 @@ export function Hero(props: Props) {
   const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] })
 
   // The stage's size, so the window knows where it ends up.
-  const w = useMotionValue(1440)
-  const h = useMotionValue(900)
+  const [size, setSize] = useState({ w: 1440, h: 900 })
   const [narrow, setNarrow] = useState(false)
   const [finalHeight, setFinalHeight] = useState(780)
-  useLayoutEffect(() => {
-    const el = stage.current
-    if (!el) return
-    const measure = () => {
-      w.set(el.clientWidth)
-      h.set(el.clientHeight)
-      setNarrow(el.clientWidth < 768)
-      setFinalHeight(Math.min(el.clientWidth < 768 ? 720 : 780, el.clientHeight - (el.clientWidth < 768 ? 88 : 196)))
-    }
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [w, h, reduced])
 
   const still = useMotionValue(0)
   const build = useTransform(scrollYProgress, [0.1, 0.62], [0, 1], { clamp: true })
@@ -141,11 +126,27 @@ export function Hero(props: Props) {
   // Where the window ends up: room above it for the caption and themes, below for things to try.
   const gap = narrow ? 76 : 120
   const below = narrow ? 12 : 76
-  const width = useTransform([eased, w], ([t, sw]: number[]) => mix(sw, narrow ? sw - 16 : Math.min(1240, sw - 80), t))
-  const height = useTransform([eased, h], ([t, sh]: number[]) => mix(sh, Math.min(narrow ? 720 : 780, sh - gap - below), t))
+  // The size lives in state, not in motion values: each render works the size out again, which
+  // the development server's double mount can't break (a size change there was once lost).
+  const width = useTransform(eased, (t) => mix(size.w, narrow ? size.w - 16 : Math.min(1240, size.w - 80), t))
+  const height = useTransform(eased, (t) => mix(size.h, Math.min(narrow ? 720 : 780, size.h - gap - below), t))
   const top = useTransform(eased, (t) => t * gap)
   const radius = useTransform(eased, (t) => t * 18)
   const shadow = useTransform(eased, (t) => `0 40px 120px -30px rgb(0 0 0 / ${0.9 * t}), 0 0 0 1px rgb(255 255 255 / ${0.1 * t})`)
+
+  useLayoutEffect(() => {
+    const el = stage.current
+    if (!el) return
+    const measure = () => {
+      setSize((old) => (old.w === el.clientWidth && old.h === el.clientHeight ? old : { w: el.clientWidth, h: el.clientHeight }))
+      setNarrow(el.clientWidth < 768)
+      setFinalHeight(Math.min(el.clientWidth < 768 ? 720 : 780, el.clientHeight - (el.clientWidth < 768 ? 88 : 196)))
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [reduced])
 
   const wordsOpacity = useTransform(scrollYProgress, [0, 0.1], [1, 0])
   const wordsY = useTransform(scrollYProgress, [0, 0.1], [0, -70])
