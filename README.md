@@ -53,7 +53,8 @@ kept in the repo. Rebuild after every release. GitHub allows 60 requests an hour
   latest release.
 - `app/og/[name]/`: the share picture of each page (`/og/<page>.png`, 1200×630), drawn when the site is built.
 - `app/sitemap.ts`, `app/robots.ts`, `app/manifest.ts`, `public/.well-known/security.txt`, `public/_headers`.
-- Search Console and Bing site codes: set `GOOGLE_SITE_VERIFICATION` and `BING_SITE_VERIFICATION` when building.
+- Google Search Console trusts the DNS record of suraniharsh.com. Bing's code is in `app/layout.tsx` (an env var
+  `BING_SITE_VERIFICATION` can replace it). The sitemap is submitted to both.
 
 ### Writing a guide
 

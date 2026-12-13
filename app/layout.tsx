@@ -36,9 +36,11 @@ export const metadata: Metadata = {
     types: { "application/rss+xml": [{ url: "/changelog/feed.xml", title: "Oreyard releases" }] },
   },
   // Set these when building, from Google Search Console and Bing Webmaster Tools.
+  // Codes that show search engines this site is ours. Public by design: they are in every page's head.
+  // Google needs none: it trusts the DNS record of suraniharsh.com.
   verification: {
     google: process.env.GOOGLE_SITE_VERIFICATION,
-    other: process.env.BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION } : undefined,
+    other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION ?? "A209B331DD9EBF2D7665D785FF2C1F95" },
   },
 }
 
