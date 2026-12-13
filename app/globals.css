@@ -165,6 +165,31 @@
   to { opacity: 1; transform: none; }
 }
 
+/* A land picture fades in when it changes (a theme, night). */
+@keyframes land-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Someone arrives at the fire: a small drop onto the grass. */
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(-14px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* The app's floating message rises in, then leaves. */
+@keyframes note {
+  0% { opacity: 0; transform: translate(-50%, 10px); }
+  10%, 85% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, 4px); }
+}
+
+/* The app copy's screens slide in a little when you change tab. */
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .idle { animation: none; }
 }
