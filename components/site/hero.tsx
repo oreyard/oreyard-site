@@ -79,10 +79,10 @@ function Words({ version, releaseUrl, links }: Props) {
   )
 }
 
-/** A seal that turns slowly, pinned to the sky. */
+/** A seal that turns slowly, in the bottom corner of the first screen. */
 function Seal() {
   return (
-    <div className="pointer-events-auto absolute top-[17%] right-[4%] z-10 hidden xl:block">
+    <div className="pointer-events-auto absolute right-[3%] bottom-[4%] z-10 hidden xl:block">
       <CircularText
         text="FREE · OPEN SOURCE · FOR FRIENDS · "
         size={136}
