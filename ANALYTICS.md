@@ -89,6 +89,15 @@ every month, and does not store the address. The privacy page says the same in p
 - The website ID is in `lib/analytics.ts` (Umami Cloud account `oreyard@suraniharsh.com`, website "Oreyard");
   `UMAMI_WEBSITE_ID` at build time overrides it, and an empty value leaves the counter out.
 
+## The visitor number (not Umami)
+
+The footer's "You're visitor #N" (`components/site/visitor-number.tsx`) is our own count, not Umami's:
+the first visit from a browser sends `POST /m/visitor`; the Worker adds one to a single number in the D1
+database `oreyard-site-visits` (`worker/migrations/`) and answers it; the browser keeps it in
+`localStorage` (`oreyard.visitor`) and never asks again. Only the site's own pages may ask (`Origin`), and
+robot user agents get the number without adding to it. Clearing the browser's storage counts it again.
+To read it: `npx wrangler d1 execute oreyard-site-visits --remote --command "SELECT total FROM visitors"`.
+
 ## Set up in Umami
 
 Done on 2026-12-14 in the account `oreyard@suraniharsh.com` (website "Oreyard"):
