@@ -21,9 +21,13 @@ export default function FaqPage() {
         data={graph(breadcrumbs([["Questions", "/faq"]]), faqPage(plainQuestions()))}
       />
       <PageHeader eyebrow="FAQ" title="Questions.">
-        Something not here?{" "}
+        Something not here? Ask on{" "}
+        <a href={site.discord} target="_blank" rel="noreferrer" data-track="faq-page-ask-discord" className="text-foreground underline decoration-foreground/30 underline-offset-4">
+          Discord
+        </a>{" "}
+        or{" "}
         <a href={site.issues} target="_blank" rel="noreferrer" className="text-foreground underline decoration-foreground/30 underline-offset-4">
-          Ask on GitHub
+          GitHub
         </a>
         .
       </PageHeader>

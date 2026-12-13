@@ -58,7 +58,11 @@ Name a new button with a `data-track` attribute, lowercase words joined by `-`, 
 | `home-guide` | A guide card on the home page |
 | `home-all-guides` | "All guides" on the home page |
 | `home-all-questions` | "All questions" under the home page's FAQ |
-| `faq-ask-github` | "Ask on GitHub" beside the FAQ |
+| `faq-ask-github` | "GitHub" in "Ask on Discord or GitHub" beside the home page's FAQ |
+| `faq-ask-discord` | "Discord" in the same line |
+| `faq-page-ask-discord` | "Discord" at the top of the FAQ page |
+| `guide-ask-discord` | "Discord" at the end of the guide |
+| `footer-discord-pill` | The Discord pill beside Source in the footer |
 | `nav <path>` | A link in the top bar, like `nav /learn` or `nav /download` (the Download button) |
 | `footer <path or site>` | A link in the footer, like `footer /privacy` or `footer github.com` |
 
@@ -132,9 +136,8 @@ them to every link we share ourselves, so posts can be told apart:
 | `utm_medium` | What kind of link | `post`, `comment`, `video`, `readme`, `profile`, `release-notes` |
 | `utm_campaign` | Why we posted it | `launch`, `v0-1-6`, or the guide's name |
 
-Short links (`public/_redirects`) do this for us and look clean: `oreyard.suraniharsh.com/discord`
-(`discord` / `profile`), `/github` (`readme`), `/reddit` (`post`), `/youtube` (`video`), `/x` (`profile`).
-Add a line there for a new place.
+Short links (`public/_redirects`) do this for us and look clean: `/github` (`readme`), `/reddit` (`post`), `/youtube` (`video`), `/x` (`profile`).
+Add a line there for a new place. `/discord` is not one of them: it opens the Discord invite.
 
 Lowercase, words joined by `-`, the same words every time. Ad click IDs (`gclid`, `fbclid`…) are read too,
 if we ever run ads. The **Attribution** report then shows which posts led to downloads.

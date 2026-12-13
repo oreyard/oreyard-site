@@ -130,6 +130,10 @@ export default function PrivacyPage() {
           <h2>Questions</h2>
           <p>
             Oreyard is open source, so all of this can be checked in its code. Ask anything on{" "}
+            <a href={site.discord} target="_blank" rel="noreferrer">
+              Discord
+            </a>{" "}
+            or{" "}
             <a href={site.issues} target="_blank" rel="noreferrer">
               GitHub
             </a>

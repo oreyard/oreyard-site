@@ -76,7 +76,7 @@ export function organization() {
     name: "Oreyard",
     url: site.url,
     logo: { "@type": "ImageObject", url: url("/icon-512.png"), width: 512, height: 512 },
-    sameAs: [site.github, site.core],
+    sameAs: [site.github, site.core, site.discord],
   }
 }
 

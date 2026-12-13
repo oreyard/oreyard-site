@@ -14,7 +14,7 @@ export function GET() {
     "",
     `> ${SUMMARY}`,
     "",
-    `Website: ${site.url}. Source: ${site.github}.`,
+    `Website: ${site.url}. Source: ${site.github}. Community: ${site.discord}.`,
     "",
     "## Facts",
     "",
