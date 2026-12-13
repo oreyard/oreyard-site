@@ -41,7 +41,7 @@ const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
 /** What a friend sees in Minecraft, and what fixes it. Shortened from the app's own help. */
 const SEES: [string, string][] = [
-  ["Failed to verify", "They play without a bought Minecraft. Make the world “Some use TLauncher” in Settings → Game."],
+  ["Failed to verify", "They play without a bought Minecraft. Only worlds made with “Some use TLauncher” let them in."],
   ["Outdated client", "Their Minecraft is a different version. In the launcher, pick Minecraft 26.3."],
   ["Unknown host", "One wrong letter is enough. Paste the address again, exactly as you sent it."],
   ["Timed out", "They're not on your Wi-Fi. Turn on From anywhere, then send the new address."],
