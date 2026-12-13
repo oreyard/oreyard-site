@@ -9,6 +9,29 @@ const SEND = "https://gateway.umami.is/api/send"
 /** Headers the tracker sends that Umami needs back: the visit it belongs to, and the website. */
 const PASSED_ON = ["x-umami-cache", "x-umami-website-id"]
 
+/**
+ * The visit, with the visitor's internet address added as `payload.ip`.
+ *
+ * Umami's own servers are behind Cloudflare too, so without it they would see this Worker's address:
+ * every visitor would seem to be one person, in the city of the Cloudflare building that served them.
+ * Umami reads `payload.ip` for country, state and city and for its visitor number. Anything that isn't
+ * a visit as JSON is passed on as it came.
+ * @param {Request} request
+ */
+async function withVisitorAddress(request) {
+  const text = await request.text()
+  const ip = request.headers.get("cf-connecting-ip")
+  if (!ip) return text
+  try {
+    const visit = JSON.parse(text)
+    if (!visit || typeof visit.payload !== "object" || visit.payload === null) return text
+    visit.payload.ip = ip
+    return JSON.stringify(visit)
+  } catch {
+    return text
+  }
+}
+
 const worker = {
   /** @param {Request} request @param {{ ASSETS: { fetch: (r: Request) => Promise<Response> } }} env */
   async fetch(request, env) {
@@ -26,17 +49,15 @@ const worker = {
     if (pathname === "/m/api/send" && request.method === "POST") {
       const headers = new Headers({
         "content-type": "application/json",
-        // Umami turns these into country, browser and system, and a visitor number that changes
-        // every month; it never stores the internet address itself.
+        // Umami turns these into browser and system, and (with the address below) country, state,
+        // city and a visitor number that changes every month; it never stores the address itself.
         "user-agent": request.headers.get("user-agent") ?? "",
       })
-      const ip = request.headers.get("cf-connecting-ip")
-      if (ip) headers.set("x-forwarded-for", ip)
       for (const name of PASSED_ON) {
         const value = request.headers.get(name)
         if (value) headers.set(name, value)
       }
-      const answer = await fetch(SEND, { method: "POST", headers, body: request.body })
+      const answer = await fetch(SEND, { method: "POST", headers, body: await withVisitorAddress(request) })
       return new Response(answer.body, {
         status: answer.status,
         headers: { "content-type": answer.headers.get("content-type") ?? "application/json", "cache-control": "no-store" },
