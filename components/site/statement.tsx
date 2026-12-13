@@ -1,25 +1,42 @@
 "use client"
 
-import ScrollReveal from "@/components/ScrollReveal"
+import MaskedHeading from "@/components/MaskedHeading"
+import Shuffle from "@/components/Shuffle"
 
-/** One sentence that says what Oreyard is for, lit up word by word as you scroll. */
+/** The one thing Oreyard is for, written in the land itself. */
 export function Statement() {
   return (
-    <section aria-label="Why Oreyard" className="mx-auto max-w-6xl px-5 py-24 sm:px-8 sm:py-32">
-      <div className="grid gap-8 md:grid-cols-[180px_1fr]">
-        <p className="pt-3 font-mono text-[12px] tracking-wide text-muted-foreground">WHY OREYARD</p>
-        <ScrollReveal
-          baseOpacity={0.12}
-          enableBlur
-          blurStrength={4}
-          baseRotation={0}
-          textClassName="text-[clamp(1.6rem,3.4vw,2.75rem)] leading-[1.18] font-normal tracking-[-0.025em]"
-        >
-          &ldquo;Is the server on?&rdquo; Your friends shouldn&rsquo;t have to ask. Oreyard turns your PC into
-          the place where everyone meets: it starts the world, lets your friends in, keeps every build
-          safe, and gets out of the way so you can play.
-        </ScrollReveal>
-      </div>
+    <section aria-labelledby="statement" className="mx-auto max-w-6xl px-5 py-28 sm:px-8 sm:py-40">
+      <Shuffle
+        text="WHY OREYARD"
+        tag="p"
+        className="mb-8 font-pixel text-[12px] tracking-[0.14em] text-primary"
+        shuffleTimes={2}
+        triggerOnce
+      />
+      <MaskedHeading
+        id="statement"
+        tag="h2"
+        text="Nobody should have to ask if the server's on."
+        mediaType="image"
+        src="/art/land-wide-day.webp"
+        align="left"
+        weight={650}
+        tracking={-0.045}
+        lineHeight={0.98}
+        textScale={0.083}
+        fillScale={1.2}
+        parallax={24}
+        drift={12}
+        brightness={1.25}
+        saturation={1.1}
+        reveal="scale"
+        trigger="view"
+      />
+      <p className="mt-10 max-w-xl text-[18px] leading-relaxed text-muted-foreground">
+        Oreyard turns your PC into the place where everyone meets. It starts the world, lets your
+        friends in, keeps every build safe and stays out of the way, so you can just play.
+      </p>
     </section>
   )
 }

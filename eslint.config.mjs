@@ -5,13 +5,16 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // React Bits components, kept as installed: they keep their latest props in a ref during
-  // render, which these two newer rules flag.
+  // React Bits components, kept as installed. They keep their latest props in a ref during render,
+  // name a WebGL helper `use`, and seed random values once, which these newer rules flag.
   {
     files: ["components/*.tsx"],
+    linterOptions: { reportUnusedDisableDirectives: "off" },
     rules: {
       "react-hooks/refs": "off",
       "react-hooks/set-state-in-effect": "off",
+      "react-hooks/purity": "off",
+      "react-hooks/rules-of-hooks": "off",
       "@next/next/no-img-element": "off",
     },
   },

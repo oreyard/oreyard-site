@@ -4,7 +4,6 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
-import SpotlightCard from "@/components/SpotlightCard"
 
 type Group = { title: string; items: [LucideIcon, string][] }
 
@@ -66,43 +65,29 @@ const GROUPS: Group[] = [
   },
 ]
 
+/** Everything, listed plainly: for people who want the whole picture before they download. */
 export function Features() {
   return (
-    <section id="features" aria-labelledby="features-title" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-24 sm:px-8 sm:py-28">
-      <div className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-        <div className="flex flex-col gap-4">
-          <p className="font-mono text-[12px] tracking-wide text-muted-foreground">FEATURES</p>
-          <h2 id="features-title" className="text-[clamp(2.4rem,5.6vw,4.75rem)] leading-[1] font-medium tracking-[-0.04em]">
-            Everything a world needs.
-          </h2>
+    <section aria-labelledby="all-title" className="mx-auto max-w-6xl px-5 pb-28 sm:px-8 sm:pb-36">
+      <div className="border-t border-white/[0.07] pt-14">
+        <h2 id="all-title" className="mb-12 font-pixel text-[13px] tracking-[0.14em] text-muted-foreground">
+          EVERYTHING ELSE
+        </h2>
+        <div className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          {GROUPS.map((group) => (
+            <div key={group.title}>
+              <h3 className="mb-4 text-[15px] font-semibold">{group.title}</h3>
+              <ul className="flex flex-col gap-3">
+                {group.items.map(([Icon, label]) => (
+                  <li key={label} className="flex items-center gap-3 text-[15px] text-muted-foreground">
+                    <Icon className="size-4 shrink-0 text-primary/80" strokeWidth={1.75} />
+                    {label}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
-        <p className="max-w-sm text-[16px] leading-relaxed text-muted-foreground">
-          No config files, no commands, no port forwarding guides. Just the things you&rsquo;d otherwise
-          have to look up.
-        </p>
-      </div>
-      <div className="grid overflow-hidden rounded-[22px] border bg-border sm:grid-cols-2 lg:grid-cols-3 [&>*]:rounded-none" style={{ gap: 1 }}>
-        {GROUPS.map((group) => (
-          <SpotlightCard
-            key={group.title}
-            spotlightColor="#5fc655"
-            intensity={0.5}
-            spotlightSize={420}
-            borderGlow={0}
-            className="p-7 shadow-none sm:p-8"
-            style={{ "--spotlight-card-surface": "#0b0e0d" } as React.CSSProperties}
-          >
-            <h3 className="mb-5 text-[13px] font-medium text-foreground">{group.title}</h3>
-            <ul className="flex flex-col gap-3.5">
-              {group.items.map(([Icon, label]) => (
-                <li key={label} className="flex items-center gap-3 text-[15px] text-muted-foreground">
-                  <Icon className="size-4 shrink-0 text-foreground/55" strokeWidth={1.75} />
-                  {label}
-                </li>
-              ))}
-            </ul>
-          </SpotlightCard>
-        ))}
       </div>
     </section>
   )

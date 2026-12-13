@@ -63,6 +63,9 @@ SOFTWARE.
 
 Simple Icons (https://simpleicons.org): the GitHub and Linux icons, CC0-1.0 (public domain).
 
-Geist and Geist Mono (Vercel): SIL Open Font License 1.1.
+Geist, Geist Mono and Geist Pixel (Vercel): SIL Open Font License 1.1.
 
 Lucide (https://lucide.dev): ISC License.
+
+Hugeicons free icons (https://hugeicons.com), used inside some React Bits components:
+MIT License, Copyright (c) 2025 Hugeicons. The MIT permission notice above applies.
