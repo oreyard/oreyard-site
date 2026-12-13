@@ -3,6 +3,8 @@ import { Geist, Geist_Mono, Geist_Pixel } from "next/font/google"
 
 import GradualBlur from "@/components/GradualBlur"
 import Noise from "@/components/Noise"
+import { Footer } from "@/components/site/footer"
+import { Nav } from "@/components/site/nav"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { site } from "@/lib/site"
@@ -18,7 +20,10 @@ const description =
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: "Oreyard: your Minecraft world, ready when your friends are",
+  title: {
+    default: "Oreyard: your Minecraft world, ready when your friends are",
+    template: "%s · Oreyard",
+  },
   description,
   openGraph: {
     title: "Oreyard",
@@ -38,7 +43,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`dark ${geistSans.variable} ${geistMono.variable} ${geistPixel.variable} antialiased`}>
       <body className="min-h-svh bg-background font-sans text-foreground">
-        <TooltipProvider delayDuration={300}>{children}</TooltipProvider>
+        <TooltipProvider delayDuration={300}>
+          <Nav />
+          {children}
+          <Footer />
+        </TooltipProvider>
         <Toaster position="bottom-center" />
         {/* A whisper of film grain over everything, so flat colours feel like a surface. */}
         <Noise opacity={0.035} fps={12} fixed zIndex={60} />

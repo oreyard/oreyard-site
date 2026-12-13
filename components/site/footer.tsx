@@ -5,10 +5,10 @@ const COLUMNS = [
   {
     title: "Oreyard",
     links: [
-      ["How it works", "#how"],
-      ["Features", "#features"],
-      ["Download", "#download"],
-      ["FAQ", "#faq"],
+      ["Download", "/download"],
+      ["Guide", "/guide"],
+      ["Changelog", "/changelog"],
+      ["Questions", "/faq"],
     ],
   },
   {
@@ -16,13 +16,13 @@ const COLUMNS = [
     links: [
       ["GitHub", site.github],
       ["Oreyard Core", site.core],
-      ["Releases", site.releases],
       ["Report a problem", site.issues],
     ],
   },
   {
     title: "Legal",
     links: [
+      ["Privacy", "/privacy"],
       ["License", site.license],
       ["Third-party notices", site.notices],
       ["This site's notices", "/third-party-notices.txt"],
