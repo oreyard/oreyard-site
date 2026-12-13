@@ -1,7 +1,11 @@
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+import Link from "next/link"
+
 import { site } from "@/lib/site"
 
-const QUESTIONS: [string, React.ReactNode][] = [
+const link = "text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground"
+
+export const QUESTIONS: [string, React.ReactNode][] = [
   [
     "Is Oreyard really free?",
     "Yes. It's free and open source under the GPL. There's no account to make, no ads, and nothing to pay later.",
@@ -19,7 +23,7 @@ const QUESTIONS: [string, React.ReactNode][] = [
     <>
       Yes. Friends on your Wi-Fi can join straight away. For everyone else, press From anywhere and approve it once with a
       free{" "}
-      <a href={site.playit} target="_blank" rel="noreferrer" className="text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground">
+      <a href={site.playit} target="_blank" rel="noreferrer" className={link}>
         playit.gg
       </a>{" "}
       account. No router settings, no port forwarding.
@@ -41,8 +45,51 @@ const QUESTIONS: [string, React.ReactNode][] = [
     "Is there a Mac version?",
     "Not yet. Oreyard runs on Linux and Windows today.",
   ],
+  [
+    "Can I bring my single-player world?",
+    "Yes. When you make a world, choose “A world you have”. Oreyard lists the worlds on this PC, or you can pick a folder or a zip. It works on a copy, so your single-player world stays as it was.",
+  ],
+  [
+    "Where are my worlds kept?",
+    <>
+      On your own PC, in <code className="font-mono text-[0.9em] text-foreground/90">~/.local/share/oreyard</code> on Linux
+      and <code className="font-mono text-[0.9em] text-foreground/90">%LOCALAPPDATA%\oreyard</code> on Windows. In Settings,
+      “Server folder” opens it. Nothing is kept anywhere else.
+    </>,
+  ],
+  [
+    "Can I use plugins or mods?",
+    "Plugins, yes: choose Paper, then put them in the plugins folder inside the server folder (Settings → Server folder opens it). Mods aren't supported yet.",
+  ],
+  [
+    "Does Oreyard send anything about me?",
+    <>
+      Never your name, your chat or your address. It can share anonymous numbers, and you can turn that off in Settings. The{" "}
+      <Link href="/privacy" className={link}>
+        privacy page
+      </Link>{" "}
+      says exactly what.
+    </>,
+  ],
 ]
 
+/** The questions as an accordion: all of them, or the first few. */
+export function FaqList({ count }: { count?: number }) {
+  return (
+    <Accordion type="single" collapsible className="border-t">
+      {QUESTIONS.slice(0, count).map(([question, answer]) => (
+        <AccordionItem key={question} value={question} className="border-b">
+          <AccordionTrigger className="py-6 text-left text-[17px] font-normal tracking-[-0.01em] hover:no-underline">
+            {question}
+          </AccordionTrigger>
+          <AccordionContent className="pb-6 text-[15px] leading-relaxed text-muted-foreground">{answer}</AccordionContent>
+        </AccordionItem>
+      ))}
+    </Accordion>
+  )
+}
+
+/** Home's short version: the first five, and a way to the rest. */
 export function Faq() {
   return (
     <section id="faq" aria-labelledby="faq-title" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-24 sm:px-8 sm:py-28">
@@ -60,16 +107,12 @@ export function Faq() {
             .
           </p>
         </div>
-        <Accordion type="single" collapsible className="border-t">
-          {QUESTIONS.map(([question, answer]) => (
-            <AccordionItem key={question} value={question} className="border-b">
-              <AccordionTrigger className="py-6 text-left text-[17px] font-normal tracking-[-0.01em] hover:no-underline">
-                {question}
-              </AccordionTrigger>
-              <AccordionContent className="pb-6 text-[15px] leading-relaxed text-muted-foreground">{answer}</AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
+        <div>
+          <FaqList count={5} />
+          <Link href="/faq" className="mt-6 inline-block text-[14px] text-muted-foreground hover:text-foreground">
+            All {QUESTIONS.length} questions →
+          </Link>
+        </div>
       </div>
     </section>
   )
