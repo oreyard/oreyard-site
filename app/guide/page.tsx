@@ -205,6 +205,10 @@ export default function GuidePage() {
           </p>
           <p>
             Still stuck? <Link href="/faq">The questions</Link> may have it, or ask on{" "}
+            <a href={site.discord} target="_blank" rel="noreferrer" data-track="guide-ask-discord">
+              Discord
+            </a>{" "}
+            or{" "}
             <a href={site.issues} target="_blank" rel="noreferrer">
               GitHub
             </a>

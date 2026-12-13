@@ -115,9 +115,13 @@ export function Faq() {
             Questions.
           </h2>
           <p className="mt-2 max-w-xs text-[15px] leading-relaxed text-muted-foreground">
-            Something else on your mind?{" "}
+            Something else on your mind? Ask on{" "}
+            <a href={site.discord} target="_blank" rel="noreferrer" data-track="faq-ask-discord" className="text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground">
+              Discord
+            </a>{" "}
+            or{" "}
             <a href={site.issues} target="_blank" rel="noreferrer" data-track="faq-ask-github" className="text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground">
-              Ask on GitHub
+              GitHub
             </a>
             .
           </p>
