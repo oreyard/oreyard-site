@@ -26,7 +26,7 @@ export function DownloadButton({ links, className }: { links: Links; className?:
           className,
         )}
       >
-        <a href={href ?? "#download"}>
+        <a href={href ?? "/download"}>
           <Icon className="size-[18px]" />
           {label}
         </a>

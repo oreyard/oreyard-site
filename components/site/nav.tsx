@@ -1,21 +1,51 @@
 "use client"
 
 import { ArrowDownToLine } from "lucide-react"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { useEffect, useState } from "react"
 
 import PillNav from "@/components/PillNav"
 import StarBorder from "@/components/StarBorder"
 import { nav } from "@/lib/site"
+import { cn } from "@/lib/utils"
 
-/** A glass pill of links over the land, and a download button with a star running round it. */
+/** Hidden while you scroll down through the page, back the moment you scroll up. */
+function useTucked() {
+  const [tucked, setTucked] = useState(false)
+  useEffect(() => {
+    let last = window.scrollY
+    const onScroll = () => {
+      const y = window.scrollY
+      if (Math.abs(y - last) < 6) return
+      setTucked(y > last && y > 160)
+      last = y
+    }
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
+  }, [])
+  return tucked
+}
+
+/** A glass pill of the site's pages, and a download button with a star running round it. */
 export function Nav() {
+  const path = usePathname()
+  const tucked = useTucked()
+  const here = nav.find((item) => path === item.href || path.startsWith(`${item.href}/`))
   return (
-    <header className="fixed inset-x-0 top-0 z-50 flex items-start justify-between gap-3 px-3 pt-3 sm:px-5 sm:pt-4">
+    <header
+      className={cn(
+        "fixed inset-x-0 top-0 z-50 flex items-start justify-between gap-3 px-3 pt-3 transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] sm:px-5 sm:pt-4",
+        tucked && "-translate-y-[130%]",
+      )}
+    >
       <PillNav
         logo={<img src="/logo.svg" alt="" width={28} height={28} />}
-        logoAlt="Oreyard, back to the top"
-        logoHref="#top"
+        logoAlt="Oreyard home"
+        logoHref="/"
         items={nav.map((item) => ({ label: item.label, href: item.href }))}
-        defaultActiveIndex={-1}
+        activeHref={here?.href ?? ""}
+        linkComponent={Link}
         theme="dark"
         layout="joined"
         surface="glass"
@@ -28,8 +58,8 @@ export function Nav() {
         collapse="auto"
       />
       <StarBorder
-        as="a"
-        href="#download"
+        as={Link}
+        href="/download"
         color="#8be35c"
         trailColor="#5fc655"
         duration={5}

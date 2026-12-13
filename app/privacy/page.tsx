@@ -1,0 +1,114 @@
+import type { Metadata } from "next"
+
+import { PageHeader, Prose } from "@/components/site/page-header"
+import { site } from "@/lib/site"
+
+export const metadata: Metadata = {
+  title: "Privacy",
+  description: "What Oreyard and this website know about you: very little, and exactly what.",
+}
+
+/** Every place the app talks to, and why. Taken from the app's own code. */
+const PLACES: [string, string][] = [
+  ["Mojang", "The list of Minecraft versions and the server itself. When you add a friend: their Minecraft ID and skin."],
+  ["PaperMC", "Paper's server, if you choose Paper."],
+  ["Adoptium", "The Java your world runs on."],
+  ["TLauncher", "Skins of friends without a bought Minecraft, only in worlds where “Some use TLauncher” is on."],
+  ["GitHub", "Whether there's a new version of Oreyard: when it opens, then every 12 hours."],
+  ["playit.gg", "Only after you press “From anywhere” and approve it: it carries your friends' connections to your PC."],
+  ["Oreyard's counter", "The anonymous numbers below, if sharing them is on."],
+]
+
+const SENT = [
+  "Oreyard's version, how it was installed, and whether the PC runs Windows or Linux.",
+  "The PC in broad strokes: how much memory, how many processor cores, the language it's set to.",
+  "How many worlds are on right now, how many people are playing on them, and how many can't keep up.",
+  "About each world, in broad strokes: Paper or Vanilla, the Minecraft version, its memory, its difficulty, how many friends are on its list.",
+  "What happened, as counts: a world was made, started, stopped or crashed, a friend joined. And which parts of the app were used, once a day.",
+  "How many days since Oreyard was last open, and on how many days of the last week it was.",
+]
+
+const NEVER = [
+  "Your name, or anyone's name.",
+  "Your chat, or anything typed in the console.",
+  "Your address, or your world's address.",
+  "Your world's name, its files, or its backups.",
+  "Whether you or your friends bought Minecraft.",
+  "Anything that stays the same between two times Oreyard is open, so nobody can be followed.",
+]
+
+export default function PrivacyPage() {
+  return (
+    <main>
+      <PageHeader eyebrow="PRIVACY" title="Your world stays yours." time="night">
+        Oreyard runs on your PC, and your worlds, friends and chat stay on it. Here is everything else, plainly.
+      </PageHeader>
+
+      <div className="mx-auto max-w-3xl px-5 pb-36 sm:px-8">
+        <Prose>
+          <h2>This website</h2>
+          <p>
+            No cookies, no trackers and no analytics. The fonts and pictures come from this site itself. Downloads come from
+            GitHub, where{" "}
+            <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noreferrer">
+              GitHub&apos;s privacy statement
+            </a>{" "}
+            applies. Like any web server, the one this site is on may keep ordinary access logs for a short time.
+          </p>
+
+          <h2>What the app talks to</h2>
+          <p>Oreyard only goes online for these, and only for the reason given:</p>
+        </Prose>
+
+        <dl className="mt-6 divide-y divide-white/[0.07] border-y border-white/[0.07]">
+          {PLACES.map(([who, why]) => (
+            <div key={who} className="grid gap-1 py-4 sm:grid-cols-[10rem_1fr] sm:gap-6">
+              <dt className="text-[15px] font-medium">{who}</dt>
+              <dd className="text-[15px] leading-relaxed text-muted-foreground">{why}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <Prose className="mt-16">
+          <h2>Anonymous numbers</h2>
+          <p>
+            To know whether Oreyard works for people, and what breaks, it can share a few numbers. You decide: Settings →{" "}
+            <strong>Share anonymous numbers</strong>. It starts on, except in Europe (going by your PC&apos;s time zone), where it starts off until you turn it on.
+          </p>
+          <h3>What&apos;s sent</h3>
+          <ul>
+            {SENT.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+          <h3>What&apos;s never sent</h3>
+          <ul>
+            {NEVER.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+          <h3>How it stays anonymous</h3>
+          <p>
+            Each time Oreyard opens it makes up a new random code, and forgets it when it closes. Instead of an ID, your PC keeps
+            a small file, <code>stats.json</code>, with what it has already shared, and only sends what&apos;s new. So nothing is
+            counted twice, and nothing can tie two reports to the same person.
+          </p>
+          <p>
+            The counter works out a country and region, and the name of the internet provider, from the connection. It uses the
+            internet address itself only to stop one PC sending thousands of reports, and doesn&apos;t keep it.
+          </p>
+
+          <h2>Questions</h2>
+          <p>
+            Oreyard is open source, so all of this can be checked in its code. Ask anything on{" "}
+            <a href={site.issues} target="_blank" rel="noreferrer">
+              GitHub
+            </a>
+            .
+          </p>
+          <p className="text-[13px] text-muted-foreground">This page describes Oreyard 0.1.6.</p>
+        </Prose>
+      </div>
+    </main>
+  )
+}

@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useState } from "react"
 
 import Aurora from "@/components/Aurora"
@@ -57,6 +58,9 @@ export function Finale({ links }: { links: { windows?: string; linux?: string } 
         >
           <DownloadButton links={links} />
         </div>
+        <Link href="/download" className="pointer-events-auto mt-5 text-[14px] text-foreground/60 transition-colors hover:text-foreground">
+          Other systems and every version →
+        </Link>
       </div>
     </section>
   )

@@ -21,6 +21,8 @@ type Props = {
   cliVersion: string
   cliWindows?: Asset
   cliLinux?: Asset
+  /** Off on the Download page, whose header already says it. */
+  heading?: boolean
 }
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
@@ -49,12 +51,15 @@ export function Download(props: Props) {
   return (
     <section id="download" aria-labelledby="download-title" className="relative isolate scroll-mt-20 overflow-hidden">
       {/* Green light falls on the download, from above. */}
-      <div className="absolute inset-x-0 top-0 -z-10 h-[520px] opacity-60 [mask-image:linear-gradient(#000,transparent)]">
+      <div className="absolute inset-x-0 top-0 -z-10 h-[520px] opacity-60 [mask-image:linear-gradient(transparent,#000_20%,transparent)]">
         <LightRays raysOrigin="top-center" raysColor="#7fdc6a" raysSpeed={0.6} lightSpread={0.9} rayLength={1.4} intensity={0.55} fadeDistance={0.9} saturation={0.9} followMouse mouseInfluence={0.08} />
       </div>
-      <div className="mx-auto max-w-6xl px-5 py-28 sm:px-8 sm:py-36">
+      <div className={`mx-auto max-w-6xl px-5 sm:px-8 ${props.heading === false ? "pt-4 pb-24" : "py-28 sm:py-36"}`}>
         <div className="mb-14 flex flex-col items-center gap-6 text-center">
-          <h2 id="download-title" className="text-[clamp(2.6rem,6vw,5rem)] leading-[1] font-semibold tracking-[-0.045em]">
+          <h2
+            id="download-title"
+            className={props.heading === false ? "sr-only" : "text-[clamp(2.6rem,6vw,5rem)] leading-[1] font-semibold tracking-[-0.045em]"}
+          >
             Get Oreyard.
           </h2>
           <RubberSegment
@@ -87,7 +92,7 @@ export function Download(props: Props) {
                   Oreyard for {system === "windows" ? "Windows" : "Linux"}
                 </h3>
                 <p className="mt-2 font-mono text-[12px] text-muted-foreground">
-                  v{props.version} · {day(props.date)}
+                  {props.version ? `v${props.version} · ${day(props.date)}` : "Newest version, from GitHub"}
                   {app && <> · {megabytes(app.size)}</>}
                 </p>
                 <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -142,7 +147,7 @@ export function Download(props: Props) {
                 )}
                 <Row label="Command line">
                   <span className="hidden items-center gap-1.5 font-mono text-[12px] text-muted-foreground sm:flex">
-                    <Terminal className="size-3.5" /> oreyard v{props.cliVersion}
+                    <Terminal className="size-3.5" /> oreyard{props.cliVersion && ` v${props.cliVersion}`}
                   </span>
                   <Pill href={cli?.url}>
                     {system === "windows" ? ".zip" : ".tar.gz"} <ArrowDownToLine className="size-3.5" />

@@ -1,67 +1,68 @@
 /**
- * The newest release of the app and of the command line, read from GitHub when the site is
- * built. If GitHub can't be reached, the last known release is used, so a build never fails.
+ * Oreyard's releases, always read live from GitHub; nothing is kept in the site. If GitHub can't
+ * be asked (it allows 60 questions an hour without a token), there is no version to show, and
+ * every link goes to GitHub's own release page instead.
  */
 
 export type Asset = { name: string; url: string; size: number }
-export type Release = { version: string; date: string; url: string; assets: Asset[] }
+export type Release = { version: string; date: string; url: string; assets: Asset[]; notes?: string }
 
-const KNOWN: Record<"app" | "core", Release> = {
-  app: {
-    version: "0.1.6",
-    date: "2026-12-12",
-    url: "https://github.com/oreyard/oreyard/releases/tag/v0.1.6",
-    assets: [
-      { name: "Oreyard-0.1.6-Setup.exe", url: "https://github.com/oreyard/oreyard/releases/download/v0.1.6/Oreyard-0.1.6-Setup.exe", size: 10291871 },
-      { name: "Oreyard-0.1.6-x86_64.AppImage", url: "https://github.com/oreyard/oreyard/releases/download/v0.1.6/Oreyard-0.1.6-x86_64.AppImage", size: 20347384 },
-    ],
-  },
-  core: {
-    version: "0.1.6",
-    date: "2026-12-12",
-    url: "https://github.com/oreyard/oreyard-core/releases/tag/v0.1.6",
-    assets: [
-      { name: "oreyard-v0.1.6-linux-x86_64.tar.gz", url: "https://github.com/oreyard/oreyard-core/releases/download/v0.1.6/oreyard-v0.1.6-linux-x86_64.tar.gz", size: 3_000_000 },
-      { name: "oreyard-v0.1.6-windows-x86_64.zip", url: "https://github.com/oreyard/oreyard-core/releases/download/v0.1.6/oreyard-v0.1.6-windows-x86_64.zip", size: 3_000_000 },
-    ],
-  },
+type Repo = "oreyard/oreyard" | "oreyard/oreyard-core"
+
+/** When GitHub didn't answer: no version, no files, and a link to GitHub's newest release. */
+function unknown(repo: Repo): Release {
+  return { version: "", date: "", url: `https://github.com/${repo}/releases/latest`, assets: [] }
+}
+
+/** Asks GitHub, with the build's token if it has one (CI does: 5,000 questions an hour). */
+async function ask<T>(path: string): Promise<T | null> {
+  const headers: Record<string, string> = { Accept: "application/vnd.github+json" }
+  if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`
+  try {
+    const response = await fetch(`https://api.github.com/repos/${path}`, { headers })
+    return response.ok ? ((await response.json()) as T) : null
+  } catch {
+    return null
+  }
 }
 
 type GitHubRelease = {
   tag_name: string
   published_at: string
   html_url: string
+  body?: string | null
+  draft?: boolean
   assets: { name: string; browser_download_url: string; size: number }[]
 }
 
-async function latest(repo: string, fallback: Release): Promise<Release> {
-  try {
-    const response = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
-      headers: { Accept: "application/vnd.github+json" },
-    })
-    if (!response.ok) return fallback
-    const release = (await response.json()) as GitHubRelease
-    return {
-      version: release.tag_name.replace(/^v/, ""),
-      date: release.published_at.slice(0, 10),
-      url: release.html_url,
-      assets: release.assets.map((asset) => ({
-        name: asset.name,
-        url: asset.browser_download_url,
-        size: asset.size,
-      })),
-    }
-  } catch {
-    return fallback
+function fromGitHub(release: GitHubRelease): Release {
+  return {
+    version: release.tag_name.replace(/^v/, ""),
+    date: release.published_at.slice(0, 10),
+    url: release.html_url,
+    notes: release.body ?? undefined,
+    assets: release.assets.map((asset) => ({
+      name: asset.name,
+      url: asset.browser_download_url,
+      size: asset.size,
+    })),
   }
 }
 
+async function latest(repo: Repo): Promise<Release> {
+  const release = await ask<GitHubRelease>(`${repo}/releases/latest`)
+  return release ? fromGitHub(release) : unknown(repo)
+}
+
 export async function releases() {
-  const [app, core] = await Promise.all([
-    latest("oreyard/oreyard", KNOWN.app),
-    latest("oreyard/oreyard-core", KNOWN.core),
-  ])
+  const [app, core] = await Promise.all([latest("oreyard/oreyard"), latest("oreyard/oreyard-core")])
   return { app, core }
+}
+
+/** Every release of a repository, newest first, with its notes. */
+export async function history(repo: Repo): Promise<Release[]> {
+  const all = await ask<GitHubRelease[]>(`${repo}/releases?per_page=100`)
+  return all ? all.filter((release) => !release.draft).map(fromGitHub) : []
 }
 
 /** The file whose name ends like this, if the release has one. */

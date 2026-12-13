@@ -1,4 +1,4 @@
-/** Everything the page links to, in one place. */
+/** Everything the site links to, in one place. */
 export const site = {
   name: "Oreyard",
   url: "https://oreyard.com",
@@ -11,9 +11,10 @@ export const site = {
   playit: "https://playit.gg",
 } as const
 
+/** The site's pages, as the menu shows them. */
 export const nav = [
-  { label: "How it works", href: "#how" },
-  { label: "Features", href: "#features" },
-  { label: "Download", href: "#download" },
-  { label: "FAQ", href: "#faq" },
+  { label: "Guide", href: "/guide" },
+  { label: "Download", href: "/download" },
+  { label: "Changelog", href: "/changelog" },
+  { label: "FAQ", href: "/faq" },
 ] as const
