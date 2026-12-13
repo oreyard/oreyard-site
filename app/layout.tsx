@@ -8,6 +8,7 @@ import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { HOME_DESCRIPTION, graph, organization, pageMeta, website } from "@/lib/seo"
 import { site } from "@/lib/site"
+import { analytics } from "@/lib/analytics"
 import { JsonLd } from "@/components/site/json-ld"
 
 import "./globals.css"
@@ -52,6 +53,29 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`dark ${geistSans.variable} ${geistMono.variable} ${geistPixel.variable} antialiased`}>
+      {analytics.websiteId && (
+        <head>
+          {/* A browser that asks not to be followed (Global Privacy Control) is never counted. */}
+          <script
+            dangerouslySetInnerHTML={{
+              __html: "window.oreyardBeforeSend=function(t,p){return navigator.globalPrivacyControl?false:p}",
+            }}
+          />
+          {/* The visit counter (see ANALYTICS.md). Never the part after #: an invite link keeps a friend's address there. */}
+          <script
+            defer
+            src={analytics.script}
+            data-website-id={analytics.websiteId}
+            data-host-url={analytics.host}
+            data-domains={analytics.domain}
+            data-exclude-hash="true"
+            data-do-not-track="true"
+            data-before-send="oreyardBeforeSend"
+            data-performance="true"
+            data-errors="true"
+          />
+        </head>
+      )}
       <body className="min-h-svh bg-background font-sans text-foreground">
         <JsonLd data={graph(organization(), website())} />
         <TooltipProvider delayDuration={300}>
