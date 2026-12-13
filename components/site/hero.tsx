@@ -21,7 +21,7 @@ type Props = {
 /** Friends round the fire, the way Oreyard's Home shows them. Made up. */
 const PEOPLE: Person[] = [
   { name: "KabirBuilds", x: -230 },
-  { name: "RiyaPlays_07", x: -120, says: "the bridge is done, come and see" },
+  { name: "RiyaPlays_07", x: -120 },
   { name: "MeeraMoon_", x: 120 },
   { name: "Zara_x", x: 236 },
 ]
