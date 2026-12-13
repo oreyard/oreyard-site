@@ -1,16 +1,20 @@
 "use client"
 
 import { ArrowUpRight } from "lucide-react"
+import { motion, useMotionValue, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "motion/react"
+import { useLayoutEffect, useRef, useState } from "react"
 
 import BlurText from "@/components/BlurText"
 import CircularText from "@/components/CircularText"
-import ClickSpark from "@/components/ClickSpark"
 import Shuffle from "@/components/Shuffle"
 import { Button } from "@/components/ui/button"
+import { OreyardWindow } from "@/components/site/app/window"
 import { GitHubIcon } from "@/components/site/brand"
 import { DownloadButton } from "@/components/site/download-button"
-import { World, type Person } from "@/components/site/world"
+import { useReducedMotion } from "@/lib/browser"
+import { cn } from "@/lib/utils"
 import { site } from "@/lib/site"
+import { ThemePick, TryTasks } from "@/components/site/try"
 
 type Props = {
   version: string
@@ -18,87 +22,211 @@ type Props = {
   links: { windows?: string; linux?: string }
 }
 
-/** Friends round the fire, the way Oreyard's Home shows them. Made up. */
-const PEOPLE: Person[] = [
-  { name: "KabirBuilds", x: -230 },
-  { name: "RiyaPlays_07", x: -120 },
-  { name: "MeeraMoon_", x: 120 },
-  { name: "Zara_x", x: 236 },
-]
+const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+const mix = (a: number, b: number, t: number) => a + (b - a) * t
 
-/** Embers, when you click anywhere on the land. */
-const EMBERS = ["#ffd37a", "#ff9e45", "#ffefb8", "#f0703a"]
-
-export function Hero({ version, releaseUrl, links }: Props) {
+/** The words on the land: what Oreyard is, and the way to get it. */
+function Words({ version, releaseUrl, links }: Props) {
   return (
-    <section id="top" className="relative isolate h-[100svh] min-h-[640px] overflow-hidden bg-[#0b1a22]">
-      <div className="absolute inset-x-0 top-[30%] bottom-0">
-      <ClickSpark sparkColor={EMBERS} shape="dot" sparkCount={10} sparkRadius={34} sparkSize={5} gravity={0.6} duration={650}>
-        <World time="day" people={PEOPLE} />
-        {/* The sky darkens towards the top, so the words read on any screen. */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[45%] bg-gradient-to-b from-[#0b1a22] to-transparent" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-background" />
-      </ClickSpark>
+    <div className="mx-auto flex max-w-6xl flex-col items-center px-5 pt-[clamp(6.5rem,15svh,9rem)] text-center">
+      <a
+        href={releaseUrl}
+        target="_blank"
+        rel="noreferrer"
+        className="pointer-events-auto group mb-7 inline-flex items-center gap-2 rounded-full bg-white/[0.06] py-1 pr-3 pl-1 text-[13px] text-foreground/80 ring-1 ring-white/10 backdrop-blur-md transition hover:bg-white/10"
+      >
+        <span className="rounded-full bg-primary px-2 py-0.5 font-pixel text-[11px] text-primary-foreground">v{version}</span>
+        Everyone in their own skin
+        <ArrowUpRight className="size-3.5 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+      </a>
+
+      <h1 className="sr-only">Oreyard: your Minecraft world, ready when your friends are.</h1>
+      <div aria-hidden className="text-[clamp(2.4rem,5.2vw,4.6rem)] leading-[1] font-semibold tracking-[-0.045em]">
+        <BlurText text="Your Minecraft world," animateBy="words" delay={80} stepDuration={0.4} className="justify-center" />
+        <BlurText text="ready when your friends are." animateBy="words" delay={80} stepDuration={0.4} className="justify-center text-[#b9f5a8]" />
       </div>
 
-      <div className="pointer-events-none relative z-10 mx-auto flex h-full max-w-6xl flex-col items-center px-5 pt-[clamp(6.5rem,15svh,9rem)] text-center">
-        <a
-          href={releaseUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="pointer-events-auto group mb-7 inline-flex items-center gap-2 rounded-full bg-white/[0.06] py-1 pr-3 pl-1 text-[13px] text-foreground/80 ring-1 ring-white/10 backdrop-blur-md transition hover:bg-white/10"
-        >
-          <span className="rounded-full bg-primary px-2 py-0.5 font-pixel text-[11px] text-primary-foreground">v{version}</span>
-          Everyone in their own skin
-          <ArrowUpRight className="size-3.5 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-        </a>
+      <p className="mt-5 max-w-[34rem] text-[17px] leading-relaxed text-balance text-foreground/70">
+        Oreyard runs a world for your friends on your own PC. One click to start it, one address to share, and everyone
+        round the same fire.
+      </p>
 
-        <h1 className="sr-only">Oreyard: your Minecraft world, ready when your friends are.</h1>
-        <div aria-hidden className="text-[clamp(2.4rem,5.2vw,4.6rem)] leading-[1] font-semibold tracking-[-0.045em]">
-          <BlurText text="Your Minecraft world," animateBy="words" delay={80} stepDuration={0.4} className="justify-center" />
-          <BlurText text="ready when your friends are." animateBy="words" delay={80} stepDuration={0.4} className="justify-center text-[#b9f5a8]" />
-        </div>
-
-        <p className="mt-5 max-w-[34rem] text-[17px] leading-relaxed text-foreground/70 text-balance">
-          Oreyard runs a world for your friends on your own PC. One click to start it, one address to
-          share, and everyone round the same fire.
-        </p>
-
-        <div className="pointer-events-auto mt-8 flex flex-col items-center gap-3 sm:flex-row">
-          <DownloadButton links={links} />
-          <Button asChild variant="ghost" size="lg" className="h-12 gap-2.5 rounded-full px-5 text-[15px] text-foreground/80 hover:bg-white/10 hover:text-foreground">
-            <a href={site.github} target="_blank" rel="noreferrer">
-              <GitHubIcon className="size-[18px]" />
-              Source on GitHub
-            </a>
-          </Button>
-        </div>
-        <Shuffle
-          text="FREE · LINUX & WINDOWS · GPL-3.0"
-          tag="p"
-          className="mt-6 font-pixel text-[12px] tracking-[0.12em] text-foreground/55"
-          shuffleTimes={2}
-          duration={0.3}
-          animationMode="evenodd"
-          triggerOnce
-        />
+      <div className="pointer-events-auto mt-8 flex flex-col items-center gap-3 sm:flex-row">
+        <DownloadButton links={links} />
+        <Button asChild variant="ghost" size="lg" className="h-12 gap-2.5 rounded-full px-5 text-[15px] text-foreground/80 hover:bg-white/10 hover:text-foreground">
+          <a href={site.github} target="_blank" rel="noreferrer">
+            <GitHubIcon className="size-[18px]" />
+            Source on GitHub
+          </a>
+        </Button>
       </div>
+      <Shuffle
+        text="FREE · LINUX & WINDOWS · GPL-3.0"
+        tag="p"
+        className="mt-6 font-pixel text-[12px] tracking-[0.12em] text-foreground/55"
+        shuffleTimes={2}
+        duration={0.3}
+        animationMode="evenodd"
+        triggerOnce
+      />
+    </div>
+  )
+}
 
-      {/* A seal that turns slowly, pinned to the sky. */}
-      <div className="absolute top-[17%] right-[4%] z-10 hidden xl:block">
-        <CircularText
-          text="FREE · OPEN SOURCE · FOR FRIENDS · "
-          size={136}
-          fontSize={11}
-          letterSpacing={2}
-          spinDuration={26}
-          onHover="slowDown"
-          color="rgba(242,245,242,0.7)"
-          className="font-pixel"
+/** A seal that turns slowly, pinned to the sky. */
+function Seal() {
+  return (
+    <div className="pointer-events-auto absolute top-[17%] right-[4%] z-10 hidden xl:block">
+      <CircularText
+        text="FREE · OPEN SOURCE · FOR FRIENDS · "
+        size={136}
+        fontSize={11}
+        letterSpacing={2}
+        spinDuration={26}
+        onHover="slowDown"
+        color="rgba(242,245,242,0.7)"
+        className="font-pixel"
+      >
+        <img src="/logo.svg" alt="" width={44} height={44} className="size-11" />
+      </CircularText>
+    </div>
+  )
+}
+
+/** Above the finished window. */
+function Caption({ opacity, className }: { opacity?: MotionValue<number>; className?: string }) {
+  return (
+    <motion.div style={{ opacity }} className={cn("pointer-events-none flex flex-col items-center gap-1.5 text-center", className)}>
+      <p className="font-pixel text-[11px] tracking-[0.16em] text-primary">THIS IS OREYARD</p>
+      <p className="text-[clamp(1.1rem,2vw,1.5rem)] font-semibold tracking-[-0.02em]">Go on, click around. It&apos;s all yours.</p>
+    </motion.div>
+  )
+}
+
+/**
+ * The opening screen, and what it turns into. It starts as the land with the words over it. As
+ * you scroll, the words lift away and Oreyard's window builds itself round the same land: the
+ * rail slides in, then the bar along the top, then Home's words and buttons. Then it's the app,
+ * and every part of it works.
+ */
+export function Hero(props: Props) {
+  const reduced = useReducedMotion()
+  const track = useRef<HTMLElement>(null)
+  const stage = useRef<HTMLDivElement>(null)
+  const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] })
+
+  // The stage's size, so the window knows where it ends up.
+  const w = useMotionValue(1440)
+  const h = useMotionValue(900)
+  const [narrow, setNarrow] = useState(false)
+  const [finalHeight, setFinalHeight] = useState(780)
+  useLayoutEffect(() => {
+    const el = stage.current
+    if (!el) return
+    const measure = () => {
+      w.set(el.clientWidth)
+      h.set(el.clientHeight)
+      setNarrow(el.clientWidth < 768)
+      setFinalHeight(Math.min(el.clientWidth < 768 ? 720 : 780, el.clientHeight - (el.clientWidth < 768 ? 88 : 196)))
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [w, h, reduced])
+
+  const still = useMotionValue(0)
+  const build = useTransform(scrollYProgress, [0.1, 0.62], [0, 1], { clamp: true })
+  const eased = useTransform(build, ease)
+  // Where the window ends up: room above it for the caption and themes, below for things to try.
+  const gap = narrow ? 76 : 120
+  const below = narrow ? 12 : 76
+  const width = useTransform([eased, w], ([t, sw]: number[]) => mix(sw, narrow ? sw - 16 : Math.min(1240, sw - 80), t))
+  const height = useTransform([eased, h], ([t, sh]: number[]) => mix(sh, Math.min(narrow ? 720 : 780, sh - gap - below), t))
+  const top = useTransform(eased, (t) => t * gap)
+  const radius = useTransform(eased, (t) => t * 18)
+  const shadow = useTransform(eased, (t) => `0 40px 120px -30px rgb(0 0 0 / ${0.9 * t}), 0 0 0 1px rgb(255 255 255 / ${0.1 * t})`)
+
+  const wordsOpacity = useTransform(scrollYProgress, [0, 0.1], [1, 0])
+  const wordsY = useTransform(scrollYProgress, [0, 0.1], [0, -70])
+  // Gone, not just see-through: the tagline's own animation would show it again.
+  const wordsDisplay = useTransform(wordsOpacity, (o) => (o > 0.01 ? "block" : "none"))
+  const caption = useTransform(build, [0.8, 1], [0, 1])
+  const captionEvents = useTransform(caption, (o) => (o > 0.5 ? "auto" : "none"))
+
+  const [ready, setReady] = useState(false)
+  useMotionValueEvent(build, "change", (v) => setReady(v > 0.97))
+
+  if (reduced) {
+    // Without motion: the land and the words, then the app, each standing still.
+    return (
+      <>
+        <section id="top" className="relative isolate h-[100svh] min-h-[640px] overflow-hidden">
+          <div className="absolute inset-0">
+            <OreyardWindow build={still} ready={false} />
+          </div>
+          <div className="absolute inset-x-0 top-0 h-[45%] bg-gradient-to-b from-[#0b1a22] to-transparent" />
+          <div className="pointer-events-none relative z-10">
+            <Words {...props} />
+          </div>
+          <Seal />
+        </section>
+        <section aria-label="Try Oreyard" className="mx-auto flex max-w-[1240px] flex-col gap-6 px-2 pt-20 sm:px-10">
+          <div className="flex flex-col items-center gap-5 md:flex-row md:items-end md:justify-between">
+            <Caption className="md:items-start md:text-left" />
+            <ThemePick />
+          </div>
+          <div className="h-[min(780px,85svh)] overflow-hidden rounded-[18px] shadow-[0_40px_120px_-30px_rgb(0_0_0/0.9)] ring-1 ring-white/10">
+            <OreyardWindow />
+          </div>
+          <TryTasks />
+        </section>
+      </>
+    )
+  }
+
+  return (
+    <>
+    <section id="top" aria-label="Oreyard" ref={track} className="relative h-[280svh]">
+      <div ref={stage} className="sticky top-0 h-[100svh] min-h-[640px] overflow-hidden">
+        <motion.div
+          style={{ width, height, top, borderRadius: radius, boxShadow: shadow }}
+          className="absolute left-1/2 z-0 -translate-x-1/2 overflow-hidden"
         >
-          <img src="/logo.svg" alt="" width={44} height={44} className="size-11" />
-        </CircularText>
+          <OreyardWindow build={build} ready={ready} />
+        </motion.div>
+
+        {!narrow && (
+          <>
+            <motion.div
+              style={{ opacity: caption, pointerEvents: captionEvents, top: gap - 68 }}
+              className="absolute inset-x-0 z-10 mx-auto flex max-w-[1240px] items-end justify-between px-10"
+            >
+              <Caption className="items-start text-left" />
+              <ThemePick />
+            </motion.div>
+            <motion.div style={{ opacity: caption, pointerEvents: captionEvents, top: gap + finalHeight + 22 }} className="absolute inset-x-0 z-10 px-10">
+              <TryTasks inline />
+            </motion.div>
+          </>
+        )}
+
+        <motion.div style={{ opacity: wordsOpacity, y: wordsY, display: wordsDisplay }} className="pointer-events-none absolute inset-0 z-10">
+          {/* The sky darkens towards the top, so the words read on any screen. */}
+          <div className="absolute inset-x-0 top-0 h-[45%] bg-gradient-to-b from-[#0b1a22] to-transparent" />
+          <div className="relative">
+            <Words {...props} />
+          </div>
+          <Seal />
+        </motion.div>
       </div>
     </section>
+    {narrow && (
+      <div className="flex flex-col gap-6 px-4 pt-6 pb-4">
+        <ThemePick />
+        <TryTasks />
+      </div>
+    )}
+    </>
   )
 }
