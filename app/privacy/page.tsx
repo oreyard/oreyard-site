@@ -1,12 +1,16 @@
 import type { Metadata } from "next"
 
+import { JsonLd } from "@/components/site/json-ld"
 import { PageHeader, Prose } from "@/components/site/page-header"
+import { breadcrumbs, graph, pageMeta } from "@/lib/seo"
 import { site } from "@/lib/site"
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Privacy",
-  description: "What Oreyard and this website know about you: very little, and exactly what.",
-}
+  description: "What Oreyard and this website know about you: very little, and exactly what. Never your name, your chat or your address.",
+  path: "/privacy",
+  image: "privacy",
+})
 
 /** Every place the app talks to, and why. Taken from the app's own code. */
 const PLACES: [string, string][] = [
@@ -40,6 +44,9 @@ const NEVER = [
 export default function PrivacyPage() {
   return (
     <main>
+      <JsonLd
+        data={graph(breadcrumbs([["Privacy", "/privacy"]]))}
+      />
       <PageHeader eyebrow="PRIVACY" title="Your world stays yours." time="night">
         Oreyard runs on your PC, and your worlds, friends and chat stay on it. Here is everything else, plainly.
       </PageHeader>

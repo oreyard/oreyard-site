@@ -69,3 +69,6 @@ Lucide (https://lucide.dev): ISC License.
 
 react-markdown (https://github.com/remarkjs/react-markdown), shows the release notes on the Changelog page:
 MIT License, Copyright (c) Espen Hovlandsdal. The MIT permission notice above applies.
+
+remark-gfm (https://github.com/remarkjs/remark-gfm), tables in the Learn articles:
+MIT License, Copyright (c) Titus Wormer. The MIT permission notice above applies.

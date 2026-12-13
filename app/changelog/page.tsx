@@ -1,14 +1,19 @@
 import type { Metadata } from "next"
+
 import Markdown from "react-markdown"
 
+import { JsonLd } from "@/components/site/json-ld"
 import { PageHeader, Prose } from "@/components/site/page-header"
 import { day, history } from "@/lib/release"
+import { breadcrumbs, graph, pageMeta } from "@/lib/seo"
 import { site } from "@/lib/site"
 
-export const metadata: Metadata = {
-  title: "Changelog",
-  description: "Everything new in each version of Oreyard.",
-}
+export const metadata: Metadata = pageMeta({
+  title: "Changelog: what's new in each version",
+  description: "Every version of Oreyard, the free Minecraft server app for your PC, newest first: new features, fixes and the date each one came out.",
+  path: "/changelog",
+  image: "changelog",
+})
 
 /** Release notes end with the same install steps every time: the Download page has those. */
 function changes(notes = "") {
@@ -19,6 +24,9 @@ export default async function ChangelogPage() {
   const all = await history("oreyard/oreyard")
   return (
     <main>
+      <JsonLd
+        data={graph(breadcrumbs([["Changelog", "/changelog"]]))}
+      />
       <PageHeader eyebrow="CHANGELOG" title="What's new." time="night">
         Every version of Oreyard, newest first.
       </PageHeader>

@@ -5,7 +5,10 @@ import { site } from "@/lib/site"
 
 const link = "text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground"
 
-export const QUESTIONS: [string, React.ReactNode][] = [
+type Question = [question: string, answer: React.ReactNode, plain?: string]
+
+/** Every question; `plain` is the answer as plain text where the answer has links (for search engines). */
+export const QUESTIONS: Question[] = [
   [
     "Is Oreyard really free?",
     "Yes. It's free and open source under the GPL. There's no account to make, no ads, and nothing to pay later.",
@@ -28,6 +31,7 @@ export const QUESTIONS: [string, React.ReactNode][] = [
       </a>{" "}
       account. No router settings, no port forwarding.
     </>,
+    "Yes. Friends on your Wi-Fi can join straight away. For everyone else, press From anywhere and approve it once with a free playit.gg account. No router settings, no port forwarding.",
   ],
   [
     "What happens to my world when I close Oreyard?",
@@ -56,6 +60,7 @@ export const QUESTIONS: [string, React.ReactNode][] = [
       and <code className="font-mono text-[0.9em] text-foreground/90">%LOCALAPPDATA%\oreyard</code> on Windows. In Settings,
       “Server folder” opens it. Nothing is kept anywhere else.
     </>,
+    "On your own PC, in ~/.local/share/oreyard on Linux and %LOCALAPPDATA%\\oreyard on Windows. In Settings, “Server folder” opens it. Nothing is kept anywhere else.",
   ],
   [
     "Can I use plugins or mods?",
@@ -70,8 +75,17 @@ export const QUESTIONS: [string, React.ReactNode][] = [
       </Link>{" "}
       says exactly what.
     </>,
+    "Never your name, your chat or your address. It can share anonymous numbers, and you can turn that off in Settings. The privacy page says exactly what.",
   ],
 ]
+
+/** Question and answer as plain text, for structured data and llms.txt. */
+export function plainQuestions(count = QUESTIONS.length) {
+  return QUESTIONS.slice(0, count).map(([question, answer, plain]) => ({
+    question,
+    answer: plain ?? (typeof answer === "string" ? answer : ""),
+  }))
+}
 
 /** The questions as an accordion: all of them, or the first few. */
 export function FaqList({ count }: { count?: number }) {

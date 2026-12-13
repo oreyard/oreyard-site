@@ -18,6 +18,8 @@ const eslintConfig = defineConfig([
       "@next/next/no-img-element": "off",
     },
   },
+  // Share images are drawn from plain <img> tags into a PNG when the site is built.
+  { files: ["app/og/**/*.tsx"], rules: { "@next/next/no-img-element": "off" } },
   // The site's pictures are pixel art and app photos, served as they are (the site is static files).
   {
     files: ["components/site/**/*.tsx"],
