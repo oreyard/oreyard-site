@@ -12,7 +12,8 @@ import "./globals.css"
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] })
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] })
-const geistPixel = Geist_Pixel({ variable: "--font-geist-pixel", subsets: ["latin"] })
+// ELSH (0–100) changes the shape of the pixels; the footer's name uses it.
+const geistPixel = Geist_Pixel({ variable: "--font-geist-pixel", subsets: ["latin"], axes: ["ELSH"] })
 
 const description =
   "Run a Minecraft world for your friends on your own PC. One click to start, one address to share, backups after every game. Free and open source, for Linux and Windows."

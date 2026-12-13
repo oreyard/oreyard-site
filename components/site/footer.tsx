@@ -1,4 +1,8 @@
-import { Logo } from "@/components/site/brand"
+import { ArrowUpRight } from "lucide-react"
+
+import { GitHubIcon, Logo } from "@/components/site/brand"
+import { FooterName } from "@/components/site/footer-name"
+import { day, releases } from "@/lib/release"
 import { site } from "@/lib/site"
 
 const COLUMNS = [
@@ -30,7 +34,8 @@ const COLUMNS = [
   },
 ] as const
 
-export function Footer() {
+export async function Footer() {
+  const { app } = await releases()
   return (
     <footer className="relative border-t">
       <div className="mx-auto grid max-w-6xl gap-12 px-5 pt-16 pb-10 sm:px-8 md:grid-cols-[1.4fr_2fr]">
@@ -39,6 +44,25 @@ export function Footer() {
           <p className="max-w-xs text-[14px] leading-relaxed text-muted-foreground">
             A home for your Minecraft world, on your own PC.
           </p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <a
+              href="/changelog"
+              className="group inline-flex h-8 items-center gap-2 rounded-full bg-white/[0.04] pr-3 pl-1 text-[13px] text-muted-foreground ring-1 ring-white/10 transition-colors hover:text-foreground"
+            >
+              <span className="rounded-full bg-primary px-2 py-0.5 font-pixel text-[11px] text-primary-foreground">v{app.version}</span>
+              {app.date ? `Out ${day(app.date)}` : "Latest"}
+            </a>
+            <a
+              href={site.github}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex h-8 items-center gap-2 rounded-full px-3 text-[13px] text-muted-foreground ring-1 ring-white/10 transition-colors hover:text-foreground"
+            >
+              <GitHubIcon className="size-3.5" />
+              Source
+              <ArrowUpRight className="size-3 opacity-60" />
+            </a>
+          </div>
         </div>
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
           {COLUMNS.map((column) => (
@@ -71,12 +95,7 @@ export function Footer() {
           <p className="shrink-0">The people on this page are made up.</p>
         </div>
       </div>
-      {/* The name, big, sinking into the ground. */}
-      <div aria-hidden className="pointer-events-none overflow-hidden select-none">
-        <p className="-mb-[0.12em] text-center font-pixel text-[clamp(4.5rem,21vw,19rem)] leading-none tracking-[-0.02em] bg-gradient-to-b from-primary/[0.22] to-transparent to-[90%] bg-clip-text text-transparent">
-          Oreyard
-        </p>
-      </div>
+      <FooterName />
     </footer>
   )
 }
