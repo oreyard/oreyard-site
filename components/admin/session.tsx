@@ -11,9 +11,10 @@ export type Session =
   | { state: "in"; email: string }
   | { state: "out"; reason: "signed-out" | "not-allowed" | "not-set-up" | "error" | "offline" }
 
-const SessionContext = createContext<{ session: Session; retry: () => void }>({
+const SessionContext = createContext<{ session: Session; retry: () => void; expire: () => void }>({
   session: { state: "loading" },
   retry: () => {},
+  expire: () => {},
 })
 
 async function check(): Promise<Session> {
@@ -52,7 +53,10 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     setAttempt((n) => n + 1)
   }, [])
 
-  return <SessionContext.Provider value={{ session, retry }}>{children}</SessionContext.Provider>
+  /** A request found the sign-in over (it lasts 24 hours): the panel says so instead of its pages. */
+  const expire = useCallback(() => setSession({ state: "out", reason: "signed-out" }), [])
+
+  return <SessionContext.Provider value={{ session, retry, expire }}>{children}</SessionContext.Provider>
 }
 
 export const useSession = () => useContext(SessionContext)

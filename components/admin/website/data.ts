@@ -37,10 +37,3 @@ export function useWebsite<T>(
   return useAdminData<T>(`/admin/api/website/${part}?${search}`, every)
 }
 
-/** Why there are no numbers, in words. */
-export function failure(error: string) {
-  if (error === "no-visits") return "this Worker has no VISITS database."
-  if (error === "visits-failed") return "the database didn't answer."
-  if (error === "offline") return "no Worker answered."
-  return `the Worker said “${error}”.`
-}

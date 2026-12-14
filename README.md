@@ -29,8 +29,9 @@ Cloud, passed through the site's own address) and the footer's "You're visitor #
 database `oreyard-site-visits`, set up from `worker/migrations/`), see [ANALYTICS.md](ANALYTICS.md); and
 `/admin/api/*`, the admin panel's data (below).
 Short links we post (`/discord` opens the Discord invite; `/github`, `/reddit`, `/youtube`, `/x` add UTM
-words) are in `public/_redirects`. The same address also has Oreyard's stats Worker, which answers `/api/*` (the app's
-anonymous numbers) and `/stats*` with more specific routes: never add pages under those paths here.
+words) are in `public/_redirects`, and so is `/stats`, the old password page of the app's numbers, which now sends
+people to the admin panel's App page. The same address also has Oreyard's stats Worker, which answers `/api/*` (the
+app's anonymous numbers) with a more specific route: never add pages under that path here.
 `npm run deploy` reads releases with your `gh` login's token, so GitHub's limit doesn't empty the version numbers.
 **It deploys by itself** (`.github/workflows/deploy.yml`): on every merge to main, and every 30 minutes if anything the site shows
 changed on GitHub (a release, its notes, the app's main for the changelog's Unreleased). It needs the repo secret

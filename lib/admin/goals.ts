@@ -1,6 +1,7 @@
 // What /admin/api/goals, /admin/api/home, /admin/api/website/funnels and /retention answer
 // (worker/goals.js, worker/funnels.js, worker/website.js), and how the panel saves goals and funnels.
 
+import { failureWords, send } from "@/lib/admin/failure"
 import type { Summary as AppSummary } from "@/lib/admin/app"
 
 export type Metric = { id: string; name: string; group: "App" | "Website"; most: number | null }
@@ -53,19 +54,7 @@ export const dayWords = (day: string) => longDay.format(new Date(`${day}T00:00:0
  * The browser sends the panel's own origin, which the Worker checks.
  */
 export async function save(method: "POST" | "PUT" | "DELETE", path: string, body?: unknown): Promise<string | null> {
-  try {
-    const answer = await fetch(path, {
-      method,
-      credentials: "same-origin",
-      headers: body === undefined ? undefined : { "content-type": "application/json" },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    })
-    if (answer.ok) return null
-    const said = await answer.json().catch(() => null)
-    return typeof said?.error === "string" ? said.error : `http-${answer.status}`
-  } catch {
-    return "offline"
-  }
+  return (await send(method, path, body)).error ?? null
 }
 
 /** Why saving didn't work, in words. */
@@ -79,7 +68,6 @@ export function saveFailure(error: string) {
     "bad-steps": "A funnel needs 2 to 8 steps: pages start with /, events are their name.",
     "too-many": "There are too many already.",
     "not-found": "It's gone already.",
-    offline: "No connection to the Worker.",
   }
-  return words[error] ?? `The Worker said “${error}”.`
+  return words[error] ?? failureWords(error)
 }

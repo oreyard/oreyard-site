@@ -1,6 +1,7 @@
 // The alerts, as the panel sees them (the Worker side: worker/rules.js, worker/alerts.js,
 // worker/alert-api.js). Topics come masked; a whole topic is only ever typed or made here.
 
+import { failureWords, send } from "@/lib/admin/failure"
 import type { Filter, Match } from "@/lib/admin/website"
 
 export type WatchMetric = { id: string; name: string; group: string; windows: string[]; each?: boolean; filters?: boolean }
@@ -192,27 +193,12 @@ export function alertFailure(error: string) {
     "not-found": "It's gone already.",
     "too-big": "That's too long to save.",
     "alerts-failed": "The Worker couldn't do that just now.",
-    offline: "No connection to the Worker.",
   }
-  return words[error] ?? `The Worker said “${error}”.`
+  return words[error] ?? failureWords(error)
 }
 
 /** Sends something to the Worker and answers its JSON, or the error word. */
-export async function ask<T>(method: "POST" | "PUT" | "DELETE", path: string, body?: unknown): Promise<{ data?: T; error?: string }> {
-  try {
-    const answer = await fetch(path, {
-      method,
-      credentials: "same-origin",
-      headers: body === undefined ? undefined : { "content-type": "application/json" },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    })
-    const said = await answer.json().catch(() => null)
-    if (answer.ok && said) return { data: said as T }
-    return { error: typeof said?.error === "string" ? said.error : `http-${answer.status}` }
-  } catch {
-    return { error: "offline" }
-  }
-}
+export const ask = send
 
 /** A topic nobody will guess: anyone who knows a topic on ntfy.sh can read it. */
 export function randomTopic() {

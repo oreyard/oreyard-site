@@ -1,10 +1,10 @@
 "use client"
 
-import { ArrowRight, House } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 import Link from "next/link"
 import { cn } from "cn"
 
-import { Empty } from "@/components/admin/empty"
+import { Failed, FailedLine } from "@/components/admin/empty"
 import { GoalCard } from "@/components/admin/goals"
 import { Change, Panel } from "@/components/admin/numbers"
 import { useAdminData } from "@/components/admin/use-admin-data"
@@ -14,10 +14,10 @@ import type { Home, Metric } from "@/lib/admin/goals"
 
 /** Home: the goals, what's on right now, and this week against last week. */
 export function HomePage() {
-  const { data, error, stale } = useAdminData<Home>("/admin/api/home", 60_000)
+  const { data, error, stale, reload } = useAdminData<Home>("/admin/api/home", 60_000)
   const metrics = useAdminData<{ metrics: Metric[] }>("/admin/api/goals", 3_600_000).data?.metrics
   if (!data) {
-    if (error) return <Empty icon={House} title="No numbers">{error === "offline" ? "No Worker answered." : `The Worker said “${error}”.`}</Empty>
+    if (error) return <Failed error={error} retry={reload} />
     return (
       <div className="flex flex-col gap-4" aria-busy>
         <Skeleton className="h-12 rounded-xl" />
@@ -135,9 +135,7 @@ function Week({ title, href, stats, failed }: { title: string; href: string; sta
           ))}
         </div>
       ) : (
-        <p className="text-[13px] text-muted-foreground">
-          No numbers: {failed === "no-counter" ? "no link to the app's counter." : "they didn't answer."}
-        </p>
+        <FailedLine error={failed ?? "offline"} />
       )}
     </Panel>
   )

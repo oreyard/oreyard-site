@@ -11,3 +11,7 @@
 /youtube/ /?utm_source=youtube&utm_medium=video  302
 /x        /?utm_source=x&utm_medium=profile  302
 /x/ /?utm_source=x&utm_medium=profile  302
+
+# The old page of the app's numbers (it had its own password): the admin panel's App page shows them now.
+/stats    /admin/app  302
+/stats/*  /admin/app  302

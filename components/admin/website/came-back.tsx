@@ -3,9 +3,9 @@
 import { Repeat } from "lucide-react"
 import { cn } from "cn"
 
-import { Empty } from "@/components/admin/empty"
+import { Empty, Failed } from "@/components/admin/empty"
 import { Panel } from "@/components/admin/numbers"
-import { failure, useWebsite } from "@/components/admin/website/data"
+import { useWebsite } from "@/components/admin/website/data"
 import { Skeleton } from "@/components/ui/skeleton"
 import { number } from "@/lib/admin/app"
 import type { CameBack } from "@/lib/admin/goals"
@@ -23,8 +23,8 @@ const shade = (share: number) => (share <= 0 ? "var(--viz-none)" : STEPS.find(([
 
 /** Of each day's new visitors, how many came again 1, 2 … 28 days later. */
 export function WebsiteCameBack() {
-  const { data, error, stale } = useWebsite<CameBack>("retention")
-  if (!data) return error ? <Empty icon={Repeat} title="No numbers">{failure(error)}</Empty> : <Skeleton className="h-96 rounded-xl" />
+  const { data, error, stale, reload } = useWebsite<CameBack>("retention")
+  if (!data) return error ? <Failed error={error} retry={reload} /> : <Skeleton className="h-96 rounded-xl" />
   if (!data.days.length) return <Empty icon={Repeat} title="No new visitors in this range" />
   // All days together: of the visitors who could have come back by then.
   const all = Object.fromEntries(

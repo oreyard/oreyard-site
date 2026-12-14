@@ -5,9 +5,9 @@ import { useState } from "react"
 import { cn } from "cn"
 
 import { Field } from "@/components/admin/goals"
-import { Empty } from "@/components/admin/empty"
+import { Empty, Failed } from "@/components/admin/empty"
 import { Panel } from "@/components/admin/numbers"
-import { failure, useWebsite } from "@/components/admin/website/data"
+import { useWebsite } from "@/components/admin/website/data"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -35,7 +35,7 @@ export function WebsiteFunnels() {
       </div>
       {!data ? (
         error ? (
-          <Empty icon={Filter} title="No numbers">{failure(error)}</Empty>
+          <Failed error={error} retry={reload} />
         ) : (
           <div className="grid gap-4 xl:grid-cols-2">
             <Skeleton className="h-56 rounded-xl" />

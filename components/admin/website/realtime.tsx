@@ -5,17 +5,17 @@ import { cn } from "cn"
 
 import { Columns } from "@/components/admin/columns"
 import { BarList, Panel } from "@/components/admin/numbers"
-import { failure, useWebsite } from "@/components/admin/website/data"
+import { useWebsite } from "@/components/admin/website/data"
 import { Loading } from "@/components/admin/website/overview"
-import { Empty } from "@/components/admin/empty"
+import { Failed, NotUpToDate } from "@/components/admin/empty"
 import { ago, eventWords, number, said, shown, type Realtime as Numbers } from "@/lib/admin/website"
 
 export const DEVICE_ICON = { computer: Monitor, phone: Smartphone, tablet: Tablet } as Record<string, typeof Monitor>
 
 /** The last 30 minutes, asked for again every 10 seconds; the range and filters don't apply. */
 export function WebsiteRealtime() {
-  const { data, error } = useWebsite<Numbers>("realtime", {}, { filtered: false, ranged: false, every: 10_000 })
-  if (!data) return error ? <Empty icon={Zap} title="No numbers">{failure(error)}</Empty> : <Loading />
+  const { data, error, reload } = useWebsite<Numbers>("realtime", {}, { filtered: false, ranged: false, every: 10_000 })
+  if (!data) return error ? <Failed error={error} retry={reload} /> : <Loading />
   const { now } = data
   const item = (n: number, one: string, more = `${one}s`) => (
     <span>
@@ -36,7 +36,11 @@ export function WebsiteRealtime() {
         {item(now.visits, "visit")}
         {item(now.views, "view")}
         {item(now.events, "event")}
-        {error && <span className="ml-auto text-[var(--viz-down)]">Not up to date: {failure(error)}</span>}
+        {error && (
+          <span className="ml-auto">
+            <NotUpToDate error={error} />
+          </span>
+        )}
       </div>
       <Panel title="Each minute">
         <Columns
