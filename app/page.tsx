@@ -1,10 +1,12 @@
 import { AppStore } from "@/components/site/app/store"
+import { Download } from "@/components/site/download"
 import { Faq, plainQuestions } from "@/components/site/faq"
 import { Features } from "@/components/site/features"
 import { Finale } from "@/components/site/finale"
 import { Hero } from "@/components/site/hero"
 import { LearnLinks } from "@/components/site/learn-links"
 import { JsonLd } from "@/components/site/json-ld"
+import { Servers } from "@/components/site/servers"
 import { Statement } from "@/components/site/statement"
 import { CountTasks } from "@/components/site/try"
 import { Steps } from "@/components/site/steps"
@@ -29,7 +31,7 @@ export const metadata = pageMeta({
 
 /** Dawn on the land at the top, night at the bottom: the page is a day in the world. */
 export default async function Home() {
-  const { app } = await releases()
+  const { app, core } = await releases()
   const links = { windows: asset(app, "Setup.exe")?.url, linux: asset(app, ".AppImage")?.url }
   return (
     <main>
@@ -41,7 +43,18 @@ export default async function Home() {
         <Hero version={app.version} releaseUrl={app.url} links={links} />
         <CountTasks />
       </AppStore>
+      <Servers />
       <Statement />
+      <Download
+        version={app.version}
+        date={app.date}
+        releaseUrl={app.url}
+        windows={asset(app, "Setup.exe")}
+        linux={asset(app, ".AppImage")}
+        cliVersion={core.version}
+        cliWindows={asset(core, "windows-x86_64.zip")}
+        cliLinux={asset(core, "linux-x86_64.tar.gz")}
+      />
       <Steps />
       <Features />
       <LearnLinks />
