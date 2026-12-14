@@ -133,7 +133,7 @@ function Rows({
       <div className="flex items-center gap-3 border-b pb-2 text-[12px] text-muted-foreground">
         <span className="flex-1">{field === "entry" ? "First page" : field === "exit" ? "Last page" : FIELD_NAME[filterField(field)]}</span>
         {columns.map(([key, label]) => (
-          <span key={key} className="w-16 text-right">
+          <span key={key} className="w-12 text-right sm:w-16">
             {label}
           </span>
         ))}
@@ -161,14 +161,14 @@ function Rows({
                 {/* The row's share, as a bar behind it. */}
                 <span aria-hidden className="absolute inset-y-1 left-0 rounded-[4px] bg-[var(--viz-ramp-1)] opacity-45" style={{ width: `${share * 100}%` }} />
                 <span className="relative flex min-w-0 flex-1 items-center gap-2">
-                  {s.flag && <span aria-hidden>{s.flag}</span>}
+                  {s.flag && <span aria-hidden className="shrink-0">{s.flag}</span>}
                   <span className={cn("truncate", s.none && "text-muted-foreground", field === "path" || field === "entry" || field === "exit" ? "font-mono text-[12px]" : "")}>
                     {s.text}
                   </span>
-                  {s.after && <span className="shrink-0 truncate text-[12px] text-muted-foreground">{s.after}</span>}
+                  {s.after && <span className="min-w-0 flex-1 basis-0 truncate text-[12px] text-muted-foreground">{s.after}</span>}
                 </span>
                 {columns.map(([key]) => (
-                  <span key={key} className="relative w-16 text-right tabular-nums">
+                  <span key={key} className="relative w-12 text-right tabular-nums sm:w-16">
                     {number(Number(row[key]))}
                   </span>
                 ))}

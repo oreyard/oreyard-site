@@ -43,7 +43,7 @@ export function GoalCard({ goal, metric, action }: { goal: Goal; metric?: Metric
         {goal.days !== null && <Change by={change(goal.value, goal.before)} before={goal.before === null ? undefined : `The ${goal.days} days before: ${number(goal.before)}`} />}
       </div>
       <div
-        className="h-2 overflow-hidden rounded-full bg-[var(--viz-ramp-1)]"
+        className="h-2 overflow-hidden rounded-full bg-[var(--viz-none)]"
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={goal.target}

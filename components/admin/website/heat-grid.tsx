@@ -43,7 +43,7 @@ export function HeatGrid() {
     <Panel title="When people come" hint="Visitors in each hour of the week, in your time">
       <div className="overflow-x-auto">
         <div
-          className="grid min-w-[560px] grid-cols-[36px_repeat(24,minmax(0,1fr))] gap-[2px]"
+          className="grid min-w-[300px] grid-cols-[30px_repeat(24,minmax(0,1fr))] gap-[2px]"
           onMouseLeave={() => setHover(null)}
           role="img"
           aria-label={busiest ? `Visitors by weekday and hour. The busiest hour: ${busiest}.` : "No visitors in this range."}
@@ -58,7 +58,7 @@ export function HeatGrid() {
                   <span
                     key={hour}
                     onMouseEnter={() => setHover({ day, hour })}
-                    className="h-5 rounded-[3px] outline-offset-1 hover:outline hover:outline-2 hover:outline-[var(--foreground)]"
+                    className="h-3.5 rounded-[2px] outline-offset-1 sm:h-5 sm:rounded-[3px] hover:outline hover:outline-2 hover:outline-[var(--foreground)]"
                     style={{ background: fill(n) }}
                   />
                 )

@@ -258,7 +258,7 @@ function Meters({ rows }: { rows: { name: string; n: number; of: number }[] }) {
                 <span className="ml-2 inline-block w-9 text-right">{row.of > 0 ? `${Math.round(share * 100)}%` : ""}</span>
               </span>
             </span>
-            <span className="h-1.5 overflow-hidden rounded-full bg-[var(--viz-ramp-1)]">
+            <span className="h-1.5 overflow-hidden rounded-full bg-[var(--viz-none)]">
               <span className="block h-full rounded-full bg-[var(--viz-1)]" style={{ width: `${Math.min(1, share) * 100}%` }} />
             </span>
           </li>

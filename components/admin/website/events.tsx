@@ -64,10 +64,15 @@ export function WebsiteEvents() {
 function Details({ name, data }: { name: string | null; data?: Events }) {
   const { add } = useFilters()
   if (!name) {
+    // Nothing to pick in this range: no box asking for it. On phones the box would sit under the
+    // list, so it only shows beside it.
+    if (data && !data.chart.some((point) => Number(point.events) > 0)) return null
     return (
-      <Empty icon={MousePointerClick} title="Pick an event">
-        Its details show here.
-      </Empty>
+      <div className="hidden xl:flex xl:flex-col">
+        <Empty icon={MousePointerClick} title="Pick an event">
+          Its details show here.
+        </Empty>
+      </div>
     )
   }
   const keys = new Map<string, { name: string; n: number }[]>()

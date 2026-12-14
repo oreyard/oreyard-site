@@ -30,11 +30,11 @@ export function WebsiteVisits() {
               <TableHead className="w-8" />
               <TableHead>Last seen</TableHead>
               <TableHead>Where</TableHead>
-              <TableHead>On</TableHead>
-              <TableHead>Came from</TableHead>
+              <TableHead className={WIDE}>On</TableHead>
+              <TableHead className={WIDE}>Came from</TableHead>
               <TableHead className="text-right">Pages</TableHead>
-              <TableHead className="text-right">Time</TableHead>
-              <TableHead>Visitor</TableHead>
+              <TableHead className={cn(WIDE, "text-right")}>Time</TableHead>
+              <TableHead className={WIDE}>Visitor</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -98,6 +98,9 @@ function Chunk({ after, last, older }: { after: string | null; last: boolean; ol
   )
 }
 
+/** Columns only shown from tablets up; phones get their words in the place's second line. */
+const WIDE = "hidden sm:table-cell"
+
 function MessageRow({ children }: { children: React.ReactNode }) {
   return (
     <TableRow>
@@ -126,27 +129,36 @@ function VisitRow({ visit, now }: { visit: Visit; now: number }) {
           </button>
         </TableCell>
         <TableCell className="whitespace-nowrap tabular-nums">{ago(visit.last, now)}</TableCell>
-        <TableCell className="whitespace-nowrap">
-          {"flag" in place && place.flag && <span className="mr-1.5">{place.flag}</span>}
-          <span className={cn("none" in place && place.none && "text-muted-foreground")}>{place.text}</span>
-          {"after" in place && place.after && <span className="ml-1.5 text-muted-foreground">{place.after}</span>}
+        <TableCell className="max-w-48 whitespace-nowrap sm:max-w-none">
+          <span className="block truncate">
+            {"flag" in place && place.flag && <span className="mr-1.5">{place.flag}</span>}
+            <span className={cn("none" in place && place.none && "text-muted-foreground")}>{place.text}</span>
+            {"after" in place && place.after && <span className="ml-1.5 text-muted-foreground">{place.after}</span>}
+          </span>
+          {/* On phones, the columns hidden there, as a second line. */}
+          <span className="mt-0.5 flex items-center gap-1.5 truncate text-[12px] text-muted-foreground sm:hidden">
+            <Device className="size-3 shrink-0" aria-label={visit.device} />
+            <span className="truncate">
+              {visit.browser} · {from ?? "Direct"}
+            </span>
+          </span>
         </TableCell>
-        <TableCell className="whitespace-nowrap">
+        <TableCell className={cn(WIDE, "whitespace-nowrap")}>
           <span className="inline-flex items-center gap-1.5">
             <Device className="size-3.5 text-muted-foreground" aria-label={visit.device} />
             {visit.browser} · {visit.os}
           </span>
         </TableCell>
-        <TableCell className="whitespace-nowrap">
+        <TableCell className={cn(WIDE, "whitespace-nowrap")}>
           {from ?? <span className="text-muted-foreground">Direct</span>}
           {visit.utm_campaign && <span className="ml-1.5 text-muted-foreground">{visit.utm_campaign}</span>}
         </TableCell>
         <TableCell className="text-right tabular-nums">
           {visit.views}
-          {visit.events > 0 && <span className="ml-1.5 text-muted-foreground">+{many(visit.events, "event")}</span>}
+          {visit.events > 0 && <span className="ml-1.5 hidden text-muted-foreground sm:inline">+{many(visit.events, "event")}</span>}
         </TableCell>
-        <TableCell className="text-right whitespace-nowrap tabular-nums">{visit.last > visit.first ? duration(visit.last - visit.first) : "–"}</TableCell>
-        <TableCell className="whitespace-nowrap">
+        <TableCell className={cn(WIDE, "text-right whitespace-nowrap tabular-nums")}>{visit.last > visit.first ? duration(visit.last - visit.first) : "–"}</TableCell>
+        <TableCell className={cn(WIDE, "whitespace-nowrap")}>
           <span className="font-mono text-[12px]">#{visit.visitor}</span>
           {visit.nth > 1 && <span className="ml-1.5 text-[12px] text-muted-foreground">{ordinal(visit.nth)} visit</span>}
         </TableCell>
@@ -154,7 +166,16 @@ function VisitRow({ visit, now }: { visit: Visit; now: number }) {
       {open && (
         <TableRow className="hover:bg-transparent">
           <TableCell />
-          <TableCell colSpan={7}>
+          <TableCell colSpan={7} className="max-w-0 sm:max-w-none">
+            <p className="mb-1 flex flex-wrap gap-x-3 text-[12px] text-muted-foreground sm:hidden">
+              <span>
+                {visit.browser} · {visit.os}
+              </span>
+              {visit.last > visit.first && <span>{duration(visit.last - visit.first)}</span>}
+              <span className="font-mono">#{visit.visitor}</span>
+              {visit.nth > 1 && <span>{ordinal(visit.nth)} visit</span>}
+              {visit.utm_campaign && <span>{visit.utm_campaign}</span>}
+            </p>
             <Steps id={visit.visit} />
           </TableCell>
         </TableRow>
