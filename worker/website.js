@@ -88,7 +88,7 @@ export function readQuestion(search, span) {
  * The WHERE part for a range and the filters, and what it binds. An empty value is "none": `is` → IS
  * NULL, `not` → IS NOT NULL.
  */
-function where({ filters, match }, from, to) {
+export function where({ filters, match }, from, to) {
   const parts = ["at >= ?", "at < ?"]
   const binds = [from, to]
   const tests = filters.map(({ field, op, value }) => {
@@ -143,7 +143,7 @@ const results = (result) => result?.results ?? []
  * The time the range really covers: "all time" starts at the first hit; nothing after now.
  * @param {D1Database} db
  */
-async function covered(db, question) {
+export async function covered(db, question) {
   const first = await db.prepare("SELECT MIN(at) AS at FROM hits").first()
   const since = first?.at ?? null
   const { span } = question
@@ -330,5 +330,49 @@ export async function realtime(db, at) {
     pages: results(pages),
     sources: results(sources),
     countries: results(countries),
+  }
+}
+
+/** The days after a first visit that the came-back grid shows. */
+export const BACK_ON = [1, 2, 3, 4, 5, 6, 7, 14, 21, 28]
+
+/**
+ * Came back: visitors whose first visit (that matched the filters) was on each day of the range, and
+ * how many of them came again 1, 2 … 28 days later, in the browser's days. A visitor's code changes
+ * every month, so a return in the next month looks like someone new.
+ */
+export async function retention(db, question, at) {
+  const { from, to } = await covered(db, question)
+  const range = where(question, from, to)
+  const tz = question.tz
+  const day = `((at + ${tz}) / 86400)`
+  const { results } = await db
+    .prepare(
+      `WITH firsts AS (SELECT visitor, MIN(${day}) AS first FROM hits WHERE ${range.sql} GROUP BY visitor),
+       cohort AS (SELECT f.visitor, f.first FROM firsts f WHERE NOT EXISTS (SELECT 1 FROM hits o WHERE o.visitor = f.visitor AND o.at < ?)),
+       back AS (SELECT DISTINCT h.visitor, ((h.at + ${tz}) / 86400) - c.first AS after FROM hits h JOIN cohort c ON c.visitor = h.visitor
+         WHERE h.at >= ? AND ((h.at + ${tz}) / 86400) - c.first IN (${BACK_ON.join(", ")}))
+       SELECT c.first AS first, (SELECT COUNT(*) FROM cohort w WHERE w.first = c.first) AS size, b.after AS after, COUNT(DISTINCT b.visitor) AS n
+       FROM cohort c LEFT JOIN back b ON b.visitor = c.visitor GROUP BY 1, 3`,
+    )
+    .bind(...range.binds, from, from)
+    .all()
+  const today = Math.floor((at + tz) / 86400)
+  const days = new Map()
+  for (const row of results) {
+    const entry = days.get(row.first) ?? { at: row.first * 86400 - tz, size: row.size, back: {} }
+    if (row.after !== null) entry.back[row.after] = row.n
+    days.set(row.first, entry)
+  }
+  return {
+    after: BACK_ON,
+    days: [...days.entries()]
+      .sort((a, b) => b[0] - a[0])
+      .slice(0, 92)
+      .map(([first, entry]) => ({
+        ...entry,
+        // Days that haven't come yet are null, not 0.
+        back: Object.fromEntries(BACK_ON.map((n) => [n, first + n > today ? null : (entry.back[n] ?? 0)])),
+      })),
   }
 }

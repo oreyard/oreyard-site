@@ -84,6 +84,12 @@ D1's free plan counts rows read, so a page asks again only every minute (Realtim
 while its tab is hidden. To try them locally with made-up visits: apply the migrations with `--local`, load
 some rows into `hits`, `npm run build`, then `npx wrangler dev --port 8790`.
 
+**Goals and funnels** are kept in the same database (tables `goals` and `funnels`, `worker/goals.js`,
+`worker/funnels.js`) and made, changed and deleted in the panel: Goals and alerts, and Website › Funnels.
+A goal counts one of the app's numbers (from the counter) or the site's over the last few days, against a
+target and an optional date; Home shows them with what's on right now and the last 7 days. Saving needs the
+panel's own origin (the Worker checks it) as well as the sign-in.
+
 The panel is never counted by Umami, never in search (`noindex`, `robots.txt`), and has no cookies of its own
 (Access sets its own sign-in cookie for `/admin` only).
 
