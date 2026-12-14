@@ -70,7 +70,7 @@ Name a new button with a `data-track` attribute, lowercase words joined by `-`, 
 | `footer <path or site>` | A link in the footer, like `footer /privacy` or `footer github.com` |
 
 A download is counted when the link is clicked, which is the wish to download; GitHub's own download
-counts (shown on `/stats`) say how many files were really fetched.
+counts (shown on the admin panel's App page) say how many files were really fetched.
 
 ## Never counted
 

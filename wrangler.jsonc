@@ -6,8 +6,8 @@
   "account_id": "61e6b952d47865384c066e3b6472e62d",
   "compatibility_date": "2026-12-01",
   "main": "worker/index.js",
-  // Everything at the address except /api/* and /stats*, which the stats Worker (oreyard-website)
-  // answers with more specific routes. That Worker also holds the address itself (its DNS record).
+  // Everything at the address except /api/*, which the stats Worker (oreyard-website) answers with a
+  // more specific route. That Worker also holds the address itself (its DNS record).
   "routes": [{ "pattern": "oreyard.suraniharsh.com/*", "zone_name": "suraniharsh.com" }],
   "workers_dev": false,
   "preview_urls": false,
