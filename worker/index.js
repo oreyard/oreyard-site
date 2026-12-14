@@ -3,12 +3,14 @@
 //   visitor's browser only ever talks to this site, and blockers that stop every "analytics" address
 //   don't stop it. The Worker also keeps its own copy of each one, for the admin panel (worker/hits.js).
 //   What is counted, and what never is: see ANALYTICS.md.
+// - /m/hook: signed news from GitHub for the alerts (worker/hook.js).
 // - /admin/api/*: the admin panel's data, for the people Cloudflare Access lets in (worker/admin.js).
 // And every 5 minutes, the admin panel's alerts are checked and sent (worker/alerts.js).
 
 import { admin } from "./admin.js"
-import { check } from "./alerts.js"
+import { check, forgetOld } from "./alerts.js"
 import { NOT_A_PERSON, keepHit, readHit, tidy } from "./hits.js"
+import { hook } from "./hook.js"
 
 const SCRIPT = "https://cloud.umami.is/script.js"
 const SEND = "https://gateway.umami.is/api/send"
@@ -124,6 +126,7 @@ const worker = {
     }
 
     if (pathname === "/m/visitor" && request.method === "POST") return countVisitor(request, env)
+    if (pathname === "/m/hook" && request.method === "POST") return hook(request, env, Math.floor(Date.now() / 1000))
 
     if (pathname.startsWith("/admin/api/")) return admin(request, env)
 
@@ -134,13 +137,16 @@ const worker = {
   /**
    * Every 5 minutes (wrangler.jsonc, one cron for both: the account may have only five): the alert
    * rules are checked and their messages sent (worker/alerts.js). At 20:10 UTC, 01:40 in India, hits
-   * older than 13 months also become daily totals.
+   * older than 13 months also become daily totals, and older messages and news are deleted.
    * @param {ScheduledController} event @param {Record<string, any>} env @param {ExecutionContext} ctx
    */
   async scheduled(event, env, ctx) {
     const at = Math.floor(event.scheduledTime / 1000)
     const when = new Date(at * 1000)
-    if (when.getUTCHours() === 20 && when.getUTCMinutes() === 10) ctx.waitUntil(tidy(env.VISITS, at).catch((error) => console.error("Tidying failed:", String(error))))
+    if (when.getUTCHours() === 20 && when.getUTCMinutes() === 10) {
+      ctx.waitUntil(tidy(env.VISITS, at).catch((error) => console.error("Tidying failed:", String(error))))
+      ctx.waitUntil(forgetOld(env.VISITS, at).catch((error) => console.error("Forgetting old alerts failed:", String(error))))
+    }
     ctx.waitUntil(check(env, at).catch((error) => console.error("The alert check failed:", String(error))))
   },
 }

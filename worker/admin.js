@@ -3,7 +3,7 @@
 
 import { whoIsIn } from "./access.js"
 import * as alerts from "./alert-api.js"
-import { readRule } from "./rules.js"
+import { readRule, readSettings, readUntil } from "./rules.js"
 import { changeFunnel, deleteFunnel, funnels, makeFunnel, readFunnel } from "./funnels.js"
 import { changeGoal, deleteGoal, goals, home, makeGoal, metricList, readGoal } from "./goals.js"
 import { events, hours, overview, readQuestion, realtime, retention, table, visit, visits } from "./website.js"
@@ -43,7 +43,7 @@ export async function admin(request, env) {
   if (url.pathname === "/admin/api/home" && request.method === "GET") return env.VISITS ? answer(await home(env, now())) : answer({ error: "no-visits" }, 503)
   const saved = /^\/admin\/api\/(goals|funnels)(?:\/(\d{1,9}))?$/.exec(url.pathname)
   if (saved) return keep(saved[1], saved[2] === undefined ? null : Number(saved[2]), request, env)
-  const alert = /^\/admin\/api\/(alerts|sent|rules|destinations)(?:\/(\d{1,9}|preview|test))?(?:\/(test))?$/.exec(url.pathname)
+  const alert = /^\/admin\/api\/(alerts|sent|rules|destinations)(?:\/(\d{1,9}|preview|test|settings|pause))?(?:\/(test|snooze))?$/.exec(url.pathname)
   if (alert) return alertsApi(alert[1], alert[2] ?? null, alert[3] ?? null, request, url, env)
 
   return answer({ error: "not-found" }, 404)
@@ -198,6 +198,8 @@ async function bodyOf(request) {
  * - POST rules makes one, PUT/DELETE rules/<id>; POST rules/preview and rules/test take a rule as
  *   the form has it (saved or not) and answer what it would send, or send it now.
  * - POST destinations, PUT/DELETE destinations/<id>, POST destinations/<id>/test.
+ * - PUT alerts/settings (quiet hours, urgent, cap, time zone); POST alerts/pause {until: time | true | null};
+ *   POST rules/<id>/snooze {until: time | null}.
  * @param {"alerts" | "sent" | "rules" | "destinations"} kind
  * @param {string | null} part an id, "preview" or "test"
  * @param {string | null} test
@@ -210,6 +212,20 @@ async function alertsApi(kind, part, test, request, url, env) {
   const at = now()
   try {
     if (kind === "alerts" && method === "GET" && part === null) return answer(await alerts.listAlerts(env))
+    if (kind === "alerts" && test === null && ((method === "PUT" && part === "settings") || (method === "POST" && part === "pause"))) {
+      const { body, refused } = await bodyOf(request)
+      if (refused) return refused
+      if (part === "pause") {
+        const until = readUntil(body, at, true)
+        if (!until) return answer({ error: "bad-until" }, 400)
+        await alerts.pause(env, until.until)
+        return answer({ paused: until.until })
+      }
+      const settings = readSettings(body)
+      if (typeof settings === "string") return answer({ error: settings }, 400)
+      await alerts.saveSettings(env, settings)
+      return answer({ saved: true })
+    }
     if (kind === "sent" && method === "GET" && part === null) {
       const before = url.searchParams.get("before") ?? ""
       return /^\d{1,12}$/.test(before) ? answer(await alerts.history(env, Number(before))) : answer({ error: "bad-before" }, 400)
@@ -217,6 +233,13 @@ async function alertsApi(kind, part, test, request, url, env) {
 
     if (kind === "rules") {
       if (method === "DELETE" && id !== null && test === null) return (await alerts.deleteRule(env, id)) ? answer({ deleted: id }) : answer({ error: "not-found" }, 404)
+      if (method === "POST" && id !== null && test === "snooze") {
+        const { body, refused } = await bodyOf(request)
+        if (refused) return refused
+        const until = readUntil(body, at)
+        if (!until) return answer({ error: "bad-until" }, 400)
+        return (await alerts.snooze(env, id, until.until)) ? answer({ snoozed: until.until }) : answer({ error: "not-found" }, 404)
+      }
       const ok = (method === "POST" && (part === null || part === "preview" || part === "test")) || (method === "PUT" && id !== null)
       if (!ok || test !== null) return answer({ error: "not-found" }, 404)
       const { body, refused } = await bodyOf(request)

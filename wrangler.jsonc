@@ -30,8 +30,10 @@
   // Saving our copy of hits: at most this many a minute from one internet address, which is never saved.
   "ratelimits": [{ "name": "HITS", "namespace_id": "1003", "simple": { "limit": 60, "period": 60 } }],
   // Every 5 minutes: the admin panel's alerts (worker/alerts.js); in the 01:40 India run, hits older than 13
-  // months also become daily totals (worker/hits.js). The free plan allows 5 timers per account and the
-  // counter uses 3, so later timers join this one. ntfy's token is the secret NTFY_TOKEN (optional).
+  // months also become daily totals (worker/hits.js), and sent alerts and GitHub news that old are deleted.
+  // The free plan allows 5 timers per account and the counter uses 3, so later timers join this one.
+  // Secrets: ntfy's token NTFY_TOKEN (optional); HOOK_SECRET, which signs GitHub's news to /m/hook (the
+  // organisation's OREYARD_HOOK_SECRET on GitHub holds the same value; without it the hook says no).
   "triggers": { "crons": ["*/5 * * * *"] },
   "assets": {
     "directory": "./out",
