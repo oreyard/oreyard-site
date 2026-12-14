@@ -10,6 +10,7 @@ export const FACTS = [
   "You can start a new world or bring one you have: a single-player world on the PC, a folder or a .zip. Oreyard works on a copy.",
   "Only friends on your list can join. You add them by their exact Minecraft name; someone not on the list shows up \"At the gate\" with a \"Let in\" button.",
   "Friends on the same Wi-Fi join with the PC's local address. Friends anywhere else join through a free playit.gg address (\"From anywhere\"), with no port forwarding. Friends install nothing but Minecraft.",
+  "The Invite button copies a short message for friends: the address, the Minecraft version, Paper or Vanilla, and a link to a page that shows how to join and what to do if joining fails.",
   "Friends who play without a bought Minecraft (for example with TLauncher) can join worlds made with \"Some use TLauncher\".",
   "\"Friend can't join?\" explains each message a friend may see (Failed to verify, Outdated client, Unknown host, Timed out, Multiplayer is disabled, not on the list) and the fix.",
   "A backup is made after every game in which someone played (or always, or never), kept for one week, two weeks or a month; any backup can be restored.",
