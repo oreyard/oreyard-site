@@ -11,6 +11,9 @@
   "routes": [{ "pattern": "oreyard.suraniharsh.com/*", "zone_name": "suraniharsh.com" }],
   "workers_dev": false,
   "preview_urls": false,
+  // `wrangler dev` keeps localhost as the address, instead of pretending to be the real site: the admin
+  // panel's stand-in sign-in (ADMIN_DEV_EMAIL in .dev.vars) works only there.
+  "dev": { "host": "localhost" },
   // No request logs: they would keep visitors' internet addresses.
   "observability": { "enabled": false },
   "send_metrics": false,
@@ -29,7 +32,15 @@
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
     "binding": "ASSETS",
-    // Only /m/* starts the Worker; every other file is served straight away, as before.
-    "run_worker_first": ["/m/*"]
+    // Only /m/* and the admin panel's data start the Worker; every other file is served straight away.
+    "run_worker_first": ["/m/*", "/admin/api/*"]
+  },
+  // The admin panel's sign-in check (worker/access.js). Cloudflare Access (Zero Trust) stands in front of
+  // /admin; these say which Access app's tokens to trust. Not secrets. ADMIN_EMAILS, the people allowed
+  // in, is a secret: `npx wrangler secret put ADMIN_EMAILS` (comma-separated).
+  "vars": {
+    // Zero Trust team of the account "System log"; its Access app "Oreyard Admin" guards oreyard.suraniharsh.com/admin.
+    "ACCESS_TEAM": "suraniharsh.cloudflareaccess.com",
+    "ACCESS_AUD": "3847bc684afb69d6121a801cdf0180055992c88b47dbbc925a443b79f8e6c815"
   }
 }

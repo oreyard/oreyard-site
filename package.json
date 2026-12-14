@@ -7,13 +7,15 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "TZ=Asia/Kolkata node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test 'worker/**/*.test.js' 'lib/**/*.test.mjs'",
     "indexnow": "node scripts/indexnow.mjs",
-    "deploy": "rm -rf .next/cache/fetch-cache && GITHUB_TOKEN=${GITHUB_TOKEN:-$(gh auth token 2>/dev/null)} npm run build && wrangler deploy"
+    "deploy": "npm test && rm -rf .next/cache/fetch-cache && GITHUB_TOKEN=${GITHUB_TOKEN:-$(gh auth token 2>/dev/null)} npm run build && wrangler deploy"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
+    "date-fns": "^4.4.0",
     "gsap": "^3.15.1",
     "lucide-react": "^1.91.0",
     "motion": "^12.43.0",
@@ -21,6 +23,7 @@
     "next-themes": "^0.4.6",
     "radix-ui": "^1.8.4",
     "react": "19.3.1",
+    "react-day-picker": "^10.0.3",
     "react-dom": "19.3.1",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",

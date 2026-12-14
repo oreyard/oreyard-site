@@ -12,6 +12,7 @@ import { HOME_DESCRIPTION, graph, organization, pageMeta, website } from "@/lib/
 import { site } from "@/lib/site"
 import { analytics } from "@/lib/analytics"
 import { JsonLd } from "@/components/site/json-ld"
+import { SiteOnly } from "@/components/site/site-only"
 
 import "./globals.css"
 
@@ -57,10 +58,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`dark ${geistSans.variable} ${geistMono.variable} ${geistPixel.variable} antialiased`}>
       {analytics.websiteId && (
         <head>
-          {/* A browser that asks not to be followed (Global Privacy Control) is never counted. */}
+          {/* A browser that asks not to be followed (Global Privacy Control) is never counted, nor is the admin panel. */}
           <script
             dangerouslySetInnerHTML={{
-              __html: "window.oreyardBeforeSend=function(t,p){return navigator.globalPrivacyControl?false:p}",
+              __html:
+                "window.oreyardBeforeSend=function(t,p){return navigator.globalPrivacyControl||/^\\/admin(\\/|$)/.test(location.pathname)?false:p}",
             }}
           />
           {/* The visit counter (see ANALYTICS.md). Never the part after #: an invite link keeps a friend's address there. */}
@@ -79,21 +81,29 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </head>
       )}
       <body className="min-h-svh bg-background font-sans text-foreground">
-        <JsonLd data={graph(organization(), website())} />
+        <SiteOnly>
+          <JsonLd data={graph(organization(), website())} />
+        </SiteOnly>
         <TooltipProvider delayDuration={300}>
-          <Nav />
+          <SiteOnly>
+            <Nav />
+          </SiteOnly>
           {children}
-          <Footer />
+          <SiteOnly>
+            <Footer />
+          </SiteOnly>
         </TooltipProvider>
         <Toaster position="bottom-center" />
         {analytics.websiteId && (
-          <>
+          <SiteOnly>
             <CountLinks />
             <CountReading />
-          </>
+          </SiteOnly>
         )}
         {/* A whisper of film grain over everything, so flat colours feel like a surface. */}
-        <Noise opacity={0.035} fps={12} fixed zIndex={60} />
+        <SiteOnly>
+          <Noise opacity={0.035} fps={12} fixed zIndex={60} />
+        </SiteOnly>
         {/* The bottom edge of the screen softens, so the page seems to go on under it. */}
       </body>
     </html>
