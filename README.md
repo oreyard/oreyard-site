@@ -30,7 +30,10 @@ Short links we post (`/discord` opens the Discord invite; `/github`, `/reddit`, 
 words) are in `public/_redirects`. The same address also has Oreyard's stats Worker, which answers `/api/*` (the app's
 anonymous numbers) and `/stats*` with more specific routes: never add pages under those paths here.
 `npm run deploy` reads releases with your `gh` login's token, so GitHub's limit doesn't empty the version numbers.
-Deploy again after every release. `npm run deploy` first empties Next.js's fetch cache (`.next/cache/fetch-cache`), which would otherwise keep GitHub's old answer and show the version before.
+**It deploys by itself** (`.github/workflows/deploy.yml`): on every merge to main, and every 30 minutes if anything the site shows
+changed on GitHub (a release, its notes, the app's main for the changelog's Unreleased). It needs the repo secret
+`CLOUDFLARE_API_TOKEN` (Cloudflare's "Edit Cloudflare Workers" template). Actions → deploy → Run workflow deploys by hand.
+By hand from this PC: `npm run deploy`. `npm run deploy` first empties Next.js's fetch cache (`.next/cache/fetch-cache`), which would otherwise keep GitHub's old answer and show the version before.
 
 ## Pages
 
