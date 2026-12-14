@@ -84,6 +84,20 @@
   --sidebar-border: rgb(242 245 242 / 0.08);
   --sidebar-ring: #5fc655;
   --ore: #8be35c;
+  /* The admin panel's charts, checked on the card colour with the dataviz rules: two series that
+     every kind of colour vision tells apart, a green ramp for the map (more is brighter), and the
+     colours of a change that's good or bad (always with an arrow beside them). */
+  --viz-1: #4fb447;
+  --viz-2: #3aa7d6;
+  --viz-none: #161c19;
+  --viz-ramp-1: #24552a;
+  --viz-ramp-2: #2e7033;
+  --viz-ramp-3: #3a8c3c;
+  --viz-ramp-4: #4aa944;
+  --viz-ramp-5: #6cc85f;
+  --viz-grid: rgb(242 245 242 / 0.06);
+  --viz-up: #53c556;
+  --viz-down: #eb6263;
 }
 
 @layer base {
