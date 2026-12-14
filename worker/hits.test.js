@@ -234,4 +234,8 @@ test("ANALYTICS.md lists the same events and details as the code", () => {
   for (const [name, keys] of Object.entries(EVENTS)) {
     for (const key of keys) assert.ok(listed[name].includes(`\`${key}\``), `${name}: ${key}`)
   }
+  // The funnel form offers the same events.
+  const form = readFileSync(new URL("../components/admin/website/funnels.tsx", import.meta.url), "utf8")
+  const offered = JSON.parse(/const EVENT_NAMES = (\[[^\]]*\])/.exec(form)[1])
+  assert.deepEqual(offered.sort(), Object.keys(EVENTS).sort())
 })

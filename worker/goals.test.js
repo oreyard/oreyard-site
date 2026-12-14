@@ -177,8 +177,11 @@ test("funnels count visits that took each step after the one before", async () =
     hit(MONDAY + H, 5, 6, { path: "/learnings" }),
     // The home page twice, in the same second.
     hit(MONDAY + 5 * H, 6, 9), hit(MONDAY + 5 * H, 6, 9),
+    // "/x_*" is pages starting "/x_", not "/x" and any letter.
+    hit(MONDAY + 6 * H, 7, 10, { path: "/xyz" }), hit(MONDAY + 6 * H, 8, 11, { path: "/x_y" }),
   )
-  await db.prepare(`INSERT INTO funnels (name, steps, created) VALUES ('Home twice', '[{"type":"page","value":"/"},{"type":"page","value":"/"}]', 0)`).run()
+  await db.prepare(`INSERT INTO funnels (name, steps, created) VALUES ('Home twice', '[{"type":"page","value":"/"},{"type":"page","value":"/"}]', 0),
+    ('Underscore', '[{"type":"page","value":"/x_*"},{"type":"event","value":"download"}]', 0)`).run()
   const counts = async (search = "") => {
     const answer = await send("GET", `website/funnels?start=${MONDAY}&end=${MONDAY + 7 * D}&unit=day&tz=${TZ}&${search}`, undefined, { VISITS: db })
     return Object.fromEntries((await answer.json()).funnels.map((f) => [f.name, f.counts]))
@@ -189,6 +192,7 @@ test("funnels count visits that took each step after the one before", async () =
     "Download page to download": [0, 0],
     // Only visit 9 saw the home page twice: one page view is never two steps.
     "Home twice": [4, 1],
+    Underscore: [1, 0],
   })
   assert.deepEqual((await counts("f=country:is:DE"))["Guides to download"], [1, 1])
   assert.deepEqual((await counts("f=country:is:DE"))["Home page to download"], [0, 0])
