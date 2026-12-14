@@ -4,6 +4,7 @@ import { Check, Copy, KeyRound, Pencil, Plus, RefreshCw, Send } from "lucide-rea
 import { useState } from "react"
 import { cn } from "cn"
 
+import { FailedLine } from "@/components/admin/empty"
 import { Field } from "@/components/admin/goals"
 import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -39,7 +40,7 @@ export function Destinations({ data, error, reload }: { data?: Alerts; error?: s
       <CardContent className="flex flex-col gap-3 text-[14px]">
         {!data ? (
           error ? (
-            <p className="text-[13px] text-[var(--viz-down)]">{alertFailure(error)}</p>
+            <FailedLine error={error} retry={reload} />
           ) : (
             <Skeleton className="h-12" />
           )

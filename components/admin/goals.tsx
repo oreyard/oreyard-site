@@ -4,7 +4,7 @@ import { Check, Pencil, Plus, Target } from "lucide-react"
 import { useState } from "react"
 import { cn } from "cn"
 
-import { Empty } from "@/components/admin/empty"
+import { Empty, Failed } from "@/components/admin/empty"
 import { Change } from "@/components/admin/numbers"
 import { useAdminData } from "@/components/admin/use-admin-data"
 import { Button } from "@/components/ui/button"
@@ -80,7 +80,7 @@ export function GoalsPage() {
   const { data, error, reload } = useAdminData<{ metrics: Metric[]; goals: Goal[] }>("/admin/api/goals", 60_000)
   const [editing, setEditing] = useState<Goal | "new" | null>(null)
   if (!data) {
-    if (error) return <Empty icon={Target} title="No goals">{saveFailure(error)}</Empty>
+    if (error) return <Failed error={error} retry={reload} />
     return (
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {Array.from({ length: 3 }, (_, i) => (

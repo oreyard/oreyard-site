@@ -4,7 +4,7 @@ import { Pickaxe } from "lucide-react"
 import { cn } from "cn"
 
 import { Columns, type Unit } from "@/components/admin/columns"
-import { Empty } from "@/components/admin/empty"
+import { Empty, Failed, NotUpToDate } from "@/components/admin/empty"
 import { BarList, ListBlock, Panel, Tile } from "@/components/admin/numbers"
 import { useNow, useRange } from "@/components/admin/range-picker"
 import { useAdminData } from "@/components/admin/use-admin-data"
@@ -40,9 +40,9 @@ export function AppPage() {
   // Days in the browser's time; the counter's days are India's. They match for the owner.
   const span = spanOf(inWholeDays(asked), now)
   const search = new URLSearchParams({ ...(span.start && { start: seconds(span.start) }), end: seconds(span.end), unit: span.unit })
-  const { data, error, stale } = useAdminData<AppNumbers>(`/admin/api/app?${search}`)
+  const { data, error, stale, reload } = useAdminData<AppNumbers>(`/admin/api/app?${search}`)
 
-  if (!data) return error ? <Failed error={error} /> : <Loading />
+  if (!data) return error ? <Failed error={error} retry={reload} /> : <Loading />
   if (data.since === null) {
     return (
       <Empty icon={Pickaxe} title="No PCs yet">
@@ -68,25 +68,11 @@ export function AppPage() {
       </div>
       <SoFar data={data} />
       <p className="px-1 text-[12px] text-muted-foreground">Counting since {longDay.format(new Date(data.since * 1000))}.</p>
-      {error && <p className="px-1 text-[12px] text-[var(--viz-down)]">Not up to date: {failure(error)}</p>}
+      {error && <p className="px-1"><NotUpToDate error={error} /></p>}
     </div>
   )
 }
 
-function failure(error: string) {
-  if (error === "no-counter") return "this Worker has no link to the counter (the COUNTER binding)."
-  if (error === "counter-failed") return "the counter didn't answer."
-  if (error === "offline") return "no Worker answered."
-  return `the Worker said “${error}”.`
-}
-
-function Failed({ error }: { error: string }) {
-  return (
-    <Empty icon={Pickaxe} title="No numbers">
-      {failure(error)[0].toUpperCase() + failure(error).slice(1)}
-    </Empty>
-  )
-}
 
 function Loading() {
   return (

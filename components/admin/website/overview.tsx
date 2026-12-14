@@ -5,10 +5,10 @@ import Link from "next/link"
 import { cn } from "cn"
 
 import { Columns } from "@/components/admin/columns"
-import { Empty } from "@/components/admin/empty"
+import { Empty, Failed, NotUpToDate } from "@/components/admin/empty"
 import { Panel, Tile } from "@/components/admin/numbers"
 import { Breakdown } from "@/components/admin/website/breakdown"
-import { failure, useWebsite } from "@/components/admin/website/data"
+import { useWebsite } from "@/components/admin/website/data"
 import { HeatGrid } from "@/components/admin/website/heat-grid"
 import { Skeleton } from "@/components/ui/skeleton"
 import { change } from "@/lib/admin/app"
@@ -18,8 +18,8 @@ const longDay = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short
 
 /** The site's visits for the range and filters: who, how many, from where, on what, and when. */
 export function WebsiteOverview() {
-  const { data, error, stale } = useWebsite<Numbers>("overview")
-  if (!data) return error ? <Failed error={error} /> : <Loading />
+  const { data, error, stale, reload } = useWebsite<Numbers>("overview")
+  if (!data) return error ? <Failed error={error} retry={reload} /> : <Loading />
   if (data.since === null) return <NoVisits />
   return (
     <div className={cn("flex flex-col gap-4 transition-opacity", stale && "opacity-60")} aria-busy={stale}>
@@ -76,7 +76,7 @@ export function WebsiteOverview() {
       </div>
       <HeatGrid />
       <p className="px-1 text-[12px] text-muted-foreground">Kept since {longDay.format(new Date(data.since * 1000))}.</p>
-      {error && <p className="px-1 text-[12px] text-[var(--viz-down)]">Not up to date: {failure(error)}</p>}
+      {error && <p className="px-1"><NotUpToDate error={error} /></p>}
     </div>
   )
 }
@@ -132,14 +132,6 @@ function NoVisits() {
   return (
     <Empty icon={Globe} title="No visits yet">
       The site keeps its own copy of each visit from now on.
-    </Empty>
-  )
-}
-
-function Failed({ error }: { error: string }) {
-  return (
-    <Empty icon={Globe} title="No numbers">
-      {failure(error)[0].toUpperCase() + failure(error).slice(1)}
     </Empty>
   )
 }

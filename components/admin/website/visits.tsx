@@ -4,10 +4,10 @@ import { ChevronRight, FileText, Monitor, Users, Zap } from "lucide-react"
 import { Fragment, useState } from "react"
 import { cn } from "cn"
 
-import { Empty } from "@/components/admin/empty"
+import { Empty, FailedLine } from "@/components/admin/empty"
 import { useNow } from "@/components/admin/range-picker"
 import { useAdminData } from "@/components/admin/use-admin-data"
-import { failure, useWebsite } from "@/components/admin/website/data"
+import { useWebsite } from "@/components/admin/website/data"
 import { DEVICE_ICON } from "@/components/admin/website/realtime"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -51,10 +51,14 @@ export function WebsiteVisits() {
 
 function Chunk({ after, last, older }: { after: string | null; last: boolean; older: (next: string) => void }) {
   // The newest page keeps up; older ones don't change.
-  const { data, error } = useWebsite<Visits>("visits", { after }, { every: after ? 3_600_000 : 60_000 })
+  const { data, error, reload } = useWebsite<Visits>("visits", { after }, { every: after ? 3_600_000 : 60_000 })
   const now = Math.floor(useNow().getTime() / 1000)
   if (!data) {
-    if (error) return <MessageRow>{`No numbers: ${failure(error)}`}</MessageRow>
+    if (error) return (
+      <MessageRow>
+        <FailedLine error={error} retry={reload} />
+      </MessageRow>
+    )
     return (
       <TableRow>
         <TableCell colSpan={8}>
@@ -161,8 +165,8 @@ function VisitRow({ visit, now }: { visit: Visit; now: number }) {
 
 /** What one visit did, in order. */
 function Steps({ id }: { id: string }) {
-  const { data, error } = useAdminData<{ steps: Step[] }>(`/admin/api/website/visit?id=${id}`, 600_000)
-  if (!data) return error ? <p className="text-[13px] text-muted-foreground">No numbers: {failure(error)}</p> : <Skeleton className="h-16" />
+  const { data, error, reload } = useAdminData<{ steps: Step[] }>(`/admin/api/website/visit?id=${id}`, 600_000)
+  if (!data) return error ? <FailedLine error={error} retry={reload} /> : <Skeleton className="h-16" />
   return (
     <ol className="flex flex-col gap-1.5 py-1">
       {data.steps.map((step, i) => (

@@ -5,7 +5,7 @@ import { useState } from "react"
 import { cn } from "cn"
 
 import { RuleForm } from "@/components/admin/alerts/rule-form"
-import { Empty } from "@/components/admin/empty"
+import { Empty, Failed } from "@/components/admin/empty"
 import { useNow } from "@/components/admin/range-picker"
 import { useAdminData } from "@/components/admin/use-admin-data"
 import { Badge } from "@/components/ui/badge"
@@ -24,7 +24,7 @@ export function AlertsSection() {
   const now = Math.floor(useNow().getTime() / 1000)
 
   if (!data) {
-    if (error) return <Empty icon={BellRing} title="No alerts">{alertFailure(error)}</Empty>
+    if (error) return <Failed error={error} retry={reload} />
     return <Skeleton className="h-64 rounded-xl" />
   }
   const metrics = new Map(data.watch.map((m) => [m.id, m]))

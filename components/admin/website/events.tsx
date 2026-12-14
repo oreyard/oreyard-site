@@ -5,10 +5,10 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { cn } from "cn"
 
 import { Columns } from "@/components/admin/columns"
-import { Empty } from "@/components/admin/empty"
+import { Empty, FailedLine } from "@/components/admin/empty"
 import { BarList, Panel } from "@/components/admin/numbers"
 import { Breakdown } from "@/components/admin/website/breakdown"
-import { failure, useWebsite } from "@/components/admin/website/data"
+import { useWebsite } from "@/components/admin/website/data"
 import { useFilters } from "@/components/admin/website/filters"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -39,7 +39,7 @@ export function WebsiteEvents() {
     else search.delete("event")
     router.replace(`${path}?${search}`, { scroll: false })
   }
-  const { data, error, stale } = useWebsite<Events>("events", { name })
+  const { data, error, stale, reload } = useWebsite<Events>("events", { name })
   return (
     <div className="flex flex-col gap-4">
       <Panel title={name ? `“${name}” over time` : "Events over time"} action={name && <Button variant="ghost" size="sm" onClick={() => choose(null)}>All events</Button>}>
@@ -48,7 +48,7 @@ export function WebsiteEvents() {
             <Columns points={data.chart} unit={data.range.unit} series={[{ key: "events", label: "Events" }]} height={220} />
           </div>
         ) : error ? (
-          <p className="text-[13px] text-muted-foreground">No numbers: {failure(error)}</p>
+          <FailedLine error={error} retry={reload} />
         ) : (
           <Skeleton className="h-[220px]" />
         )}

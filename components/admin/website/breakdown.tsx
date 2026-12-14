@@ -6,8 +6,9 @@ import { useSearchParams } from "next/navigation"
 import { useState } from "react"
 import { cn } from "cn"
 
+import { FailedLine } from "@/components/admin/empty"
 import { Panel } from "@/components/admin/numbers"
-import { failure, useWebsite } from "@/components/admin/website/data"
+import { useWebsite } from "@/components/admin/website/data"
 import { useFilters } from "@/components/admin/website/filters"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -54,7 +55,7 @@ export function Breakdown({
 }) {
   const [tab, setTab] = useState(tabs[0].field)
   const field = tabs.find((t) => t.field === tab)?.field ?? tabs[0].field
-  const { data, error, stale } = useWebsite<Table>("table", { field, limit: String(limit) })
+  const { data, error, stale, reload } = useWebsite<Table>("table", { field, limit: String(limit) })
   return (
     <Panel
       title={title}
@@ -82,7 +83,7 @@ export function Breakdown({
           {data.more && limit > 10 && <p className="pt-3 text-[12px] text-muted-foreground">The first {number(limit)} only.</p>}
         </div>
       ) : error ? (
-        <p className="text-[13px] text-muted-foreground">No numbers: {failure(error)}</p>
+        <FailedLine error={error} retry={reload} />
       ) : (
         <div className="flex flex-col gap-2.5">
           {Array.from({ length: 5 }, (_, i) => (
