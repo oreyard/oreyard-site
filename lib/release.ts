@@ -5,13 +5,13 @@
  */
 
 export type Asset = { name: string; url: string; size: number }
-export type Release = { version: string; date: string; url: string; assets: Asset[]; notes?: string }
+export type Release = { version: string; tag: string; date: string; url: string; assets: Asset[]; notes?: string }
 
 type Repo = "oreyard/oreyard" | "oreyard/oreyard-core"
 
 /** When GitHub didn't answer: no version, no files, and a link to GitHub's newest release. */
 function unknown(repo: Repo): Release {
-  return { version: "", date: "", url: `https://github.com/${repo}/releases/latest`, assets: [] }
+  return { version: "", tag: "", date: "", url: `https://github.com/${repo}/releases/latest`, assets: [] }
 }
 
 /** Asks GitHub, with the build's token if it has one (CI does: 5,000 questions an hour). */
@@ -38,6 +38,7 @@ type GitHubRelease = {
 function fromGitHub(release: GitHubRelease): Release {
   return {
     version: release.tag_name.replace(/^v/, ""),
+    tag: release.tag_name,
     date: release.published_at.slice(0, 10),
     url: release.html_url,
     notes: release.body ?? undefined,
@@ -63,6 +64,39 @@ export async function releases() {
 export async function history(repo: Repo): Promise<Release[]> {
   const all = await ask<GitHubRelease[]>(`${repo}/releases?per_page=100`)
   return all ? all.filter((release) => !release.draft).map(fromGitHub) : []
+}
+
+/** GitHub's page of every change from one version to the next; the first version's lists its history. */
+export function diffUrl(repo: Repo, tag: string, before?: string) {
+  return before ? `https://github.com/${repo}/compare/${before}...${tag}` : `https://github.com/${repo}/commits/${tag}`
+}
+
+/** What's merged but not released yet, as the release notes would group it. */
+export type Unreleased = { diff: string; added: string[]; fixed: string[]; changed: string[] }
+
+type GitHubCompare = { commits: { commit: { message: string }; parents: unknown[] }[] }
+
+/**
+ * Reads the commits on `main` since the newest release. They are Conventional Commits: `feat` is
+ * something added, `fix` something fixed, `refactor` and `perf` something changed. Merges, docs,
+ * tests, CI, builds and chores aren't news for someone using the app, so they're left out.
+ */
+export async function unreleased(repo: Repo, since: string): Promise<Unreleased | null> {
+  if (!since) return null
+  const compare = await ask<GitHubCompare>(`${repo}/compare/${since}...main`)
+  if (!compare) return null
+  const found: Unreleased = { diff: `https://github.com/${repo}/compare/${since}...main`, added: [], fixed: [], changed: [] }
+  for (const { commit, parents } of compare.commits) {
+    if (parents.length > 1) continue
+    const head = /^(\w+)(?:\([^)]*\))?!?:\s*(.+)$/.exec(commit.message.split("\n")[0])
+    if (!head) continue
+    const [, type, text] = head
+    const line = text.charAt(0).toUpperCase() + text.slice(1)
+    if (type === "feat") found.added.push(line)
+    else if (type === "fix") found.fixed.push(line)
+    else if (type === "refactor" || type === "perf") found.changed.push(line)
+  }
+  return found
 }
 
 /** The file whose name ends like this, if the release has one. */

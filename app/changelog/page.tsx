@@ -1,10 +1,11 @@
 import type { Metadata } from "next"
+import { Fragment } from "react"
 
 import Markdown from "react-markdown"
 
 import { JsonLd } from "@/components/site/json-ld"
 import { PageHeader, Prose } from "@/components/site/page-header"
-import { day, history } from "@/lib/release"
+import { day, diffUrl, history, unreleased, type Unreleased } from "@/lib/release"
 import { breadcrumbs, graph, pageMeta } from "@/lib/seo"
 import { site } from "@/lib/site"
 
@@ -20,8 +21,70 @@ function changes(notes = "") {
   return notes.split(/^## Install\b/m)[0].trim()
 }
 
+const REPO = "oreyard/oreyard"
+
+/** Small links under a version, like GitHub's: its release page, and every change in it. */
+function Links({ links }: { links: [string, string | undefined][] }) {
+  return (
+    <p className="mt-3 flex gap-4 text-[13px]">
+      {links.map(
+        ([label, href]) =>
+          href && (
+            <a key={label} href={href} target="_blank" rel="noreferrer" className="text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline">
+              {label}
+            </a>
+          ),
+      )}
+    </p>
+  )
+}
+
+const NOTES =
+  "max-w-2xl [&_h3]:mt-8 [&>h3:first-child]:mt-0 [&_h3]:font-pixel [&_h3]:text-[13px] [&_h3]:font-normal [&_h3]:tracking-[0.14em] [&_h3]:text-primary [&_h3]:uppercase"
+
+/** What's merged and waiting for the next version, read from GitHub when the site is built. */
+function Coming({ coming, after }: { coming: Unreleased; after: string }) {
+  const groups: [string, string[]][] = [
+    ["Added", coming.added],
+    ["Fixed", coming.fixed],
+    ["Changed", coming.changed],
+  ]
+  const any = groups.some(([, lines]) => lines.length > 0)
+  return (
+    <li id="unreleased" className="relative grid scroll-mt-24 gap-6 py-14 md:grid-cols-[14rem_1fr] md:gap-16">
+      <div className="md:sticky md:top-24 md:self-start">
+        <a href="#unreleased" className="font-pixel text-[30px] leading-none tracking-[-0.01em] text-foreground/70">
+          Unreleased
+        </a>
+        <p className="mt-3 text-[13px] text-muted-foreground">Coming in the next version</p>
+        <Links links={[["Diff", coming.diff]]} />
+      </div>
+      <Prose className={NOTES}>
+        {any ? (
+          groups.map(
+            ([title, lines]) =>
+              lines.length > 0 && (
+                <Fragment key={title}>
+                  <h3>{title}</h3>
+                  <ul>
+                    {lines.map((line) => (
+                      <li key={line}>{line}</li>
+                    ))}
+                  </ul>
+                </Fragment>
+              ),
+          )
+        ) : (
+          <p>Nothing new since {after} yet.</p>
+        )}
+      </Prose>
+    </li>
+  )
+}
+
 export default async function ChangelogPage() {
-  const all = await history("oreyard/oreyard")
+  const all = await history(REPO)
+  const coming = await unreleased(REPO, all[0]?.tag ?? "")
   return (
     <main>
       <JsonLd
@@ -39,6 +102,7 @@ export default async function ChangelogPage() {
           </p>
         )}
         <ol className="relative">
+          {coming && <Coming coming={coming} after={all[0].version} />}
           {all.map((release, index) => (
             <li
               key={release.version}
@@ -55,11 +119,14 @@ export default async function ChangelogPage() {
                   )}
                 </a>
                 <p className="mt-3 text-[13px] text-muted-foreground">{day(release.date)}</p>
-                <a href={release.url} target="_blank" rel="noreferrer" className="mt-1 inline-block text-[13px] text-muted-foreground hover:text-foreground">
-                  On GitHub ↗
-                </a>
+                <Links
+                  links={[
+                    ["Release", release.url],
+                    ["Diff", diffUrl(REPO, release.tag, all[index + 1]?.tag)],
+                  ]}
+                />
               </div>
-              <Prose className="max-w-2xl [&_h3]:mt-8 [&>h3:first-child]:mt-0 [&_h3]:font-pixel [&_h3]:text-[13px] [&_h3]:font-normal [&_h3]:tracking-[0.14em] [&_h3]:text-primary [&_h3]:uppercase">
+              <Prose className={NOTES}>
                 <Markdown>{changes(release.notes) || "Small fixes."}</Markdown>
               </Prose>
             </li>
