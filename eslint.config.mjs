@@ -22,7 +22,7 @@ const eslintConfig = defineConfig([
   { files: ["app/og/**/*.tsx"], rules: { "@next/next/no-img-element": "off" } },
   // The site's pictures are pixel art and app photos, served as they are (the site is static files).
   {
-    files: ["components/site/**/*.tsx"],
+    files: ["components/site/**/*.tsx", "components/admin/**/*.tsx"],
     rules: { "@next/next/no-img-element": "off" },
   },
   // Override default ignores of eslint-config-next.
