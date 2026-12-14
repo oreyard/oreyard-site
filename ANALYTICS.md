@@ -122,7 +122,9 @@ and event as it passes it on (`worker/hits.js`; tables in `worker/migrations/000
   speed and error reports (those go to Umami only).
 - **Telling visitors apart:** a code made from the internet address and the browser's text with a random salt. A
   new salt is made each month (India's) and the old one deleted, so the same browser has the same code within a
-  month and can't be matched across months, by us or anyone. Hits less than 30 minutes apart are one visit.
+  month and can't be matched across months, by us or anyone. Hits less than 30 minutes apart are one visit,
+  and every page of a visit keeps the site and UTM words its first page came with (so "from reddit.com"
+  means the whole visit).
 - **Not in it at all:** whatever Umami doesn't count (Do Not Track, Global Privacy Control, robots, the admin
   panel), events not in the table above (add a new one to `EVENTS` in `worker/hits.js` too: `npm test` checks
   that this file and the code list the same events and details), and more than 60 a minute from one address.

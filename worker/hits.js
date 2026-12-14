@@ -179,8 +179,17 @@ export const forgetSalt = () => (known = { month: "", salt: "" })
 export async function keepHit(db, hit, { ip, ua, at }) {
   const salt = await saltFor(db, monthOf(at))
   const visitor = hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${salt}\n${ip}\n${ua}`))).slice(0, 32)
-  const last = await db.prepare("SELECT at, visit FROM hits WHERE visitor = ? ORDER BY at DESC LIMIT 1").bind(visitor).first()
-  const visit = last && at - Number(last.at) < ONE_VISIT ? String(last.visit) : randomHex(16)
+  const last = await db
+    .prepare("SELECT at, visit, referrer, utm_source, utm_medium, utm_campaign FROM hits WHERE visitor = ? ORDER BY at DESC LIMIT 1")
+    .bind(visitor)
+    .first()
+  const same = last && at - Number(last.at) < ONE_VISIT
+  const visit = same ? String(last.visit) : randomHex(16)
+  // A visit came from one place: its later pages (reached inside the site, so with no site or UTM
+  // words of their own) keep the first page's.
+  if (same && !hit.referrer && !hit.utm_source && !hit.utm_medium && !hit.utm_campaign) {
+    hit = { ...hit, referrer: last.referrer, utm_source: last.utm_source, utm_medium: last.utm_medium, utm_campaign: last.utm_campaign }
+  }
   await db
     .prepare(
       `INSERT INTO hits (at, visitor, visit, path, referrer, utm_source, utm_medium, utm_campaign, country, region, city,
