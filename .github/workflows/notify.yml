@@ -1,7 +1,7 @@
 # Tells the Oreyard admin panel (its alerts) when a deploy run fails: a push to main, the 30-minute timer, release
 # news or by hand. Only the first failure in a row is told, so a timer that keeps failing doesn't send one every
-# time. Signed with the repo secret OREYARD_HOOK_SECRET (the same value as the site's HOOK_SECRET, and set in
-# oreyard and oreyard-core too); without it, nothing is sent.
+# time. Signed with the organisation secret OREYARD_HOOK_SECRET (the same value as the site's HOOK_SECRET); without
+# it, nothing is sent.
 name: notify
 
 on:
