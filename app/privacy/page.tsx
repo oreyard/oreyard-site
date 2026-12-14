@@ -63,7 +63,7 @@ export default function PrivacyPage() {
             campaign, never who), country, state and city, browser, system and screen size, how far down a page is read, how
             fast pages load, pages that don&apos;t exist, script errors, and a few
             clicks: downloads (Windows or Linux, which version), links to other sites (just the site), which of the site&apos;s
-            buttons and menu links are used, tasks done in the copy of the app, questions opened and copy buttons pressed. Never what you type, never a friend&apos;s address
+            buttons and menu links are used, tasks done in the copy of the app, questions opened, copy buttons pressed, and which “can&apos;t join” answer a friend opened on an invite page. Never what you type, never a friend&apos;s address
             from an invite link, and never your internet address: Umami uses it for the country, state, city and a visitor number
             that changes every month, then drops it. Browsers that ask not to be followed (Do Not Track, Global Privacy
             Control) are not counted at all. Umami&apos;s own{" "}
