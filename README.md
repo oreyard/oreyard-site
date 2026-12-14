@@ -30,7 +30,7 @@ Short links we post (`/discord` opens the Discord invite; `/github`, `/reddit`, 
 words) are in `public/_redirects`. The same address also has Oreyard's stats Worker, which answers `/api/*` (the app's
 anonymous numbers) and `/stats*` with more specific routes: never add pages under those paths here.
 `npm run deploy` reads releases with your `gh` login's token, so GitHub's limit doesn't empty the version numbers.
-Deploy again after every release.
+Deploy again after every release. `npm run deploy` first empties Next.js's fetch cache (`.next/cache/fetch-cache`), which would otherwise keep GitHub's old answer and show the version before.
 
 ## Pages
 
