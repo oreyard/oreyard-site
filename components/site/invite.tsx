@@ -15,17 +15,20 @@ export type Invite = {
   from?: string
   /** Who the world lets in: bought Minecraft accounts only, or any. */
   account?: "bought" | "any"
+  /** The kind of server. Friends join both with normal Minecraft. */
+  type?: "Paper" | "Vanilla"
 }
 
 /**
  * The invite is in the part of the link after "#", which browsers never send to any server: the
  * address stays between the two friends. Oreyard makes these links (its Invite button), e.g.
- * /invite#address=…&world=…&version=…&port=…&from=…&account=any
+ * /invite#address=…&world=…&version=…&type=paper&port=…&from=…&account=any
  */
 function read(hash: string): Invite {
   const values = new URLSearchParams(hash.replace(/^#/, ""))
   const clean = (value: string | null, longest: number) => value?.trim().slice(0, longest) || undefined
   const account = values.get("account")
+  const type = values.get("type")
   return {
     address: clean(values.get("address"), 120),
     world: clean(values.get("world"), 60),
@@ -33,6 +36,7 @@ function read(hash: string): Invite {
     port: clean(values.get("port"), 130),
     from: clean(values.get("from"), 16),
     account: account === "bought" || account === "any" ? account : undefined,
+    type: type === "paper" ? "Paper" : type === "vanilla" ? "Vanilla" : undefined,
   }
 }
 
@@ -80,7 +84,8 @@ export function InviteSteps() {
             <>You&apos;re invited to </>
           )}
           <strong className="font-semibold text-foreground">{invite.world}</strong>
-          {invite.version && <> · Minecraft {invite.version}</>}.
+          {invite.version && <> · Minecraft {invite.version}</>}
+          {invite.type && <> · {invite.type} server</>}.
         </p>
       )}
       <ol className="border-b border-white/[0.07]">
@@ -94,6 +99,7 @@ export function InviteSteps() {
           ) : (
             <>, the same version as your friend&apos;s world.</>
           )}
+          {invite.type === "Paper" && <> It&apos;s a Paper server, but you join with normal Minecraft: nothing else to install.</>}
           {invite.account === "any" && <> Any launcher works, TLauncher too.</>}
           {invite.account === "bought" && <> You need a bought Minecraft account: use the official launcher.</>}
         </Step>
