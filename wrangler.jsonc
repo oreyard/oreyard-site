@@ -29,9 +29,10 @@
   ],
   // Saving our copy of hits: at most this many a minute from one internet address, which is never saved.
   "ratelimits": [{ "name": "HITS", "namespace_id": "1003", "simple": { "limit": 60, "period": 60 } }],
-  // Once a day, 01:40 in India: hits older than 13 months become daily totals (worker/hits.js). The free plan
-  // allows 5 timers per account and the counter uses 3, so later timers join this one.
-  "triggers": { "crons": ["10 20 * * *"] },
+  // Every 5 minutes: the admin panel's alerts (worker/alerts.js); in the 01:40 India run, hits older than 13
+  // months also become daily totals (worker/hits.js). The free plan allows 5 timers per account and the
+  // counter uses 3, so later timers join this one. ntfy's token is the secret NTFY_TOKEN (optional).
+  "triggers": { "crons": ["*/5 * * * *"] },
   "assets": {
     "directory": "./out",
     // /learn/x serves learn/x.html; a missing page gets the site's own 404 page.
