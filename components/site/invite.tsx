@@ -3,21 +3,47 @@
 import { useSyncExternalStore } from "react"
 
 import { CopyCommand } from "@/components/site/copy-command"
+import { InviteHelp } from "@/components/site/invite-help"
 
-type Invite = { address?: string; world?: string; version?: string }
+export type Invite = {
+  address?: string
+  world?: string
+  version?: string
+  /** The address with its port, for launchers that can't find the port (TLauncher). */
+  port?: string
+  /** Who sent it: their Minecraft name. */
+  from?: string
+  /** Who the world lets in: bought Minecraft accounts only, or any. */
+  account?: "bought" | "any"
+  /** The kind of server. Friends join both with normal Minecraft. */
+  type?: "Paper" | "Vanilla"
+}
 
 /**
  * The invite is in the part of the link after "#", which browsers never send to any server: the
- * address stays between the two friends. For example: /invite#address=…&world=…&version=…
+ * address stays between the two friends. Oreyard makes these links (its Invite button), e.g.
+ * /invite#address=…&world=…&version=…&type=paper&port=…&from=…&account=any
  */
 function read(hash: string): Invite {
   const values = new URLSearchParams(hash.replace(/^#/, ""))
   const clean = (value: string | null, longest: number) => value?.trim().slice(0, longest) || undefined
+  const account = values.get("account")
+  const type = values.get("type")
   return {
     address: clean(values.get("address"), 120),
     world: clean(values.get("world"), 60),
     version: clean(values.get("version"), 20),
+    port: clean(values.get("port"), 130),
+    from: clean(values.get("from"), 16),
+    account: account === "bought" || account === "any" ? account : undefined,
+    type: type === "paper" ? "Paper" : type === "vanilla" ? "Vanilla" : undefined,
   }
+}
+
+/** An address on the same home network: it doesn't work from anywhere else. */
+function onlyAtHome(address: string) {
+  const host = address.replace(/:\d+$/, "")
+  return /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|127\.|localhost$)/.test(host)
 }
 
 function useHash() {
@@ -50,8 +76,16 @@ export function InviteSteps() {
     <div className="mx-auto max-w-2xl px-5 pb-36 sm:px-8">
       {invite.world && (
         <p className="mb-8 text-[15px] text-muted-foreground">
-          You&apos;re invited to <strong className="font-semibold text-foreground">{invite.world}</strong>
-          {invite.version && <> · Minecraft {invite.version}</>}.
+          {invite.from ? (
+            <>
+              <strong className="font-semibold text-foreground">{invite.from}</strong> invited you to{" "}
+            </>
+          ) : (
+            <>You&apos;re invited to </>
+          )}
+          <strong className="font-semibold text-foreground">{invite.world}</strong>
+          {invite.version && <> · Minecraft {invite.version}</>}
+          {invite.type && <> · {invite.type} server</>}.
         </p>
       )}
       <ol className="border-b border-white/[0.07]">
@@ -65,6 +99,9 @@ export function InviteSteps() {
           ) : (
             <>, the same version as your friend&apos;s world.</>
           )}
+          {invite.type === "Paper" && <> It&apos;s a Paper server, but you join with normal Minecraft: nothing else to install.</>}
+          {invite.account === "any" && <> Any launcher works, TLauncher too.</>}
+          {invite.account === "bought" && <> You need a bought Minecraft account: use the official launcher.</>}
         </Step>
         <Step n={2}>
           Choose <Ui>Multiplayer</Ui>, then <Ui>Add Server</Ui>.
@@ -76,16 +113,23 @@ export function InviteSteps() {
               <div className="mt-3 max-w-md">
                 <CopyCommand command={invite.address} what="invite-address" />
               </div>
+              {onlyAtHome(invite.address) && (
+                <p className="mt-3 text-[14px] leading-6 text-muted-foreground">
+                  This address only works on the same Wi&#8209;Fi as {invite.from ?? "your friend"}. Somewhere else? Ask them
+                  to turn on From anywhere in Oreyard and send a new invite.
+                </p>
+              )}
             </>
           ) : (
             <>Type the address your friend sent you into the server address. One wrong letter is enough to miss.</>
           )}
         </Step>
         <Step n={4}>
-          Press <Ui>Done</Ui>, then <Ui>Join Server</Ui>. If it says you aren&apos;t on the list, tell your friend your exact
-          Minecraft name: they let you in from their app.
+          Press <Ui>Done</Ui>, then <Ui>Join Server</Ui>. If it says you aren&apos;t on the list, tell{" "}
+          {invite.from ?? "your friend"} your exact Minecraft name: they let you in from their app.
         </Step>
       </ol>
+      <InviteHelp invite={invite} />
       <p className="mt-10 text-[14px] leading-relaxed text-muted-foreground">
         You don&apos;t need Oreyard to join, only Minecraft. Your friend hosts the world on their own PC.
       </p>
