@@ -58,10 +58,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`dark ${geistSans.variable} ${geistMono.variable} ${geistPixel.variable} antialiased`}>
       {analytics.websiteId && (
         <head>
-          {/* A browser that asks not to be followed (Global Privacy Control) is never counted. */}
+          {/* A browser that asks not to be followed (Global Privacy Control) is never counted, nor is the admin panel. */}
           <script
             dangerouslySetInnerHTML={{
-              __html: "window.oreyardBeforeSend=function(t,p){return navigator.globalPrivacyControl?false:p}",
+              __html:
+                "window.oreyardBeforeSend=function(t,p){return navigator.globalPrivacyControl||/^\\/admin(\\/|$)/.test(location.pathname)?false:p}",
             }}
           />
           {/* The visit counter (see ANALYTICS.md). Never the part after #: an invite link keeps a friend's address there. */}

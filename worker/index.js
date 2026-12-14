@@ -18,20 +18,31 @@ const PASSED_ON = ["x-umami-cache", "x-umami-website-id"]
  * Umami's own servers are behind Cloudflare too, so without it they would see this Worker's address:
  * every visitor would seem to be one person, in the city of the Cloudflare building that served them.
  * Umami reads `payload.ip` for country, state and city and for its visitor number. Anything that isn't
- * a visit as JSON is passed on as it came.
+ * a visit as JSON is passed on as it came. A visit to an admin page gives `null`: it is not sent.
  * @param {Request} request
  */
 async function withVisitorAddress(request) {
   const text = await request.text()
   const ip = request.headers.get("cf-connecting-ip")
-  if (!ip) return text
   try {
     const visit = JSON.parse(text)
     if (!visit || typeof visit.payload !== "object" || visit.payload === null) return text
+    if (isAdminPage(visit.payload.url)) return null
+    if (!ip) return text
     visit.payload.ip = ip
     return JSON.stringify(visit)
   } catch {
     return text
+  }
+}
+
+/** The admin panel is never counted. The page itself doesn't send; this catches it if it ever does. */
+function isAdminPage(url) {
+  try {
+    const { pathname } = new URL(String(url ?? ""), "https://oreyard.invalid")
+    return pathname === "/admin" || pathname.startsWith("/admin/") || pathname.startsWith("/admin.")
+  } catch {
+    return false
   }
 }
 
@@ -80,7 +91,9 @@ const worker = {
         const value = request.headers.get(name)
         if (value) headers.set(name, value)
       }
-      const answer = await fetch(SEND, { method: "POST", headers, body: await withVisitorAddress(request) })
+      const body = await withVisitorAddress(request)
+      if (body === null) return Response.json({}, { headers: { "cache-control": "no-store" } })
+      const answer = await fetch(SEND, { method: "POST", headers, body })
       return new Response(answer.body, {
         status: answer.status,
         headers: { "content-type": answer.headers.get("content-type") ?? "application/json", "cache-control": "no-store" },

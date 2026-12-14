@@ -76,6 +76,8 @@ counts (shown on `/stats`) say how many files were really fetched.
 - The part of an address after `#` (`data-exclude-hash`): an invite link keeps a friend's server address there.
 - What anyone types, a name, an address, or anything copied. Event details are only fixed words from the table above.
 - Browsers that send Do Not Track or Global Privacy Control.
+- The admin panel (`/admin`): the page doesn't send (`oreyardBeforeSend` in `app/layout.tsx`), and the Worker drops
+  anything that says it came from there.
 - Local builds and previews: the tracker runs only at `oreyard.suraniharsh.com` (`data-domains`), and only
   when a website ID is set.
 - Our own visits, once each of us runs this in the browser console on the site:
