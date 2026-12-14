@@ -1,9 +1,10 @@
 "use client"
 
-import { Check, Copy, Globe, Loader2, Plus, Square, Wifi } from "lucide-react"
+import { Check, Copy, Globe, Loader2, Plus, Square, Users, Wifi } from "lucide-react"
 import { motion, useMotionValue, useTransform, type MotionValue } from "motion/react"
 import { useState } from "react"
 
+import { site } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
 import { Btn, Face } from "./bits"
@@ -106,6 +107,45 @@ function CopyAddress() {
     >
       {copied ? <Check /> : <Copy />}
       Copy
+    </Btn>
+  )
+}
+
+/** Like the app's Invite: a short message with the address and a link to the invite page. */
+function CopyInvite() {
+  const { state, note } = useApp()
+  const [copied, setCopied] = useState(false)
+  const address = state.reach === "anywhere" ? ANYWHERE_ADDRESS : LAN_ADDRESS
+  const values = new URLSearchParams({
+    address,
+    world: state.title,
+    version: WORLD.version,
+    type: "paper",
+    from: OWNER,
+    account: "any",
+  })
+  // URLSearchParams writes spaces as "+"; the app writes "%20", which reads better in a chat.
+  const link = `${site.url}/invite#${values.toString().replaceAll("+", "%20")}`
+  const message = [
+    `Come play Minecraft with me on ${state.title}!`,
+    `Address: ${address}`,
+    `Version: Java Edition ${WORLD.version} (Paper server)`,
+    `How to join: ${link}`,
+  ].join("\n")
+  return (
+    <Btn
+      data-track="demo-invite"
+      aria-label="Invite"
+      onClick={async () => {
+        await navigator.clipboard?.writeText(message).catch(() => {})
+        setCopied(true)
+        note("Copied an invite")
+        window.setTimeout(() => setCopied(false), 1600)
+      }}
+      className="px-2 @[560px]/app:px-3"
+    >
+      {copied ? <Check /> : <Users />}
+      <span className="sr-only @[560px]/app:not-sr-only">Invite</span>
     </Btn>
   )
 }
@@ -227,6 +267,7 @@ export function OreyardWindow({ build, ready = true }: { build?: MotionValue<num
                 <div className="flex items-center gap-1 rounded-[10px] bg-[var(--ap-glass)] p-1 ring-1 ring-[var(--ap-line)] backdrop-blur-md">
                   <Reach />
                   <CopyAddress />
+                  <CopyInvite />
                 </div>
               )}
               {state.power === "on" && (

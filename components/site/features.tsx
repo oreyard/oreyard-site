@@ -1,6 +1,6 @@
 import {
   Archive, ArchiveRestore, Bell, Box, Cpu, Globe, Keyboard, MessageSquare, MonitorSmartphone, Moon, Palette,
-  Power, ShieldCheck, SlidersHorizontal, Sparkles, UserCheck, UserPlus, Users, Wifi, Wrench, CircleHelp, Copy,
+  Power, ShieldCheck, SlidersHorizontal, Sparkles, UserCheck, UserPlus, Users, Wifi, Wrench, CircleHelp, Copy, Send,
   type LucideIcon,
 } from "lucide-react"
 
@@ -33,6 +33,7 @@ const GROUPS: Group[] = [
       [Wifi, "An address for your Wi-Fi"],
       [Globe, "From anywhere, through playit.gg"],
       [Copy, "One address to copy and share"],
+      [Send, "An invite with a how-to-join page"],
       [Wrench, "Java and the server, set up for you"],
     ],
   },

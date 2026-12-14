@@ -130,6 +130,11 @@ export default function GuidePage() {
             To share the address, press <Ui>Copy</Ui> at the top and send it however you like. Friends on the same Wi-Fi can
             join straight away.
           </p>
+          <p>
+            Or press <Ui>Invite</Ui> next to it. It copies a short message with the address, the Minecraft version, whether
+            it&apos;s Paper or Vanilla, and a link to a page that shows your friend how to join. If joining fails, that page
+            asks what they see and tells them what to do.
+          </p>
 
           <h2 id="anywhere">Play from anywhere</h2>
           <p>
