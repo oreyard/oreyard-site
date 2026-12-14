@@ -37,8 +37,9 @@ CREATE INDEX IF NOT EXISTS hits_visitor ON hits (visitor, at);
 CREATE TABLE IF NOT EXISTS salts (month TEXT PRIMARY KEY, salt TEXT NOT NULL) WITHOUT ROWID;
 
 -- What stays of hits older than 13 months: totals per day (India's), each kind of thing on its own.
--- `field`: all, path, referrer, country, region, browser, os, device, language, utm_source, utm_medium,
--- utm_campaign or event; `value`: the page, the site… ('' for all).
+-- `field`: all, path, referrer, country, region, city, browser, os, device, language, utm_source,
+-- utm_medium, utm_campaign, event or detail; `value`: the page, the site… ('' for all; for a detail, the
+-- event, the detail and its value, like `download system=windows`).
 CREATE TABLE IF NOT EXISTS days (
   day INTEGER NOT NULL,
   field TEXT NOT NULL,

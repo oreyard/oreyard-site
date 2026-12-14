@@ -191,21 +191,26 @@ export async function keepHit(db, hit, { ip, ua, at }) {
     .run()
 }
 
-/** What `days` keeps of each hit, per field. Fixed words only: they go into the SQL. */
+/**
+ * What `days` keeps of each hit, per field: the value, and where it's read from. Fixed words only:
+ * they go into the SQL. `detail`: each detail of an event on its own, like `download system=windows`.
+ */
 const DAY_FIELDS = {
-  all: "''",
-  path: "path",
-  referrer: "referrer",
-  country: "country",
-  region: "country || ' ' || region",
-  browser: "browser",
-  os: "os",
-  device: "device",
-  language: "language",
-  utm_source: "utm_source",
-  utm_medium: "utm_medium",
-  utm_campaign: "utm_campaign",
-  event: "name",
+  all: { value: "''" },
+  path: { value: "path" },
+  referrer: { value: "referrer" },
+  country: { value: "country" },
+  region: { value: "country || ' ' || region" },
+  city: { value: "country || ' ' || region || ' ' || city" },
+  browser: { value: "browser" },
+  os: { value: "os" },
+  device: { value: "device" },
+  language: { value: "language" },
+  utm_source: { value: "utm_source" },
+  utm_medium: { value: "utm_medium" },
+  utm_campaign: { value: "utm_campaign" },
+  event: { value: "name" },
+  detail: { value: "name || ' ' || detail.key || '=' || detail.value", from: "hits, json_each(hits.data) AS detail" },
 }
 
 /**
@@ -216,12 +221,11 @@ const DAY_FIELDS = {
 export async function tidy(db, at) {
   const today = Math.floor((at + INDIA) / 86400)
   const before = (today - Math.ceil(KEEP_FOR / 86400)) * 86400 - INDIA
-  const totals = Object.entries(DAY_FIELDS).map(([field, value]) =>
+  const totals = Object.entries(DAY_FIELDS).map(([field, { value, from = "hits" }]) =>
     db
       .prepare(
-        `INSERT INTO days SELECT (at + ${INDIA}) / 86400 AS day, ?1, ${value} AS value, SUM(name IS NULL), COUNT(DISTINCT visitor),
-         COUNT(DISTINCT visit), SUM(name IS NOT NULL) FROM hits WHERE at < ?2 AND ${value} IS NOT NULL
-         ${field === "event" ? "AND name IS NOT NULL" : ""} GROUP BY day, value ON CONFLICT DO NOTHING`,
+        `INSERT INTO days SELECT (at + ${INDIA}) / 86400, ?1, ${value}, SUM(name IS NULL), COUNT(DISTINCT visitor), COUNT(DISTINCT visit),
+         SUM(name IS NOT NULL) FROM ${from} WHERE at < ?2 AND ${value} IS NOT NULL GROUP BY 1, 3 ON CONFLICT DO NOTHING`,
       )
       .bind(field, before),
   )

@@ -127,8 +127,8 @@ and event as it passes it on (`worker/hits.js`; tables in `worker/migrations/000
   panel), events not in the table above (add a new one to `EVENTS` in `worker/hits.js` too: `npm test` checks
   that this file and the code list the same events and details), and more than 60 a minute from one address.
 - **How long:** 13 months. Then, once a day at 01:40 India time, older days become totals (views, visitors,
-  visits, events: in all, and per page, site, country, state, browser, system, device, language, UTM word and
-  event, in the table `days`) and their hits are deleted.
+  visits, events: in all, and per page, site, country, state, city, browser, system, device, language, UTM word,
+  event, and each event detail like `download system=windows`, in the table `days`) and their hits are deleted.
 
 To look at it before the admin panel's Website pages exist:
 `npx wrangler d1 execute oreyard-site-visits --remote --command "SELECT path, COUNT(*) FROM hits GROUP BY path"`.
