@@ -2,7 +2,9 @@
 // them; they ask here. Every answer needs a sign-in that worker/access.js accepts.
 
 import { whoIsIn } from "./access.js"
-import { events, hours, overview, readQuestion, realtime, table, visit, visits } from "./website.js"
+import { changeFunnel, deleteFunnel, funnels, makeFunnel, readFunnel } from "./funnels.js"
+import { changeGoal, deleteGoal, goals, home, makeGoal, metricList, readGoal } from "./goals.js"
+import { events, hours, overview, readQuestion, realtime, retention, table, visit, visits } from "./website.js"
 
 /** @param {unknown} body @param {number} [status] */
 function answer(body, status = 200) {
@@ -36,6 +38,9 @@ export async function admin(request, env) {
   if (url.pathname === "/admin/api/me" && request.method === "GET") return answer({ email: who.email })
   if (url.pathname === "/admin/api/app" && request.method === "GET") return app(url.searchParams, env)
   if (url.pathname.startsWith(WEBSITE) && request.method === "GET") return website(url.pathname.slice(WEBSITE.length), url.searchParams, env)
+  if (url.pathname === "/admin/api/home" && request.method === "GET") return env.VISITS ? answer(await home(env, now())) : answer({ error: "no-visits" }, 503)
+  const saved = /^\/admin\/api\/(goals|funnels)(?:\/(\d{1,9}))?$/.exec(url.pathname)
+  if (saved) return keep(saved[1], saved[2] === undefined ? null : Number(saved[2]), request, env)
 
   return answer({ error: "not-found" }, 404)
 }
@@ -74,6 +79,7 @@ async function app(search, env) {
   }
 }
 
+const now = () => Math.floor(Date.now() / 1000)
 const WEBSITE = "/admin/api/website/"
 const VISIT = /^[0-9a-f]{32}$/
 const EVENT = /^[a-z][a-z-]{0,39}$/
@@ -94,10 +100,12 @@ async function website(part, search, env) {
       const id = search.get("id") ?? ""
       return VISIT.test(id) ? answer(await visit(db, id)) : answer({ error: "bad-visit" }, 400)
     }
-    if (!["overview", "table", "hours", "events", "visits"].includes(part)) return answer({ error: "not-found" }, 404)
+    if (!["overview", "table", "hours", "events", "visits", "funnels", "retention"].includes(part)) return answer({ error: "not-found" }, 404)
     const question = readQuestion(search, readSpan(search))
     if (!question) return answer({ error: "bad-range" }, 400)
     if (part === "overview") return answer(await overview(db, question, at))
+    if (part === "funnels") return answer(await funnels(db, question))
+    if (part === "retention") return answer(await retention(db, question, at))
     if (part === "hours") return answer(await hours(db, question))
     if (part === "table") {
       const limit = Number(search.get("limit") ?? "10")
@@ -117,4 +125,53 @@ async function website(part, search, env) {
     console.error("The website's numbers failed:", String(error))
     return answer({ error: "visits-failed" }, 502)
   }
+}
+
+/** What the panel can make, change and delete: goals and funnels. */
+const KINDS = {
+  goals: { read: readGoal, make: makeGoal, change: changeGoal, remove: deleteGoal },
+  funnels: {
+    read: readFunnel,
+    make: (env, item, at) => makeFunnel(env.VISITS, item, at),
+    change: (env, id, item) => changeFunnel(env.VISITS, id, item),
+    remove: (env, id) => deleteFunnel(env.VISITS, id),
+  },
+}
+
+/**
+ * GET /admin/api/goals: every goal with where it stands, and what a goal can count. POST makes one,
+ * PUT …/<id> changes it, DELETE …/<id> deletes it; funnels the same (they're listed, with their
+ * counts, by /admin/api/website/funnels).
+ * @param {"goals" | "funnels"} kind
+ * @param {number | null} id
+ * @param {Request} request
+ * @param {Record<string, any>} env
+ */
+async function keep(kind, id, request, env) {
+  if (!env.VISITS) return answer({ error: "no-visits" }, 503)
+  const what = KINDS[kind]
+  const method = request.method
+  try {
+    if (method === "GET" && id === null && kind === "goals") return answer({ metrics: metricList(), goals: await goals(env, now()) })
+    if (method === "DELETE" && id !== null) return (await what.remove(env, id)) ? answer({ deleted: id }) : answer({ error: "not-found" }, 404)
+    if ((method === "POST" && id === null) || (method === "PUT" && id !== null)) {
+      const text = await request.text()
+      if (text.length > 10_000) return answer({ error: "too-big" }, 413)
+      let body
+      try {
+        body = JSON.parse(text)
+      } catch {
+        return answer({ error: "bad-json" }, 400)
+      }
+      const item = what.read(body)
+      if (typeof item === "string") return answer({ error: item }, 400)
+      if (method === "PUT") return (await what.change(env, id, item)) ? answer({ id }) : answer({ error: "not-found" }, 404)
+      const made = await what.make(env, item, now())
+      return made === null ? answer({ error: "too-many" }, 409) : answer({ id: made }, 201)
+    }
+  } catch (error) {
+    console.error(`Saving ${kind} failed:`, String(error))
+    return answer({ error: "save-failed" }, 502)
+  }
+  return answer({ error: "not-found" }, 404)
 }
