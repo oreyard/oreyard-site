@@ -124,6 +124,20 @@ test("visits and visitors: 30 minutes apart is a new visit; the code never holds
   for (const secret of [IP, CHROME, "Chrome/140"]) assert.ok(!saved.includes(secret), secret)
 })
 
+test("every page of a visit keeps where the visit came from", async () => {
+  const from = readHit(message({ url: "/?utm_source=reddit&utm_medium=post", referrer: "https://www.reddit.com/r/x" }), request())
+  await keepHit(db, from, { ip: IP, ua: CHROME, at: NOON })
+  await keepHit(db, readHit(message({ url: "/download", referrer: "/" }), request()), { ip: IP, ua: CHROME, at: NOON + 60 })
+  // A new visit later starts afresh.
+  await keepHit(db, readHit(message({ url: "/faq" }), request()), { ip: IP, ua: CHROME, at: NOON + 3 * 3600 })
+  const all = await rows()
+  assert.deepEqual(all.map((r) => [r.path, r.referrer, r.utm_source, r.utm_medium]), [
+    ["/", "reddit.com", "reddit", "post"],
+    ["/download", "reddit.com", "reddit", "post"],
+    ["/faq", null, null, null],
+  ])
+})
+
 test("a new month: a new salt, the old one deleted, so the same visitor gets a new code", async () => {
   const hit = readHit(message(), request())
   await keepHit(db, hit, { ip: IP, ua: CHROME, at: NOON })

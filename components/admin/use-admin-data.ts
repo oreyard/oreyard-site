@@ -32,7 +32,12 @@ export function useAdminData<T>(path: string, every = 30_000) {
         if (stop.signal.aborted) return
         setLoaded((last) => ({ path, data: last?.data, error: "offline" }))
       }
-      if (!stop.signal.aborted) timer = setTimeout(load, every)
+      if (!stop.signal.aborted) timer = setTimeout(again, every)
+    }
+    // Not while the tab is hidden (D1's free plan counts the rows read): then as soon as it shows.
+    const again = () => {
+      if (!document.hidden) return load()
+      document.addEventListener("visibilitychange", () => !stop.signal.aborted && load(), { once: true, signal: stop.signal })
     }
     load()
     return () => {

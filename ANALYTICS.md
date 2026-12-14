@@ -122,7 +122,9 @@ and event as it passes it on (`worker/hits.js`; tables in `worker/migrations/000
   speed and error reports (those go to Umami only).
 - **Telling visitors apart:** a code made from the internet address and the browser's text with a random salt. A
   new salt is made each month (India's) and the old one deleted, so the same browser has the same code within a
-  month and can't be matched across months, by us or anyone. Hits less than 30 minutes apart are one visit.
+  month and can't be matched across months, by us or anyone. Hits less than 30 minutes apart are one visit,
+  and every page of a visit keeps the site and UTM words its first page came with (so "from reddit.com"
+  means the whole visit).
 - **Not in it at all:** whatever Umami doesn't count (Do Not Track, Global Privacy Control, robots, the admin
   panel), events not in the table above (add a new one to `EVENTS` in `worker/hits.js` too: `npm test` checks
   that this file and the code list the same events and details), and more than 60 a minute from one address.
@@ -130,8 +132,15 @@ and event as it passes it on (`worker/hits.js`; tables in `worker/migrations/000
   visits, events: in all, and per page, site, country, state, city, browser, system, device, language, UTM word,
   event, and each event detail like `download system=windows`, in the table `days`) and their hits are deleted.
 
-To look at it before the admin panel's Website pages exist:
+It's read in the admin panel's Website pages (`/admin/website`): Overview, Realtime, Events, Visitors,
+Pages, Sources, Places and Devices, each with the date picker and filters. They read the last 13 months;
+the daily totals after that (from January 2028) aren't shown yet. Straight from the database:
 `npx wrangler d1 execute oreyard-site-visits --remote --command "SELECT path, COUNT(*) FROM hits GROUP BY path"`.
+
+Channels on the Sources page are worked out from the site and UTM words (`CHANNEL` in `worker/website.js`):
+Paid and Email from `utm_medium`, then AI (chatgpt.com, perplexity.ai, claude.ai, gemini.google.com…),
+Search, Social (also `utm_medium` post, video, social…), Direct (no site, no UTM words), and Referral for the
+rest.
 
 ## Set up in Umami
 
