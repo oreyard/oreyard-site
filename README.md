@@ -78,6 +78,11 @@ without any data.
 **The website's numbers.** As the Worker passes each page view and event to Umami, it keeps its own copy in the
 D1 database `oreyard-site-visits` (`worker/hits.js`): what is kept and what never is, in `ANALYTICS.md`. A new
 migration there needs `npx wrangler d1 migrations apply oreyard-site-visits --remote` before the deploy.
+The Website pages ask `/admin/api/website/*` (`worker/website.js`), which counts that copy with SQL for the
+range and filters each page sends (`f=country:is:IN`, `match=any`, `tz` = the browser's minutes from UTC).
+D1's free plan counts rows read, so a page asks again only every minute (Realtime: every 10 s) and never
+while its tab is hidden. To try them locally with made-up visits: apply the migrations with `--local`, load
+some rows into `hits`, `npm run build`, then `npx wrangler dev --port 8790`.
 
 The panel is never counted by Umami, never in search (`noindex`, `robots.txt`), and has no cookies of its own
 (Access sets its own sign-in cookie for `/admin` only).

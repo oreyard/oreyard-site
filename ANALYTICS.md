@@ -132,8 +132,15 @@ and event as it passes it on (`worker/hits.js`; tables in `worker/migrations/000
   visits, events: in all, and per page, site, country, state, city, browser, system, device, language, UTM word,
   event, and each event detail like `download system=windows`, in the table `days`) and their hits are deleted.
 
-To look at it before the admin panel's Website pages exist:
+It's read in the admin panel's Website pages (`/admin/website`): Overview, Realtime, Events, Visitors,
+Pages, Sources, Places and Devices, each with the date picker and filters. They read the last 13 months;
+the daily totals after that (from January 2028) aren't shown yet. Straight from the database:
 `npx wrangler d1 execute oreyard-site-visits --remote --command "SELECT path, COUNT(*) FROM hits GROUP BY path"`.
+
+Channels on the Sources page are worked out from the site and UTM words (`CHANNEL` in `worker/website.js`):
+Paid and Email from `utm_medium`, then AI (chatgpt.com, perplexity.ai, claude.ai, gemini.google.com…),
+Search, Social (also `utm_medium` post, video, social…), Direct (no site, no UTM words), and Referral for the
+rest.
 
 ## Set up in Umami
 
