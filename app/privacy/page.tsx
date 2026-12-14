@@ -78,7 +78,11 @@ export default function PrivacyPage() {
             language, and the clicks above. Never your internet address or your browser&apos;s details: only a code made from
             them that changes every month, so a visit this month can&apos;t be matched with one next month. The copy is kept
             for 13 months; after that, only each day&apos;s totals stay. The same browsers and robots that Umami doesn&apos;t
-            count aren&apos;t in it either.
+            count aren&apos;t in it either. Its owner can have these counts sent to their phone (through{" "}
+            <a href="https://ntfy.sh" target="_blank" rel="noreferrer">
+              ntfy
+            </a>
+            ), at most like &ldquo;a download from India&rdquo;.
           </p>
           <p>
             The visitor number at the bottom of each page: the first time you open the site, it adds one to a single

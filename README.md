@@ -90,6 +90,22 @@ A goal counts one of the app's numbers (from the counter) or the site's over the
 target and an optional date; Home shows them with what's on right now and the last 7 days. Saving needs the
 panel's own origin (the Worker checks it) as well as the sign-in.
 
+**Alerts** send messages to a phone through [ntfy](https://ntfy.sh). Rules (Goals and alerts) say what to watch
+(any of the app's or the site's numbers, over a time, narrowed by the site's filters), when to send (reaches a
+number, above or below one, against usual, each new one, or a summary on a schedule), the message (fill-ins like
+`{value}`, ntfy's priority, tags, tap link and up to 3 buttons) and where to; destinations are ntfy topics
+(Settings). Tables `rules`, `destinations` and `sent` (`worker/migrations/0004_alerts.sql`); rules and their checks
+in `worker/rules.js`, the watching and sending in `worker/alerts.js`, the panel's side in `worker/alert-api.js`.
+- The Worker's one cron runs every 5 minutes: it checks every rule that's on (nothing at all while there's no
+  destination), sends, and writes every message in `sent`, with the numbers behind it. A failed send is tried
+  once more at the next check; at most 50 messages a day go out (ntfy.sh allows 250). The 01:40 India run also
+  tidies old hits.
+- Topics work like passwords: kept in D1, shown masked, never sent back to the panel whole.
+- ntfy.sh works without an account. With one, its access token goes in the secret `NTFY_TOKEN`
+  (`npx wrangler secret put NTFY_TOKEN`); it's only ever sent to ntfy.sh.
+- Locally: `npx wrangler dev … --test-scheduled`, then `curl "http://localhost:8790/cdn-cgi/handler/scheduled?cron=*/5+*+*+*+*"`
+  runs a check; a destination may use `http://localhost:<port>` as its server there.
+
 The panel is never counted by Umami, never in search (`noindex`, `robots.txt`), and has no cookies of its own
 (Access sets its own sign-in cookie for `/admin` only).
 

@@ -122,7 +122,7 @@ function bucketSql(unit, tz) {
   return `CAST(strftime('%s', strftime('%Y-%m-01', at + ${tz}, 'unixepoch')) AS INTEGER) - ${tz}`
 }
 
-const SUMMARY = `SELECT COUNT(DISTINCT visitor) AS visitors, COUNT(*) AS visits, COALESCE(SUM(views), 0) AS views,
+export const SUMMARY = `SELECT COUNT(DISTINCT visitor) AS visitors, COUNT(*) AS visits, COALESCE(SUM(views), 0) AS views,
   COALESCE(SUM(events), 0) AS events, COALESCE(SUM(views = 1), 0) AS bounces, COALESCE(SUM(last - first), 0) AS time
   FROM (SELECT visitor, SUM(name IS NULL) AS views, SUM(name IS NOT NULL) AS events, MIN(at) AS first, MAX(at) AS last
   FROM hits WHERE %WHERE% GROUP BY visit)`

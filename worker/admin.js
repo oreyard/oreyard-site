@@ -2,6 +2,8 @@
 // them; they ask here. Every answer needs a sign-in that worker/access.js accepts.
 
 import { whoIsIn } from "./access.js"
+import * as alerts from "./alert-api.js"
+import { readRule } from "./rules.js"
 import { changeFunnel, deleteFunnel, funnels, makeFunnel, readFunnel } from "./funnels.js"
 import { changeGoal, deleteGoal, goals, home, makeGoal, metricList, readGoal } from "./goals.js"
 import { events, hours, overview, readQuestion, realtime, retention, table, visit, visits } from "./website.js"
@@ -41,6 +43,8 @@ export async function admin(request, env) {
   if (url.pathname === "/admin/api/home" && request.method === "GET") return env.VISITS ? answer(await home(env, now())) : answer({ error: "no-visits" }, 503)
   const saved = /^\/admin\/api\/(goals|funnels)(?:\/(\d{1,9}))?$/.exec(url.pathname)
   if (saved) return keep(saved[1], saved[2] === undefined ? null : Number(saved[2]), request, env)
+  const alert = /^\/admin\/api\/(alerts|sent|rules|destinations)(?:\/(\d{1,9}|preview|test))?(?:\/(test))?$/.exec(url.pathname)
+  if (alert) return alertsApi(alert[1], alert[2] ?? null, alert[3] ?? null, request, url, env)
 
   return answer({ error: "not-found" }, 404)
 }
@@ -172,6 +176,85 @@ async function keep(kind, id, request, env) {
   } catch (error) {
     console.error(`Saving ${kind} failed:`, String(error))
     return answer({ error: "save-failed" }, 502)
+  }
+  return answer({ error: "not-found" }, 404)
+}
+
+/** A JSON body of at most 20 000 characters, or the answer that refuses it. */
+async function bodyOf(request) {
+  const text = await request.text()
+  if (text.length > 20_000) return { refused: answer({ error: "too-big" }, 413) }
+  try {
+    return { body: JSON.parse(text) }
+  } catch {
+    return { refused: answer({ error: "bad-json" }, 400) }
+  }
+}
+
+/**
+ * The alerts (worker/alert-api.js):
+ * - GET alerts: rules, destinations (topics masked), the latest history, what a rule can use.
+ *   GET sent?before=<id>: older history.
+ * - POST rules makes one, PUT/DELETE rules/<id>; POST rules/preview and rules/test take a rule as
+ *   the form has it (saved or not) and answer what it would send, or send it now.
+ * - POST destinations, PUT/DELETE destinations/<id>, POST destinations/<id>/test.
+ * @param {"alerts" | "sent" | "rules" | "destinations"} kind
+ * @param {string | null} part an id, "preview" or "test"
+ * @param {string | null} test
+ * @param {Request} request @param {URL} url @param {Record<string, any>} env
+ */
+async function alertsApi(kind, part, test, request, url, env) {
+  if (!env.VISITS) return answer({ error: "no-visits" }, 503)
+  const method = request.method
+  const id = part !== null && /^\d+$/.test(part) ? Number(part) : null
+  const at = now()
+  try {
+    if (kind === "alerts" && method === "GET" && part === null) return answer(await alerts.listAlerts(env))
+    if (kind === "sent" && method === "GET" && part === null) {
+      const before = url.searchParams.get("before") ?? ""
+      return /^\d{1,12}$/.test(before) ? answer(await alerts.history(env, Number(before))) : answer({ error: "bad-before" }, 400)
+    }
+
+    if (kind === "rules") {
+      if (method === "DELETE" && id !== null && test === null) return (await alerts.deleteRule(env, id)) ? answer({ deleted: id }) : answer({ error: "not-found" }, 404)
+      const ok = (method === "POST" && (part === null || part === "preview" || part === "test")) || (method === "PUT" && id !== null)
+      if (!ok || test !== null) return answer({ error: "not-found" }, 404)
+      const { body, refused } = await bodyOf(request)
+      if (refused) return refused
+      const rule = readRule(body)
+      if (typeof rule === "string") return answer({ error: rule }, 400)
+      if (part === "preview") return answer(await alerts.preview(env, alerts.draft(rule, at), at))
+      if (part === "test") {
+        const sent = await alerts.testRule(env, { ...alerts.draft(rule, at), id: Number.isInteger(body.id) ? body.id : null }, at)
+        return answer({ sent })
+      }
+      if (method === "PUT") return (await alerts.changeRule(env, id, rule, at)) ? answer({ id }) : answer({ error: "not-found" }, 404)
+      const made = await alerts.makeRule(env, rule, at)
+      return made === null ? answer({ error: "too-many" }, 409) : answer({ id: made }, 201)
+    }
+
+    if (kind === "destinations") {
+      if (method === "DELETE" && id !== null && test === null) return (await alerts.deleteDestination(env, id)) ? answer({ deleted: id }) : answer({ error: "not-found" }, 404)
+      if (method === "POST" && id !== null && test === "test") {
+        const kept = await alerts.findDestination(env, id)
+        if (!kept) return answer({ error: "not-found" }, 404)
+        const error = await alerts.testDestination(env, kept, at)
+        return answer({ sent: !error, error })
+      }
+      if (test !== null || !((method === "POST" && part === null) || (method === "PUT" && id !== null))) return answer({ error: "not-found" }, 404)
+      const { body, refused } = await bodyOf(request)
+      if (refused) return refused
+      const kept = id === null ? null : await alerts.findDestination(env, id)
+      if (id !== null && !kept) return answer({ error: "not-found" }, 404)
+      const destination = alerts.readDestinationChange(body, kept)
+      if (typeof destination === "string") return answer({ error: destination }, 400)
+      if (method === "PUT") return (await alerts.changeDestination(env, id, destination)) ? answer({ id }) : answer({ error: "not-found" }, 404)
+      const made = await alerts.makeDestination(env, destination, at)
+      return made === null ? answer({ error: "too-many" }, 409) : answer({ id: made }, 201)
+    }
+  } catch (error) {
+    console.error(`Alerts (${kind}) failed:`, String(error))
+    return answer({ error: "alerts-failed" }, 502)
   }
   return answer({ error: "not-found" }, 404)
 }

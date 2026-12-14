@@ -137,6 +137,11 @@ Pages, Sources, Places and Devices, each with the date picker and filters. They 
 the daily totals after that (from January 2028) aren't shown yet. Straight from the database:
 `npx wrangler d1 execute oreyard-site-visits --remote --command "SELECT path, COUNT(*) FROM hits GROUP BY path"`.
 
+Alerts (Goals and alerts in the panel) can send what this copy shows to its owner's phone through ntfy
+(ntfy.sh unless another server is set). A message carries counts; an "each new one" alert also names, for
+each new visit, page view or event, its country and the page or the event's details. Never the address,
+the visitor code or anything about the browser.
+
 The panel also has Funnels (the three above to start with, counted per visit: each step after the one
 before, in the same visit) and Came back (of each day's new visitors, the share that came again 1–28 days
 later; the visitor code changes monthly, so a return in the next month looks like someone new).

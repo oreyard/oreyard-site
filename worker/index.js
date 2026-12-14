@@ -4,8 +4,10 @@
 //   don't stop it. The Worker also keeps its own copy of each one, for the admin panel (worker/hits.js).
 //   What is counted, and what never is: see ANALYTICS.md.
 // - /admin/api/*: the admin panel's data, for the people Cloudflare Access lets in (worker/admin.js).
+// And every 5 minutes, the admin panel's alerts are checked and sent (worker/alerts.js).
 
 import { admin } from "./admin.js"
+import { check } from "./alerts.js"
 import { NOT_A_PERSON, keepHit, readHit, tidy } from "./hits.js"
 
 const SCRIPT = "https://cloud.umami.is/script.js"
@@ -130,11 +132,16 @@ const worker = {
   },
 
   /**
-   * Once a day (wrangler.jsonc): hits older than 13 months become daily totals.
-   * @param {ScheduledController} _event @param {{ VISITS: D1Database }} env @param {ExecutionContext} ctx
+   * Every 5 minutes (wrangler.jsonc, one cron for both: the account may have only five): the alert
+   * rules are checked and their messages sent (worker/alerts.js). At 20:10 UTC, 01:40 in India, hits
+   * older than 13 months also become daily totals.
+   * @param {ScheduledController} event @param {Record<string, any>} env @param {ExecutionContext} ctx
    */
-  async scheduled(_event, env, ctx) {
-    ctx.waitUntil(tidy(env.VISITS, Math.floor(Date.now() / 1000)))
+  async scheduled(event, env, ctx) {
+    const at = Math.floor(event.scheduledTime / 1000)
+    const when = new Date(at * 1000)
+    if (when.getUTCHours() === 20 && when.getUTCMinutes() === 10) ctx.waitUntil(tidy(env.VISITS, at).catch((error) => console.error("Tidying failed:", String(error))))
+    ctx.waitUntil(check(env, at).catch((error) => console.error("The alert check failed:", String(error))))
   },
 }
 
