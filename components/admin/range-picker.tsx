@@ -18,6 +18,9 @@ import {
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover"
 import { LABEL, MENU, MENU_DAYS, canStep, dayText, describe, inWholeDays, rangeSearch, readRange, spanOf, type Range } from "@/lib/admin/range"
 
+/** The address's words that are the range's. */
+export const RANGE_KEYS = ["range", "from", "to", "step"]
+
 /** The range in the page's address, and a way to change it. */
 export function useRange() {
   const params = useSearchParams()
@@ -25,8 +28,11 @@ export function useRange() {
   const path = usePathname()
   const range = readRange(new URLSearchParams(params.toString()))
   const go = (next: Range) => {
-    const search = rangeSearch(next)
-    router.replace(search ? `${path}?${search}` : path, { scroll: false })
+    const search = new URLSearchParams(rangeSearch(next))
+    // Everything else in the address (the website's filters) stays.
+    for (const [key, value] of params) if (!RANGE_KEYS.includes(key)) search.append(key, value)
+    const text = search.toString()
+    router.replace(text ? `${path}?${text}` : path, { scroll: false })
   }
   return { range, go }
 }

@@ -2,11 +2,12 @@
 
 import { ChevronsUpDown, ExternalLink, LogOut, RotateCw, ShieldAlert, ShieldX, Unplug } from "lucide-react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useSearchParams } from "next/navigation"
 import { Suspense } from "react"
 
 import { SessionProvider, useSession, type Session } from "@/components/admin/session"
-import { RangePicker } from "@/components/admin/range-picker"
+import { RANGE_KEYS, RangePicker } from "@/components/admin/range-picker"
+import { FilterButton, FilterChips } from "@/components/admin/website/filters"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import {
@@ -29,12 +30,15 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
   SidebarProvider,
   SidebarRail,
   SidebarTrigger,
 } from "@/components/ui/sidebar"
 import { Skeleton } from "@/components/ui/skeleton"
-import { NAV, SETTINGS, SIGN_OUT, pageAt, type Page } from "@/lib/admin/nav"
+import { NAV, SETTINGS, SIGN_OUT, isIn, pageAt, type Page } from "@/lib/admin/nav"
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   return (
@@ -52,21 +56,84 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   )
 }
 
-function NavLink({ page, active }: { page: Page; active: boolean }) {
+/**
+ * A page's address, taking along the range (to pages that have one) and the filters (between the
+ * website's pages), so moving around keeps what you were looking at.
+ */
+function hrefFor(page: Page, current: Page, search: URLSearchParams | null) {
+  if (!search) return page.href
+  const carried = new URLSearchParams()
+  for (const [key, value] of search) {
+    if ((page.range && current.range && RANGE_KEYS.includes(key)) || (page.filters && current.filters && (key === "f" || key === "match"))) {
+      carried.append(key, value)
+    }
+  }
+  const text = carried.toString()
+  return text ? `${page.href}?${text}` : page.href
+}
+
+function NavLink({ page, current, search }: { page: Page; current: Page; search: URLSearchParams | null }) {
+  const inside = page.pages && isIn(current, page)
   return (
     <SidebarMenuItem>
-      <SidebarMenuButton asChild isActive={active} tooltip={page.title}>
-        <Link href={page.href}>
+      <SidebarMenuButton asChild isActive={page === current} tooltip={page.title}>
+        <Link href={hrefFor(page, current, search)}>
           <page.icon />
           <span>{page.title}</span>
         </Link>
       </SidebarMenuButton>
+      {inside && (
+        <SidebarMenuSub>
+          {page.pages!.map((under) => (
+            <SidebarMenuSubItem key={under.href}>
+              <SidebarMenuSubButton asChild isActive={under === current}>
+                <Link href={hrefFor(under, current, search)}>{under.title}</Link>
+              </SidebarMenuSubButton>
+            </SidebarMenuSubItem>
+          ))}
+        </SidebarMenuSub>
+      )}
     </SidebarMenuItem>
   )
 }
 
-function AdminSidebar() {
+/** The links read the address's range and filters, which a static page only knows in the browser. */
+function Links({ withSearch }: { withSearch: boolean }) {
+  return withSearch ? <LinksWithSearch /> : <LinksFor search={null} />
+}
+function LinksWithSearch() {
+  const params = useSearchParams()
+  return <LinksFor search={new URLSearchParams(params.toString())} />
+}
+function LinksFor({ search }: { search: URLSearchParams | null }) {
   const current = pageAt(usePathname())
+  return (
+    <>
+      <SidebarContent>
+        {NAV.map((section, i) => (
+          <SidebarGroup key={section.group ?? i}>
+            {section.group && <SidebarGroupLabel>{section.group}</SidebarGroupLabel>}
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {section.pages.map((page) => (
+                  <NavLink key={page.href} page={page} current={current} search={search} />
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
+      </SidebarContent>
+      <SidebarFooter>
+        <SidebarMenu>
+          <NavLink page={SETTINGS} current={current} search={search} />
+          <Person />
+        </SidebarMenu>
+      </SidebarFooter>
+    </>
+  )
+}
+
+function AdminSidebar() {
   return (
     <Sidebar collapsible="icon" variant="inset">
       <SidebarHeader>
@@ -84,26 +151,9 @@ function AdminSidebar() {
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
-      <SidebarContent>
-        {NAV.map((section, i) => (
-          <SidebarGroup key={section.group ?? i}>
-            {section.group && <SidebarGroupLabel>{section.group}</SidebarGroupLabel>}
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {section.pages.map((page) => (
-                  <NavLink key={page.href} page={page} active={page === current} />
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        ))}
-      </SidebarContent>
-      <SidebarFooter>
-        <SidebarMenu>
-          <NavLink page={SETTINGS} active={SETTINGS === current} />
-          <Person />
-        </SidebarMenu>
-      </SidebarFooter>
+      <Suspense fallback={<Links withSearch={false} />}>
+        <Links withSearch />
+      </Suspense>
       <SidebarRail />
     </Sidebar>
   )
@@ -165,14 +215,29 @@ function Header() {
   return (
     <header className="sticky top-0 z-10 flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 bg-background/80 px-4 py-2 backdrop-blur-md sm:px-6">
       <SidebarTrigger className="-ml-1.5" />
-      <h1 className="text-[17px] font-semibold tracking-[-0.02em]">{page.title}</h1>
-      {page.range && (
-        <div className="ml-auto">
-          {/* The range lives in the page's address, which a static page only knows in the browser. */}
-          <Suspense fallback={<Skeleton className="h-8 w-56" />}>
-            <RangePicker days={page.range === "days"} />
-          </Suspense>
+      <h1 className="text-[17px] font-semibold tracking-[-0.02em]">
+        {page.parent && <span className="font-normal text-muted-foreground">{page.parent} / </span>}
+        {page.title}
+      </h1>
+      {/* The range and filters live in the page's address, which a static page only knows in the browser. */}
+      {(page.range || page.filters) && (
+        <div className="ml-auto flex items-center gap-2">
+          {page.filters && (
+            <Suspense fallback={<Skeleton className="h-8 w-20" />}>
+              <FilterButton />
+            </Suspense>
+          )}
+          {page.range && (
+            <Suspense fallback={<Skeleton className="h-8 w-56" />}>
+              <RangePicker days={page.range === "days"} />
+            </Suspense>
+          )}
         </div>
+      )}
+      {page.filters && (
+        <Suspense>
+          <FilterChips />
+        </Suspense>
       )}
     </header>
   )
