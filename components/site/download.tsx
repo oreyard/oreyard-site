@@ -1,6 +1,7 @@
 "use client"
 
 import { ArrowDownToLine, ArrowUpRight, Terminal } from "lucide-react"
+import { motion, useReducedMotion } from "motion/react"
 import { useState } from "react"
 
 import LightRays from "@/components/LightRays"
@@ -48,6 +49,7 @@ export function Download(props: Props) {
   const os = useOs()
   const [tab, setTab] = useState<string | undefined>(undefined)
   const shown = tab ?? (os === "windows" ? "windows" : "linux")
+  const still = useReducedMotion()
   return (
     <section id="download" aria-labelledby="download-title" className="relative isolate scroll-mt-20 overflow-hidden">
       {/* Green light falls on the download, from above. */}
@@ -55,12 +57,13 @@ export function Download(props: Props) {
         <LightRays raysOrigin="top-center" raysColor="#7fdc6a" raysSpeed={0.6} lightSpread={0.9} rayLength={1.4} intensity={0.55} fadeDistance={0.9} saturation={0.9} followMouse mouseInfluence={0.08} />
       </div>
       <div className={`mx-auto max-w-6xl px-5 sm:px-8 ${props.heading === false ? "pt-4 pb-24" : "py-28 sm:py-36"}`}>
-        <div className="mb-14 flex flex-col items-center gap-6 text-center">
+        {/* The title on the left and the systems on the right, on one line. */}
+        <div className="mb-12 flex flex-wrap items-center justify-between gap-6 sm:mb-16">
           <h2
             id="download-title"
-            className={props.heading === false ? "sr-only" : "text-[clamp(2.6rem,6vw,5rem)] leading-[1] font-semibold tracking-[-0.045em]"}
+            className={props.heading === false ? "sr-only" : "text-[clamp(1.75rem,3vw,2.25rem)] leading-none font-semibold tracking-[-0.03em]"}
           >
-            Get Oreyard.
+            Download
           </h2>
           <RubberSegment
             aria-label="System"
@@ -83,7 +86,15 @@ export function Download(props: Props) {
           const app = system === "windows" ? props.windows : props.linux
           const cli = system === "windows" ? props.cliWindows : props.cliLinux
           return (
-            <div key={system} hidden={system !== shown} className="grid gap-10 lg:grid-cols-[1fr_1.25fr] lg:gap-16">
+            <motion.div
+              key={system}
+              hidden={system !== shown}
+              // The system picked comes in from a little below; the other waits, faded, for its turn.
+              initial={false}
+              animate={system === shown ? { opacity: 1, y: 0 } : { opacity: 0, y: still ? 0 : 10 }}
+              transition={{ duration: still ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="grid gap-10 lg:grid-cols-[1fr_1.25fr] lg:gap-16"
+            >
               <div className="flex flex-col justify-end">
                 <div className="flex size-16 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04]">
                   <Icon className="size-7" />
@@ -167,7 +178,7 @@ export function Download(props: Props) {
                   <span className="text-[13px] text-muted-foreground">Not yet</span>
                 </Row>
               </div>
-            </div>
+            </motion.div>
           )
         })}
       </div>
