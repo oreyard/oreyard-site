@@ -1,7 +1,8 @@
 # Analytics
 
 The website counts visits with [Umami Cloud](https://umami.is) (free Hobby plan, account
-`oreyard@suraniharsh.com`, US data region). This file is the plan:
+`oreyard@suraniharsh.com`, US data region), and keeps its own copy of the same page views and events for
+the admin panel ([below](#our-own-copy-for-the-admin-panel)). This file is the plan:
 what we want to learn, what is counted for it, and how to read the numbers. Change the code and this
 file together.
 
@@ -84,12 +85,13 @@ counts (shown on `/stats`) say how many files were really fetched.
   `localStorage.setItem('umami.disabled', 1)` (undo with `localStorage.removeItem('umami.disabled')`).
 
 No cookies are used. Umami turns the internet address into a country, state, city and a visitor number that changes
-every month, and does not store the address. The privacy page says the same in plain words: keep it true.
+every month, and does not store the address; our own copy does the same (below). The privacy page says the same in
+plain words: keep it true.
 
 ## How it is wired
 
 - `worker/index.js`: the only code on Cloudflare. `/m/s.js` is Umami's script and `/m/api/send` passes
-  events on to Umami Cloud, with the visitor's browser and internet address (`payload.ip`: Umami's servers are behind Cloudflare
+  events on to Umami Cloud (and keeps our copy, `worker/hits.js`), with the visitor's browser and internet address (`payload.ip`: Umami's servers are behind Cloudflare
   too, so without it they see the Worker's address: everyone one visitor, in the city of the Cloudflare building). Through the site's own address, blockers that stop every "analytics" address don't stop it,
   and the visitor's browser only talks to this site.
 - `lib/analytics.ts`: settings, and `track()`, the only way the site sends an event.
@@ -105,6 +107,31 @@ database `oreyard-site-visits` (`worker/migrations/`) and answers it; the browse
 `localStorage` (`oreyard.visitor`) and never asks again. Only the site's own pages may ask (`Origin`), and
 robot user agents get the number without adding to it. Clearing the browser's storage counts it again.
 To read it: `npx wrangler d1 execute oreyard-site-visits --remote --command "SELECT total FROM visitors"`.
+
+## Our own copy (for the admin panel)
+
+Umami's free plan has no way to read its numbers back, so the Worker keeps its own copy of each page view
+and event as it passes it on (`worker/hits.js`; tables in `worker/migrations/0002_hits.sql`, database
+`oreyard-site-visits`). It's saved after the visitor's page has its answer, so it never slows a page down.
+
+- **Kept, for each page view or event:** the time; the page, without anything after `?` or `#`, and its UTM
+  words; the site the visitor came from (its name only, like `reddit.com`); country, state and city (from
+  Cloudflare); browser, system, and phone / tablet / computer (worked out from the browser's text, which is then
+  dropped); the browser's language; for an event, its name and only the details in the table above.
+- **Never kept:** the internet address, the browser's text, anything after `#`, page titles, screen sizes, and the
+  speed and error reports (those go to Umami only).
+- **Telling visitors apart:** a code made from the internet address and the browser's text with a random salt. A
+  new salt is made each month (India's) and the old one deleted, so the same browser has the same code within a
+  month and can't be matched across months, by us or anyone. Hits less than 30 minutes apart are one visit.
+- **Not in it at all:** whatever Umami doesn't count (Do Not Track, Global Privacy Control, robots, the admin
+  panel), events not in the table above (add a new one to `EVENTS` in `worker/hits.js` too: `npm test` checks
+  that this file and the code list the same events and details), and more than 60 a minute from one address.
+- **How long:** 13 months. Then, once a day at 01:40 India time, older days become totals (views, visitors,
+  visits, events: in all, and per page, site, country, state, browser, system, device, language, UTM word and
+  event, in the table `days`) and their hits are deleted.
+
+To look at it before the admin panel's Website pages exist:
+`npx wrangler d1 execute oreyard-site-visits --remote --command "SELECT path, COUNT(*) FROM hits GROUP BY path"`.
 
 ## Set up in Umami
 
