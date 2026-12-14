@@ -39,7 +39,8 @@
   // /admin; these say which Access app's tokens to trust. Not secrets. ADMIN_EMAILS, the people allowed
   // in, is a secret: `npx wrangler secret put ADMIN_EMAILS` (comma-separated).
   "vars": {
-    "ACCESS_TEAM": "",
-    "ACCESS_AUD": ""
+    // Zero Trust team of the account "System log"; its Access app "Oreyard Admin" guards oreyard.suraniharsh.com/admin.
+    "ACCESS_TEAM": "suraniharsh.cloudflareaccess.com",
+    "ACCESS_AUD": "3847bc684afb69d6121a801cdf0180055992c88b47dbbc925a443b79f8e6c815"
   }
 }
