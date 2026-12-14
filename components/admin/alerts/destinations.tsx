@@ -5,7 +5,6 @@ import { useState } from "react"
 import { cn } from "cn"
 
 import { Field } from "@/components/admin/goals"
-import { useAdminData } from "@/components/admin/use-admin-data"
 import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -14,8 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { alertFailure, ask, randomTopic, type Alerts, type Destination } from "@/lib/admin/alerts"
 
 /** Settings → where alerts go: ntfy topics, shown masked once saved. */
-export function Destinations() {
-  const { data, error, reload } = useAdminData<Alerts>("/admin/api/alerts", 120_000)
+export function Destinations({ data, error, reload }: { data?: Alerts; error?: string; reload: () => void }) {
   const [editing, setEditing] = useState<Destination | "new" | null>(null)
   const [tested, setTested] = useState<Record<number, { ok: boolean; words: string }>>({})
 
