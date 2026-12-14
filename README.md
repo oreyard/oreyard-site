@@ -16,6 +16,7 @@ npm install
 npm run dev        # http://localhost:3000 (open it as localhost, not 127.0.0.1)
 npm run build      # static site in out/
 npm run lint
+npm test           # the Worker's sign-in check and the admin panel's date ranges
 npm run deploy     # builds and puts it online (Cloudflare; needs `npx wrangler login` once)
 npm run indexnow   # after a deploy: tells Bing and others what changed
 ```
@@ -25,7 +26,8 @@ npm run indexnow   # after a deploy: tells Bing and others what changed
 The site is a Cloudflare Worker that serves the built files (`wrangler.jsonc`), at
 `oreyard.suraniharsh.com/*`. Its only code, `worker/index.js`, answers `/m/*`: the visit counter (Umami
 Cloud, passed through the site's own address) and the footer's "You're visitor #N" (one number in the D1
-database `oreyard-site-visits`, set up from `worker/migrations/`). See [ANALYTICS.md](ANALYTICS.md).
+database `oreyard-site-visits`, set up from `worker/migrations/`), see [ANALYTICS.md](ANALYTICS.md); and
+`/admin/api/*`, the admin panel's data (below).
 Short links we post (`/discord` opens the Discord invite; `/github`, `/reddit`, `/youtube`, `/x` add UTM
 words) are in `public/_redirects`. The same address also has Oreyard's stats Worker, which answers `/api/*` (the app's
 anonymous numbers) and `/stats*` with more specific routes: never add pages under those paths here.
@@ -47,6 +49,27 @@ By hand from this PC: `npm run deploy`. `npm run deploy` first empties Next.js's
 | `/changelog` | Release notes, read from GitHub (also as RSS at `/changelog/feed.xml`) |
 | `/privacy` | What the site and the app send, and what they never send |
 | `/invite` | Shows a friend how to join a world (kept out of search) |
+| `/admin` | The private admin panel (see below) |
+
+## Admin panel
+
+`/admin` is a private panel for the app's and the website's numbers, goals and alerts. It is being built in steps;
+the plan is "Oreyard Admin v1". The pages are plain files with no numbers in them; their data comes from
+`/admin/api/*` in the Worker (`worker/admin.js`).
+
+**Who can open it.** Cloudflare Access (Zero Trust, free up to 50 people) stands in front of `oreyard.suraniharsh.com/admin`
+and lets in only the emails its policy lists, with a one-time code. The Worker checks Access's signed token again on
+every `/admin/api` request (`worker/access.js`): it must be from our team (`ACCESS_TEAM`), for our Access app
+(`ACCESS_AUD`), not expired, and for an email in `ADMIN_EMAILS`. With any of the three missing, nobody gets in.
+`ACCESS_TEAM` and `ACCESS_AUD` are in `wrangler.jsonc`; `ADMIN_EMAILS` is a secret (`npx wrangler secret put ADMIN_EMAILS`,
+comma-separated). To let someone in, add their email in both places.
+
+**Locally.** `npm run build`, then `npx wrangler dev --port 8790` serves the built site with the Worker. A file
+`.dev.vars` (never committed, never uploaded) with `ADMIN_DEV_EMAIL=you@example.com` stands in for the sign-in, on
+localhost only. `npm run dev` shows the pages without any data.
+
+The panel is never counted by Umami, never in search (`noindex`, `robots.txt`), and has no cookies of its own
+(Access sets its own sign-in cookie for `/admin` only).
 
 ## Release data
 
@@ -90,6 +113,7 @@ add the guide to a group in `lib/learn.ts`.
 - `components/site/`: the sections (hero, how it works, features, download, FAQ…).
 - `components/site/app/`: the working copy of Oreyard inside the hero.
 - `components/ui/`: shadcn/ui components. `components/*.tsx`: React Bits components.
+- `app/admin/`, `components/admin/`, `lib/admin/`: the admin panel. `worker/`: the Worker (with its tests).
 - `content/learn/`: the guides. `lib/`: site details, releases, guides, search data.
 - `public/shots/`: photos of the app. `public/art/`: the pixel land and the little people, drawn by the app's own code.
 - `assets/`: pictures used only while building (the share picture background).
