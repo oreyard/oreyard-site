@@ -107,7 +107,7 @@ in `worker/rules.js`, the watching and sending in `worker/alerts.js`, the panel'
 - **GitHub news:** `POST /m/hook` keeps a failed run or a new release when it's signed with the secret
   `HOOK_SECRET` (HMAC-SHA256 of `<time>.<body>`, headers `x-oreyard-time` and `x-oreyard-signature: sha256=…`,
   at most 5 minutes old, each once; `worker/hook.js`). The `notify` workflow in each repo sends them, signed with
-  the organisation's secret `OREYARD_HOOK_SECRET` (the same value); for the site, when `deploy` fails, and only
+  the repo secret `OREYARD_HOOK_SECRET` (the same value, set in each repo); for the site, when `deploy` fails, and only
   the first failure in a row. Two ready-made rules watch them.
 - Topics work like passwords: kept in D1, shown masked, never sent back to the panel whole.
 - ntfy.sh works without an account. With one, its access token goes in the secret `NTFY_TOKEN`
