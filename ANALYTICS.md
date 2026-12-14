@@ -137,6 +137,10 @@ Pages, Sources, Places and Devices, each with the date picker and filters. They 
 the daily totals after that (from January 2028) aren't shown yet. Straight from the database:
 `npx wrangler d1 execute oreyard-site-visits --remote --command "SELECT path, COUNT(*) FROM hits GROUP BY path"`.
 
+The panel also has Funnels (the three above to start with, counted per visit: each step after the one
+before, in the same visit) and Came back (of each day's new visitors, the share that came again 1–28 days
+later; the visitor code changes monthly, so a return in the next month looks like someone new).
+
 Channels on the Sources page are worked out from the site and UTM words (`CHANNEL` in `worker/website.js`):
 Paid and Email from `utm_medium`, then AI (chatgpt.com, perplexity.ai, claude.ai, gemini.google.com…),
 Search, Social (also `utm_medium` post, video, social…), Direct (no site, no UTM words), and Referral for the
@@ -148,7 +152,7 @@ Done on 2026-12-14 in the account `oreyard@suraniharsh.com` (website "Oreyard"):
 
 - **Goals:** "Downloaded" (event `download`), "Opened the download page" (page `/download`), "Finished the
   demo" (event `demo-done`), "Went to GitHub or another site" (event `outbound`).
-- **Funnels** (60 minutes each): "Home page to download" (`/` → event `download`), "Guides to download"
+- **Funnels** (60 minutes each; the admin panel has the same three): "Home page to download" (`/` → event `download`), "Guides to download"
   (`/learn*` → event `download`), "Download page to download" (`/download` → event `download`).
 - **Segments:** "Came from GitHub" (referrer contains `github.com`), "Came from our posts (UTM)" (query
   contains `utm_source`). Pick one in the Filter of any report.
