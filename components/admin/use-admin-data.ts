@@ -17,6 +17,8 @@ export function useAdminData<T>(path: string, every = 30_000) {
   const { session } = useSession()
   const signedIn = session.state === "in"
   const [loaded, setLoaded] = useState<Loaded<T> | null>(null)
+  // Bumped to ask again at once (after saving something).
+  const [asked, setAsked] = useState(0)
 
   useEffect(() => {
     if (!signedIn) return
@@ -44,12 +46,13 @@ export function useAdminData<T>(path: string, every = 30_000) {
       stop.abort()
       clearTimeout(timer)
     }
-  }, [path, every, signedIn])
+  }, [path, every, signedIn, asked])
 
   return {
     data: loaded?.data,
     error: loaded?.path === path ? loaded.error : undefined,
     /** Numbers shown are for another range, or none yet. */
     stale: loaded?.path !== path,
+    reload: () => setAsked((n) => n + 1),
   }
 }

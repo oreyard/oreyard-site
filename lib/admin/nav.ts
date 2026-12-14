@@ -23,11 +23,13 @@ const WEBSITE: Page[] = [
   sub("/sources", "Sources"),
   sub("/places", "Places"),
   sub("/devices", "Devices"),
+  sub("/funnels", "Funnels"),
+  sub("/came-back", "Came back"),
 ]
 
 /** The sidebar, top to bottom. Settings sits apart, at the bottom. */
 export const NAV: { group?: string; pages: Page[] }[] = [
-  { pages: [{ href: "/admin", title: "Home", icon: House, range: true }] },
+  { pages: [{ href: "/admin", title: "Home", icon: House }] },
   {
     group: "Numbers",
     pages: [
