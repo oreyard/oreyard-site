@@ -1,7 +1,10 @@
-// The website's only code on Cloudflare. Everything is a plain file from ./out, except /m/*: the
-// page-visit counter (Umami Cloud), passed through this site's own address. So a visitor's browser
-// only ever talks to this site, and blockers that stop every "analytics" address don't stop it.
-// What is counted, and what never is: see ANALYTICS.md.
+// The website's only code on Cloudflare. Everything is a plain file from ./out, except:
+// - /m/*: the page-visit counter (Umami Cloud), passed through this site's own address. So a
+//   visitor's browser only ever talks to this site, and blockers that stop every "analytics" address
+//   don't stop it. What is counted, and what never is: see ANALYTICS.md.
+// - /admin/api/*: the admin panel's data, for the people Cloudflare Access lets in (worker/admin.js).
+
+import { admin } from "./admin.js"
 
 const SCRIPT = "https://cloud.umami.is/script.js"
 const SEND = "https://gateway.umami.is/api/send"
@@ -85,6 +88,8 @@ const worker = {
     }
 
     if (pathname === "/m/visitor" && request.method === "POST") return countVisitor(request, env)
+
+    if (pathname.startsWith("/admin/api/")) return admin(request, env)
 
     if (pathname.startsWith("/m/")) return new Response("Not found", { status: 404 })
     return env.ASSETS.fetch(request)

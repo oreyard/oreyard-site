@@ -7,8 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "TZ=Asia/Kolkata node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test 'worker/**/*.test.js' 'lib/**/*.test.mjs'",
     "indexnow": "node scripts/indexnow.mjs",
-    "deploy": "rm -rf .next/cache/fetch-cache && GITHUB_TOKEN=${GITHUB_TOKEN:-$(gh auth token 2>/dev/null)} npm run build && wrangler deploy"
+    "deploy": "npm test && rm -rf .next/cache/fetch-cache && GITHUB_TOKEN=${GITHUB_TOKEN:-$(gh auth token 2>/dev/null)} npm run build && wrangler deploy"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

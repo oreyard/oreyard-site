@@ -42,3 +42,5 @@ next-env.d.ts
 
 # Cloudflare
 .wrangler/
+# Settings for `wrangler dev` on this PC only (ADMIN_DEV_EMAIL…)
+.dev.vars*
