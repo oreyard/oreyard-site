@@ -81,6 +81,10 @@ export function rangeSearch(range: Range): string {
 }
 
 /** Whether ← can step back (all time can't). */
+/** For numbers kept in whole days (the app's): "Last 24 hours" becomes today. */
+export const inWholeDays = (range: Range): Range => ("preset" in range && range.preset === "24h" ? { preset: "today", step: range.step } : range)
+export const MENU_DAYS = MENU.filter((item) => item !== "24h")
+
 export const canStep = (range: Range) => "from" in range || range.preset !== "all"
 
 /** The span of time a range covers, at `now`. */

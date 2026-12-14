@@ -64,9 +64,16 @@ every `/admin/api` request (`worker/access.js`): it must be from our team (`ACCE
 `ACCESS_TEAM` and `ACCESS_AUD` are in `wrangler.jsonc`; `ADMIN_EMAILS` is a secret (`npx wrangler secret put ADMIN_EMAILS`,
 comma-separated). To let someone in, add their email in both places.
 
+**The app's numbers.** The App page asks `/admin/api/app`, and the Worker asks the app's counter (the Worker
+`oreyard-website`, its `AppNumbers` entrypoint) through the service binding `COUNTER`: a private link with no address
+on the internet. Nothing is copied here. Deploy the counter first whenever that entrypoint changes. The page has no
+"Last 24 hours": the counter keeps whole days (India's).
+
 **Locally.** `npm run build`, then `npx wrangler dev --port 8790` serves the built site with the Worker. A file
 `.dev.vars` (never committed, never uploaded) with `ADMIN_DEV_EMAIL=you@example.com` stands in for the sign-in, on
-localhost only. `npm run dev` shows the pages without any data.
+localhost only. For the App page's numbers, run the counter in the same process, from its folder next to this one:
+`npx wrangler dev -c wrangler.jsonc -c ../oreyard-website/wrangler.jsonc --port 8790`. `npm run dev` shows the pages
+without any data.
 
 The panel is never counted by Umami, never in search (`noindex`, `robots.txt`), and has no cookies of its own
 (Access sets its own sign-in cookie for `/admin` only).

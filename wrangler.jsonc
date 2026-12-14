@@ -38,6 +38,9 @@
   // The admin panel's sign-in check (worker/access.js). Cloudflare Access (Zero Trust) stands in front of
   // /admin; these say which Access app's tokens to trust. Not secrets. ADMIN_EMAILS, the people allowed
   // in, is a secret: `npx wrangler secret put ADMIN_EMAILS` (comma-separated).
+  // The app's numbers for the admin panel: the counter Worker's private entrypoint (worker/admin.js).
+  // Deploy the counter first: this binding needs its AppNumbers entrypoint.
+  "services": [{ "binding": "COUNTER", "service": "oreyard-website", "entrypoint": "AppNumbers" }],
   "vars": {
     // Zero Trust team of the account "System log"; its Access app "Oreyard Admin" guards oreyard.suraniharsh.com/admin.
     "ACCESS_TEAM": "suraniharsh.cloudflareaccess.com",
