@@ -21,7 +21,12 @@ const KINDS: Kind[] = [
 export function Servers() {
   const still = useReducedMotion()
   return (
-    <section aria-labelledby="servers" className="mx-auto max-w-4xl px-5 pt-20 pb-4 sm:px-8 sm:pt-28">
+    <section
+      aria-labelledby="servers"
+      // On a tall screen the app's window stops growing at 780 px, leaving empty room under its
+      // things to try (see hero.tsx: 120 above, 22 + the row below): the row moves up into it.
+      className="mx-auto max-w-4xl px-5 pt-14 pb-2 sm:px-8 sm:pt-16 md:max-xl:-mt-[max(0px,calc(100svh-992px))] xl:-mt-[max(0px,calc(100svh-954px))]"
+    >
       <h2 id="servers" className="sr-only">
         The Minecraft servers Oreyard makes
       </h2>
