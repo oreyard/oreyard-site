@@ -17,7 +17,8 @@
   // No request logs: they would keep visitors' internet addresses.
   "observability": { "enabled": false },
   "send_metrics": false,
-  // The footer's visitor number (worker/migrations): one row, one number. Nothing about visitors is kept.
+  // The footer's visitor number, and the site's own copy of each page view and event for the admin panel
+  // (worker/migrations, worker/hits.js). Never an internet address or a browser's full text.
   "d1_databases": [
     {
       "binding": "VISITS",
@@ -26,6 +27,11 @@
       "migrations_dir": "worker/migrations"
     }
   ],
+  // Saving our copy of hits: at most this many a minute from one internet address, which is never saved.
+  "ratelimits": [{ "name": "HITS", "namespace_id": "1003", "simple": { "limit": 60, "period": 60 } }],
+  // Once a day, 01:40 in India: hits older than 13 months become daily totals (worker/hits.js). The free plan
+  // allows 5 timers per account and the counter uses 3, so later timers join this one.
+  "triggers": { "crons": ["10 20 * * *"] },
   "assets": {
     "directory": "./out",
     // /learn/x serves learn/x.html; a missing page gets the site's own 404 page.

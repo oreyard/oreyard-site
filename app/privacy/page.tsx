@@ -73,6 +73,14 @@ export default function PrivacyPage() {
             covers how it keeps the numbers; it keeps them for six months.
           </p>
           <p>
+            This site also keeps its own copy of those counts, so its owner can read them on a private page: the time, the
+            page, the site you came from (its name only), country, state and city, browser, system, phone or computer,
+            language, and the clicks above. Never your internet address or your browser&apos;s details: only a code made from
+            them that changes every month, so a visit this month can&apos;t be matched with one next month. The copy is kept
+            for 13 months; after that, only each day&apos;s totals stay. The same browsers and robots that Umami doesn&apos;t
+            count aren&apos;t in it either.
+          </p>
+          <p>
             The visitor number at the bottom of each page: the first time you open the site, it adds one to a single
             total kept by this site, and your browser keeps your number in its own storage (not a cookie, never sent
             back). Nothing else about you is kept with it. Robots aren&apos;t counted.

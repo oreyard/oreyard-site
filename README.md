@@ -75,6 +75,10 @@ localhost only. For the App page's numbers, run the counter in the same process,
 `npx wrangler dev -c wrangler.jsonc -c ../oreyard-website/wrangler.jsonc --port 8790`. `npm run dev` shows the pages
 without any data.
 
+**The website's numbers.** As the Worker passes each page view and event to Umami, it keeps its own copy in the
+D1 database `oreyard-site-visits` (`worker/hits.js`): what is kept and what never is, in `ANALYTICS.md`. A new
+migration there needs `npx wrangler d1 migrations apply oreyard-site-visits --remote` before the deploy.
+
 The panel is never counted by Umami, never in search (`noindex`, `robots.txt`), and has no cookies of its own
 (Access sets its own sign-in cookie for `/admin` only).
 

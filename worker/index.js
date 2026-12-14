@@ -1,10 +1,12 @@
 // The website's only code on Cloudflare. Everything is a plain file from ./out, except:
 // - /m/*: the page-visit counter (Umami Cloud), passed through this site's own address. So a
 //   visitor's browser only ever talks to this site, and blockers that stop every "analytics" address
-//   don't stop it. What is counted, and what never is: see ANALYTICS.md.
+//   don't stop it. The Worker also keeps its own copy of each one, for the admin panel (worker/hits.js).
+//   What is counted, and what never is: see ANALYTICS.md.
 // - /admin/api/*: the admin panel's data, for the people Cloudflare Access lets in (worker/admin.js).
 
 import { admin } from "./admin.js"
+import { NOT_A_PERSON, keepHit, readHit, tidy } from "./hits.js"
 
 const SCRIPT = "https://cloud.umami.is/script.js"
 const SEND = "https://gateway.umami.is/api/send"
@@ -12,28 +14,27 @@ const SEND = "https://gateway.umami.is/api/send"
 /** Headers the tracker sends that Umami needs back: the visit it belongs to, and the website. */
 const PASSED_ON = ["x-umami-cache", "x-umami-website-id"]
 
+/** What the tracker sent, if it is JSON. @param {string} text */
+function parse(text) {
+  try {
+    return JSON.parse(text)
+  } catch {
+    return null
+  }
+}
+
 /**
  * The visit, with the visitor's internet address added as `payload.ip`.
  *
  * Umami's own servers are behind Cloudflare too, so without it they would see this Worker's address:
  * every visitor would seem to be one person, in the city of the Cloudflare building that served them.
  * Umami reads `payload.ip` for country, state and city and for its visitor number. Anything that isn't
- * a visit as JSON is passed on as it came. A visit to an admin page gives `null`: it is not sent.
- * @param {Request} request
+ * a visit as JSON is passed on as it came.
+ * @param {any} message @param {string} text @param {string | null} ip
  */
-async function withVisitorAddress(request) {
-  const text = await request.text()
-  const ip = request.headers.get("cf-connecting-ip")
-  try {
-    const visit = JSON.parse(text)
-    if (!visit || typeof visit.payload !== "object" || visit.payload === null) return text
-    if (isAdminPage(visit.payload.url)) return null
-    if (!ip) return text
-    visit.payload.ip = ip
-    return JSON.stringify(visit)
-  } catch {
-    return text
-  }
+function withVisitorAddress(message, text, ip) {
+  if (!ip || !message || typeof message.payload !== "object" || message.payload === null) return text
+  return JSON.stringify({ ...message, payload: { ...message.payload, ip } })
 }
 
 /** The admin panel is never counted. The page itself doesn't send; this catches it if it ever does. */
@@ -45,9 +46,6 @@ function isAdminPage(url) {
     return false
   }
 }
-
-/** Robots, crawlers and test browsers: they open pages too, but aren't visitors. */
-const NOT_A_PERSON = /bot|crawl|spider|slurp|headless|lighthouse|preview|fetch|curl|wget|python|node|go-http|java\//i
 
 /**
  * The footer's "You're visitor #N": adds one to the total and answers the new number. The browser asks
@@ -66,9 +64,30 @@ async function countVisitor(request, env) {
   return Response.json({ number: row?.total ?? 0, counted: !robot }, { headers: { "cache-control": "no-store" } })
 }
 
+/**
+ * Our own copy of a page view or event, saved once the visitor has the answer, so their page never
+ * waits for it. At most 60 a minute from one internet address (HITS); the address is used for that
+ * and for the visitor code, and never saved.
+ * @param {Request} request @param {unknown} message @param {Record<string, any>} env @param {ExecutionContext} ctx
+ */
+function keep(request, message, env, ctx) {
+  const hit = readHit(message, request)
+  const ip = request.headers.get("cf-connecting-ip")
+  if (!hit || !ip || !env.VISITS) return
+  const save = async () => {
+    if (env.HITS && !(await env.HITS.limit({ key: ip })).success) return
+    await keepHit(env.VISITS, hit, { ip, ua: request.headers.get("user-agent") ?? "", at: Math.floor(Date.now() / 1000) })
+  }
+  ctx.waitUntil(save().catch((error) => console.error("A hit wasn't saved:", String(error))))
+}
+
 const worker = {
-  /** @param {Request} request @param {{ ASSETS: { fetch: (r: Request) => Promise<Response> }, VISITS: D1Database }} env */
-  async fetch(request, env) {
+  /**
+   * @param {Request} request
+   * @param {{ ASSETS: { fetch: (r: Request) => Promise<Response> }, VISITS: D1Database } & Record<string, any>} env
+   * @param {ExecutionContext} ctx
+   */
+  async fetch(request, env, ctx) {
     const { pathname } = new URL(request.url)
 
     if (pathname === "/m/s.js" && request.method === "GET") {
@@ -91,9 +110,11 @@ const worker = {
         const value = request.headers.get(name)
         if (value) headers.set(name, value)
       }
-      const body = await withVisitorAddress(request)
-      if (body === null) return Response.json({}, { headers: { "cache-control": "no-store" } })
-      const answer = await fetch(SEND, { method: "POST", headers, body })
+      const text = await request.text()
+      const message = parse(text)
+      if (isAdminPage(message?.payload?.url)) return Response.json({}, { headers: { "cache-control": "no-store" } })
+      const answer = await fetch(SEND, { method: "POST", headers, body: withVisitorAddress(message, text, request.headers.get("cf-connecting-ip")) })
+      keep(request, message, env, ctx)
       return new Response(answer.body, {
         status: answer.status,
         headers: { "content-type": answer.headers.get("content-type") ?? "application/json", "cache-control": "no-store" },
@@ -106,6 +127,14 @@ const worker = {
 
     if (pathname.startsWith("/m/")) return new Response("Not found", { status: 404 })
     return env.ASSETS.fetch(request)
+  },
+
+  /**
+   * Once a day (wrangler.jsonc): hits older than 13 months become daily totals.
+   * @param {ScheduledController} _event @param {{ VISITS: D1Database }} env @param {ExecutionContext} ctx
+   */
+  async scheduled(_event, env, ctx) {
+    ctx.waitUntil(tidy(env.VISITS, Math.floor(Date.now() / 1000)))
   },
 }
 
