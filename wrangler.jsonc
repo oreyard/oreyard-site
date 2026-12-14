@@ -2,6 +2,8 @@
 // ANALYTICS.md, and the footer's visitor number). `npm run deploy` builds and puts it online.
 {
   "name": "oreyard-site",
+  // Cloudflare account "System log". Not a secret: it lets the deploy from GitHub Actions find it.
+  "account_id": "61e6b952d47865384c066e3b6472e62d",
   "compatibility_date": "2026-12-01",
   "main": "worker/index.js",
   // Everything at the address except /api/* and /stats*, which the stats Worker (oreyard-website)
