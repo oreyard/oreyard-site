@@ -33,8 +33,8 @@
   // months also become daily totals (worker/hits.js), and sent alerts and GitHub news that old are deleted.
   // The free plan allows 5 timers per account and the counter uses 3, so later timers join this one.
   // Secrets: ntfy's token NTFY_TOKEN (optional); HOOK_SECRET, which signs GitHub's news to /m/hook (the
-  // repo secret OREYARD_HOOK_SECRET of oreyard, oreyard-core and oreyard-site holds the same value; without it
-  // the hook says no).
+  // organisation secret OREYARD_HOOK_SECRET on GitHub, shared with oreyard, oreyard-core and oreyard-site,
+  // holds the same value; without it the hook says no).
   "triggers": { "crons": ["*/5 * * * *"] },
   "assets": {
     "directory": "./out",
