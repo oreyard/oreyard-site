@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrig
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Switch } from "@/components/ui/switch"
 import {
+  NO_LIMITS,
   PRIORITY,
   WEEKDAYS,
   WHEN_NAME,
@@ -21,6 +22,7 @@ import {
   whenFor,
   windowsFor,
   type Alerts,
+  type Limits,
   type Preview,
   type Rule,
   type RuleDraft,
@@ -37,6 +39,7 @@ const BLANK: RuleDraft = {
   send: { when: "above", value: 10 },
   message: { ...messageFor("above"), priority: 3, tags: [], click: "", buttons: [] },
   destinations: [],
+  limits: NO_LIMITS,
 }
 
 /** A small Select: a value and its choices. */
@@ -315,7 +318,7 @@ function PreviewCard({ preview, error, priority }: { preview: Preview | null; er
 export function RuleForm({ rule, alerts, close, saved }: { rule: Rule | "new" | null; alerts: Alerts; close: () => void; saved: () => void }) {
   const old = rule !== null && rule !== "new" ? rule : null
   const [draft, setDraft] = useState<RuleDraft>(
-    old ? { name: old.name, enabled: old.enabled, watch: old.watch, send: old.send, message: old.message, destinations: old.destinations } : BLANK,
+    old ? { name: old.name, enabled: old.enabled, watch: old.watch, send: old.send, message: old.message, destinations: old.destinations, limits: old.limits } : BLANK,
   )
   const [error, setError] = useState<string | null>(null)
   const [note, setNote] = useState<string | null>(null)
@@ -511,6 +514,10 @@ export function RuleForm({ rule, alerts, close, saved }: { rule: Rule | "new" | 
               </Field>
             </Part>
 
+            <Part title="Not too often">
+              <LimitFields limits={draft.limits} set={(limits) => set({ limits })} general={alerts.settings.quiet} />
+            </Part>
+
             <Part title="Where to">
               {alerts.destinations.length ? (
                 <div className="flex flex-col gap-1.5">
@@ -582,6 +589,47 @@ export function RuleForm({ rule, alerts, close, saved }: { rule: Rule | "new" | 
         </form>
       </SheetContent>
     </Sheet>
+  )
+}
+
+/** At most so many an hour and a day, a cool-down, and which quiet hours the rule keeps. */
+function LimitFields({ limits, set, general }: { limits: Limits; set: (next: Limits) => void; general: Alerts["settings"]["quiet"] }) {
+  const quiet = typeof limits.quiet === "object" ? "own" : limits.quiet
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="grid grid-cols-3 gap-3">
+        <Field label="At most, an hour">
+          <NumberInput label="At most an hour" min={1} value={limits.hour} set={(hour) => set({ ...limits, hour })} />
+        </Field>
+        <Field label="At most, a day">
+          <NumberInput label="At most a day" min={1} value={limits.day} set={(day) => set({ ...limits, day })} />
+        </Field>
+        <Field label="Not again for (h)">
+          <NumberInput label="Not again for hours" min={0.25} step={0.25} value={limits.cooldown} set={(cooldown) => set({ ...limits, cooldown })} />
+        </Field>
+      </div>
+      <Field label="Quiet hours">
+        <Choose<"default" | "never" | "own">
+          value={quiet}
+          choices={[
+            { value: "default", name: general ? `Like the rest (${general.from}–${general.to})` : "Like the rest (none set)" },
+            { value: "never", name: "Send any time" },
+            { value: "own", name: "Its own" },
+          ]}
+          set={(next) => set({ ...limits, quiet: next === "own" ? (general ?? { from: "23:00", to: "08:00" }) : next })}
+        />
+      </Field>
+      {typeof limits.quiet === "object" && (
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="From">
+            <Input type="time" value={limits.quiet.from} onChange={(e) => set({ ...limits, quiet: { ...(limits.quiet as { from: string; to: string }), from: e.target.value } })} required />
+          </Field>
+          <Field label="To">
+            <Input type="time" value={limits.quiet.to} onChange={(e) => set({ ...limits, quiet: { ...(limits.quiet as { from: string; to: string }), to: e.target.value } })} required />
+          </Field>
+        </div>
+      )}
+    </div>
   )
 }
 

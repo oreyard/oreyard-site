@@ -100,10 +100,20 @@ in `worker/rules.js`, the watching and sending in `worker/alerts.js`, the panel'
   destination), sends, and writes every message in `sent`, with the numbers behind it. A failed send is tried
   once more at the next check; at most 50 messages a day go out (ntfy.sh allows 250). The 01:40 India run also
   tidies old hits.
+- Before anything is sent: a pause (Pause all), the rule's snooze, its own limits (so many an hour or a day, a
+  cool-down) and the daily cap; what's held back is written down. Quiet hours (Settings, or a rule's own) hold
+  a message until they end; then what they held goes out together, one message per destination. Urgent ones
+  can come anyway. Schedules and quiet hours follow the time zone in Settings; days are still India's.
+- **GitHub news:** `POST /m/hook` keeps a failed run or a new release when it's signed with the secret
+  `HOOK_SECRET` (HMAC-SHA256 of `<time>.<body>`, headers `x-oreyard-time` and `x-oreyard-signature: sha256=…`,
+  at most 5 minutes old, each once; `worker/hook.js`). The `notify` workflow in each repo sends them, signed with
+  the repo secret `OREYARD_HOOK_SECRET` (the same value, set in each repo); for the site, when `deploy` fails, and only
+  the first failure in a row. Two ready-made rules watch them.
 - Topics work like passwords: kept in D1, shown masked, never sent back to the panel whole.
 - ntfy.sh works without an account. With one, its access token goes in the secret `NTFY_TOKEN`
   (`npx wrangler secret put NTFY_TOKEN`); it's only ever sent to ntfy.sh.
-- Locally: `npx wrangler dev … --test-scheduled`, then `curl "http://localhost:8790/cdn-cgi/handler/scheduled?cron=*/5+*+*+*+*"`
+- Messages and news older than 13 months are deleted in the 01:40 India run.
+- Locally: `npx wrangler dev … --test-scheduled --var HOOK_SECRET:<anything>`, then `curl "http://localhost:8790/cdn-cgi/handler/scheduled?cron=*/5+*+*+*+*"`
   runs a check; a destination may use `http://localhost:<port>` as its server there.
 
 The panel is never counted by Umami, never in search (`noindex`, `robots.txt`), and has no cookies of its own

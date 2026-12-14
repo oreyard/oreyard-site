@@ -8,7 +8,8 @@ import { after, afterEach, before, beforeEach, test } from "node:test"
 import { Miniflare, convertV4MiniflareOptions } from "miniflare"
 
 import { admin } from "./admin.js"
-import { DAILY_CAP, check, evaluate, lastDue, linkFor, reader, spanOf } from "./alerts.js"
+import { check, evaluate, linkFor, reader, spanOf } from "./alerts.js"
+import { lastDue } from "./clock.js"
 import { masked, readDestination, readRule, render } from "./rules.js"
 
 // Monday 14 Dec 2026, 00:00 in India.
@@ -18,7 +19,7 @@ const D = 86400
 
 let mf, db
 const migrate = async () => {
-  for (const file of ["0001_visitors.sql", "0002_hits.sql", "0003_goals.sql", "0004_alerts.sql"]) {
+  for (const file of ["0001_visitors.sql", "0002_hits.sql", "0003_goals.sql", "0004_alerts.sql", "0005_calm.sql"]) {
     const sql = readFileSync(new URL(`./migrations/${file}`, import.meta.url), "utf8").replace(/^\s*--.*$/gm, "")
     for (const statement of sql.split(";").map((s) => s.trim()).filter(Boolean)) await db.prepare(statement).run()
   }
@@ -38,7 +39,7 @@ after(() => mf.dispose())
 let posted, ntfyAnswers
 const realFetch = globalThis.fetch
 beforeEach(async () => {
-  for (const table of ["hits", "goals", "funnels", "rules", "destinations", "sent"]) await db.prepare(`DROP TABLE IF EXISTS ${table}`).run()
+  for (const table of ["hits", "goals", "funnels", "rules", "destinations", "sent", "alert_settings", "outside"]) await db.prepare(`DROP TABLE IF EXISTS ${table}`).run()
   await migrate()
   posted = []
   ntfyAnswers = []
@@ -100,15 +101,16 @@ const addDestination = (name = "Phone", server = "https://ntfy.sh", topic = "ore
 
 test("the ready-made rules are all ones the panel could have made", async () => {
   const rows = (await db.prepare("SELECT * FROM rules ORDER BY id").all()).results
-  assert.deepEqual(rows.map((r) => r.name), ["Goal: 20 PCs this week", "Daily summary", "Visitor spike", "Something looks broken"])
+  assert.deepEqual(rows.map((r) => r.name), ["Goal: 20 PCs this week", "Daily summary", "Visitor spike", "Something looks broken", "A GitHub run failed", "New release"])
   for (const row of rows) {
-    const asSent = { name: row.name, watch: JSON.parse(row.watch), send: JSON.parse(row.send), message: JSON.parse(row.message), destinations: [] }
+    const asSent = { name: row.name, watch: JSON.parse(row.watch), send: JSON.parse(row.send), message: JSON.parse(row.message), destinations: [], limits: JSON.parse(row.limits) }
     const checked = readRule(asSent)
     assert.equal(typeof checked, "object", `${row.name}: ${checked}`)
     // Kept exactly as the panel would save it, so "did what to watch change?" compares like with like.
     assert.equal(JSON.stringify(checked.watch), row.watch, row.name)
     assert.equal(JSON.stringify(checked.send), row.send, row.name)
     assert.equal(JSON.stringify(checked.message), row.message, row.name)
+    assert.equal(JSON.stringify(checked.limits), row.limits, row.name)
   }
 })
 
@@ -369,12 +371,12 @@ test("no more than the daily cap, whatever the rules say", async () => {
   await addDestination()
   await db.prepare("UPDATE rules SET enabled = 0").run()
   const at = MONDAY + 10 * H
-  await db.batch(Array.from({ length: DAILY_CAP }, () => db.prepare("INSERT INTO sent (at, rule_name, title, text, status) VALUES (?, 'x', 't', 't', 'sent')").bind(at - H)))
+  await db.batch(Array.from({ length: 50 }, () => db.prepare("INSERT INTO sent (at, rule_name, title, text, status) VALUES (?, 'x', 't', 't', 'sent')").bind(at - H)))
   await db.prepare("UPDATE rules SET enabled = 1, state = '{}' WHERE id = 1").run()
   await check(env({ active: 25 }), at)
   assert.equal(posted.length, 0)
   const held = await db.prepare("SELECT status, error FROM sent WHERE rule = 1").first()
-  assert.deepEqual(held, { status: "held", error: `over the daily cap of ${DAILY_CAP}` })
+  assert.deepEqual(held, { status: "held", error: "over the daily cap of 50" })
 })
 
 const call = (path, method = "GET", body, more = {}) =>

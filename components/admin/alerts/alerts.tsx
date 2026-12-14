@@ -1,6 +1,6 @@
 "use client"
 
-import { BellOff, BellRing, CircleAlert, CircleCheck, CirclePause, Pencil, Plus } from "lucide-react"
+import { BellOff, BellRing, CircleAlert, CircleCheck, CirclePause, Clock, Layers, Moon, Pause, Pencil, Play, Plus } from "lucide-react"
 import { useState } from "react"
 import { cn } from "cn"
 
@@ -10,9 +10,10 @@ import { useNow } from "@/components/admin/range-picker"
 import { useAdminData } from "@/components/admin/use-admin-data"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
-import { alertFailure, ask, ruleWords, type Alerts, type Rule, type Sent } from "@/lib/admin/alerts"
+import { alertFailure, ask, ruleWords, untilWords, type Alerts, type Rule, type Sent } from "@/lib/admin/alerts"
 import { ago } from "@/lib/admin/website"
 
 /** Goals and alerts → the alert rules, and every message sent or held back. */
@@ -32,22 +33,62 @@ export function AlertsSection() {
 
   /** On or off, straight from the list. */
   const toggle = async (rule: Rule, enabled: boolean) => {
-    const { id, name, watch, send, message, destinations: to } = rule
-    const answer = await ask("PUT", `/admin/api/rules/${id}`, { name, enabled, watch, send, message, destinations: to })
+    const { id, name, watch, send, message, destinations: to, limits } = rule
+    const answer = await ask("PUT", `/admin/api/rules/${id}`, { name, enabled, watch, send, message, destinations: to, limits })
     setFailure(answer.error ? alertFailure(answer.error) : null)
     reload()
   }
+  /** Snoozes a rule for so many hours (0: wakes it), or pauses everything (true: until resumed). */
+  const snooze = async (rule: Rule, hours: number) => {
+    const answer = await ask("POST", `/admin/api/rules/${rule.id}/snooze`, { until: hours ? now + hours * 3600 : null })
+    setFailure(answer.error ? alertFailure(answer.error) : null)
+    reload()
+  }
+  const pause = async (until: number | true | null) => {
+    const answer = await ask("POST", "/admin/api/alerts/pause", { until })
+    setFailure(answer.error ? alertFailure(answer.error) : null)
+    reload()
+  }
+  const paused = data.settings.paused === true || (typeof data.settings.paused === "number" && data.settings.paused > now)
 
   return (
     <div className="flex flex-col gap-8">
       <section className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-[15px] font-medium">Alerts</h2>
-          <Button onClick={() => setEditing("new")}>
-            <Plus />
-            New alert
-          </Button>
+          <span className="flex items-center gap-2">
+            {!paused && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline">
+                    <Pause />
+                    Pause all
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onSelect={() => pause(now + 3600)}>For an hour</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => pause(now + 86400)}>For a day</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => pause(now + 7 * 86400)}>For a week</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => pause(true)}>Until I resume</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+            <Button onClick={() => setEditing("new")}>
+              <Plus />
+              New alert
+            </Button>
+          </span>
         </div>
+        {paused && (
+          <p className="flex items-center gap-2 rounded-lg border border-dashed px-3 py-2 text-[13px]">
+            <Pause className="size-4 shrink-0" />
+            <span className="flex-1">Everything is paused{data.settings.paused === true ? "" : ` ${untilWords(data.settings.paused as number, now)}`}.</span>
+            <Button size="sm" variant="outline" onClick={() => pause(null)}>
+              <Play />
+              Resume
+            </Button>
+          </p>
+        )}
         {!data.destinations.length && (
           <p className="flex items-center gap-2 rounded-lg border border-dashed px-3 py-2 text-[13px] text-muted-foreground">
             <BellOff className="size-4 shrink-0" />
@@ -73,6 +114,12 @@ export function AlertsSection() {
                 <div className={cn("min-w-0 flex-1", !rule.enabled && "opacity-60")}>
                   <p className="truncate text-[14px] font-medium">{rule.name}</p>
                   <p className="truncate text-[12px] text-muted-foreground">{ruleWords(rule, metrics, windows)}</p>
+                  {rule.snoozed !== null && rule.snoozed > now && (
+                    <p className="mt-0.5 flex items-center gap-1 text-[12px] text-muted-foreground">
+                      <Moon className="size-3.5 shrink-0" />
+                      Snoozed {untilWords(rule.snoozed, now)}
+                    </p>
+                  )}
                   {rule.error && (
                     <p className="mt-0.5 flex items-center gap-1 text-[12px] text-[var(--viz-down)]">
                       <CircleAlert className="size-3.5 shrink-0" />
@@ -90,6 +137,25 @@ export function AlertsSection() {
                   </span>
                   <span>{rule.sent ? `Sent ${ago(rule.sent, now)}` : "Not sent yet"}</span>
                 </div>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" className="size-8 shrink-0" aria-label={`Snooze “${rule.name}”`}>
+                      <Moon />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuLabel>Snooze</DropdownMenuLabel>
+                    <DropdownMenuItem onSelect={() => snooze(rule, 1)}>For an hour</DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => snooze(rule, 24)}>For a day</DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => snooze(rule, 24 * 7)}>For a week</DropdownMenuItem>
+                    {rule.snoozed !== null && rule.snoozed > now && (
+                      <>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onSelect={() => snooze(rule, 0)}>Wake it up</DropdownMenuItem>
+                      </>
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
                 <Button variant="ghost" size="icon" className="size-8 shrink-0" onClick={() => setEditing(rule)} aria-label={`Change “${rule.name}”`}>
                   <Pencil />
                 </Button>
@@ -116,6 +182,8 @@ const STATUS = {
   sent: { icon: CircleCheck, name: "Sent", tone: "text-[var(--viz-up)]" },
   failed: { icon: CircleAlert, name: "Failed", tone: "text-[var(--viz-down)]" },
   held: { icon: CirclePause, name: "Held back", tone: "text-muted-foreground" },
+  queued: { icon: Clock, name: "Waiting for quiet hours to end", tone: "text-muted-foreground" },
+  grouped: { icon: Layers, name: "Sent with the others after quiet hours", tone: "text-[var(--viz-up)]" },
 }
 
 /** "Why did I get this?": the numbers the rule saw, in words. */
@@ -127,6 +195,7 @@ function why(numbers: Sent["numbers"]) {
   if ("before" in numbers && numbers.before !== null) words.push(`the time before ${n(numbers.before)}`)
   if ("usual" in numbers) words.push(`usually ${n(numbers.usual)}`)
   if ("count" in numbers) words.push(`${n(numbers.count)} new`)
+  if ("grouped" in numbers) words.push(`${n(numbers.grouped)} held by quiet hours, in one message`)
   return words.length ? words.join(", ") : null
 }
 

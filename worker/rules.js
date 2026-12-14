@@ -2,7 +2,9 @@
 // worker/migrations/0004_alerts.sql). Everything the panel sends is checked here before it's kept;
 // worker/alerts.js does the watching and the sending.
 
+import { DEFAULT_TZ, isTime, isTimeZone } from "./clock.js"
 import { EVENTS } from "./hits.js"
+import { OUTSIDE } from "./hook.js"
 import { FIELDS } from "./website.js"
 
 /** Over what time a number is counted. `day`: whole days, which the app's numbers need. */
@@ -44,6 +46,8 @@ export const WATCH = {
   ...Object.fromEntries(
     Object.keys(EVENTS).map((name) => [`site.event.${name}`, { name: `Website event “${name}”`, group: "Website events", windows: SITE, filters: true, each: true }]),
   ),
+  // News from outside (worker/hook.js).
+  ...Object.fromEntries(Object.entries(OUTSIDE).map(([kind, o]) => [`hook.${kind}`, { name: o.name, group: "GitHub", windows: SITE, each: true }])),
 }
 
 export const WHEN = ["reaches", "above", "below", "usual", "each", "schedule"]
@@ -53,8 +57,8 @@ const PRIORITY = [1, 2, 3, 4, 5]
 const isText = (value, most, least = 1) => typeof value === "string" && value.trim().length >= least && value.length <= most
 const isWhole = (value, least, most) => Number.isInteger(value) && value >= least && value <= most
 const isNumber = (value) => typeof value === "number" && Number.isFinite(value) && Math.abs(value) <= 1e12
-/** A link a message may open: https, or one with {link} (the panel's page) in it. */
-const isLink = (value) => typeof value === "string" && value.length <= 500 && (/^https:\/\/[^\s]+$/.test(value) || value.startsWith("{link}"))
+/** A link a message may open: https, or {link} (the panel's page for it) or {url} (GitHub's page for the news). */
+const isLink = (value) => typeof value === "string" && value.length <= 500 && (/^https:\/\/[^\s]+$/.test(value) || value.startsWith("{link}") || value.startsWith("{url}"))
 
 function readFilters(list) {
   if (!Array.isArray(list) || list.length > 10) return null
@@ -105,7 +109,7 @@ function readSend(send, watch) {
       return metric.each ? { when: "each" } : "bad-each"
     case "schedule": {
       const { every, time, weekday = 1, monthday = 1, metrics } = send
-      if (!["day", "week", "month"].includes(every) || typeof time !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return "bad-schedule"
+      if (!["day", "week", "month"].includes(every) || !isTime(time)) return "bad-schedule"
       if (!isWhole(weekday, 0, 6) || !isWhole(monthday, 1, 28)) return "bad-schedule"
       if (!Array.isArray(metrics) || metrics.length < 1 || metrics.length > 12 || !metrics.every((m) => Object.hasOwn(WATCH, m))) return "bad-schedule"
       return { when: "schedule", every, time, weekday, monthday, metrics: [...new Set(metrics)] }
@@ -125,6 +129,41 @@ function readMessage(message) {
   return { title, text, priority, tags, click, buttons: buttons.map((b) => ({ label: b.label.trim(), url: b.url })) }
 }
 
+/** Quiet hours: from and to, different times (over midnight is fine). */
+const readQuiet = (quiet) => (quiet && isTime(quiet.from) && isTime(quiet.to) && quiet.from !== quiet.to ? { from: quiet.from, to: quiet.to } : null)
+
+/**
+ * A rule's own limits: at most so many an hour and a day, not again within `cooldown` hours, and its
+ * quiet hours ("default": the ones in Settings; "never": it may send any time; or its own).
+ */
+export function readLimits(limits = {}) {
+  if (!limits || typeof limits !== "object") return "bad-limits"
+  const { hour = null, day = null, cooldown = null, quiet = "default" } = limits
+  if (!(hour === null || isWhole(hour, 1, 60)) || !(day === null || isWhole(day, 1, 250))) return "bad-limits"
+  if (!(cooldown === null || (isNumber(cooldown) && cooldown >= 0.25 && cooldown <= 168))) return "bad-limits"
+  const own = typeof quiet === "object" ? readQuiet(quiet) : null
+  if (quiet !== "default" && quiet !== "never" && !own) return "bad-quiet"
+  return { hour, day, cooldown, quiet: own ?? quiet }
+}
+
+/** Settings for every rule: quiet hours (or none), whether urgent breaks through, the daily cap, the time zone. */
+export function readSettings(body) {
+  if (!body || typeof body !== "object") return "bad-settings"
+  const quiet = body.quiet === null ? null : readQuiet(body.quiet)
+  if (body.quiet !== null && !quiet) return "bad-quiet"
+  if (typeof body.urgent !== "boolean" || !isWhole(body.cap, 1, 250)) return "bad-settings"
+  const tz = body.tz ?? DEFAULT_TZ
+  if (!isTimeZone(tz)) return "bad-tz"
+  return { quiet, urgent: body.urgent, cap: body.cap, tz }
+}
+
+/** Until when a snooze or pause lasts: null (not), a time within a year from `at`, or (pause only) true. */
+export function readUntil(body, at, forever = false) {
+  const until = body?.until
+  if (until === null || (forever && until === true)) return { until }
+  return isWhole(until, at + 60, at + 366 * 86400) ? { until } : null
+}
+
 /** A rule as the panel sends it, checked; or the word for what's wrong. */
 export function readRule(body) {
   if (!body || typeof body !== "object") return "bad-rule"
@@ -139,7 +178,9 @@ export function readRule(body) {
   if (typeof message === "string") return message
   const destinations = body.destinations ?? []
   if (!Array.isArray(destinations) || destinations.length > 20 || !destinations.every((d) => isWhole(d, 1, 1e9))) return "bad-destinations"
-  return { name, enabled: body.enabled !== false, watch, send, message, destinations: [...new Set(destinations)] }
+  const limits = readLimits(body.limits)
+  if (typeof limits === "string") return limits
+  return { name, enabled: body.enabled !== false, watch, send, message, destinations: [...new Set(destinations)], limits }
 }
 
 /** A destination as the panel sends it: a name, an ntfy server, and a topic. */
@@ -162,4 +203,4 @@ export const masked = (topic) => (topic.length <= 6 ? "••••" : `${topic.
 export const render = (template, fill) => template.replace(/\{([a-z_]+)\}/g, (all, key) => (Object.hasOwn(fill, key) && fill[key] !== null && fill[key] !== undefined ? String(fill[key]) : all))
 
 /** What each kind of rule's messages may use. */
-export const FILL_INS = ["name", "value", "metric", "period", "target", "threshold", "change", "usual", "count", "list", "top_source", "top_country", "link"]
+export const FILL_INS = ["name", "value", "metric", "period", "target", "threshold", "change", "usual", "count", "list", "top_source", "top_country", "link", "url"]

@@ -16,8 +16,14 @@ export type Send =
 export type Button = { label: string; url: string }
 export type Message = { title: string; text: string; priority: number; tags: string[]; click: string; buttons: Button[] }
 
-export type RuleDraft = { name: string; enabled: boolean; watch: Watch; send: Send; message: Message; destinations: number[] }
-export type Rule = RuleDraft & { id: number; created: number; checked: number | null; error: string | null; sent: number | null }
+export type Quiet = { from: string; to: string }
+/** A rule's own limits; `quiet`: the general quiet hours ("default"), none ("never"), or its own. */
+export type Limits = { hour: number | null; day: number | null; cooldown: number | null; quiet: "default" | "never" | Quiet }
+export type RuleDraft = { name: string; enabled: boolean; watch: Watch; send: Send; message: Message; destinations: number[]; limits: Limits }
+export type Rule = RuleDraft & { id: number; created: number; checked: number | null; error: string | null; sent: number | null; snoozed: number | null }
+/** For every rule. `paused`: null, true (until resumed) or until a time. */
+export type Settings = { quiet: Quiet | null; urgent: boolean; cap: number; tz: string; paused: null | true | number }
+export const NO_LIMITS: Limits = { hour: null, day: null, cooldown: null, quiet: "default" }
 
 export type Destination = { id: number; name: string; server: string; topic: string; created: number }
 export type Sent = {
@@ -29,11 +35,13 @@ export type Sent = {
   destination_name: string | null
   title: string
   text: string
-  status: "sent" | "failed" | "held"
+  status: "sent" | "failed" | "held" | "queued" | "grouped"
   error: string | null
   numbers: Record<string, unknown> | null
   test: boolean
   tries: number
+  release: number | null
+  via: number | null
 }
 
 export type Alerts = {
@@ -41,6 +49,8 @@ export type Alerts = {
   destinations: Destination[]
   sent: Sent[]
   token: boolean
+  settings: Settings
+  hook: { set: boolean; last: { at: number; kind: string; repo: string; title: string; branch: string | null; url: string } | null }
   watch: WatchMetric[]
   windows: { id: string; name: string }[]
   when: When[]
@@ -150,7 +160,7 @@ export function ruleWords(rule: RuleDraft, metrics: Map<string, WatchMetric>, wi
     case "usual":
       return `${what}${filtered}, ${send.percent}% ${send.direction} usual`
     case "each":
-      return `Each new one: ${what}${filtered}`
+      return `Each new one: ${metrics.get(rule.watch.metric)?.name ?? rule.watch.metric}${filtered}`
   }
 }
 const nth = (n: number) => (n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th")
@@ -168,9 +178,14 @@ export function alertFailure(error: string) {
     "bad-schedule": "A schedule needs a time (like 21:00) and 1 to 12 numbers.",
     "bad-message": "The title (200 letters) and text (2 000) can't be empty or longer.",
     "bad-tags": "Tags are emoji short names, like tada or warning (5 at most).",
-    "bad-link": "Links must start with https:// or {link}.",
-    "bad-buttons": "Each button needs a name and a link (https:// or {link}); 3 at most.",
+    "bad-link": "Links must start with https://, {link} or {url}.",
+    "bad-buttons": "Each button needs a name and a link (https://, {link} or {url}); 3 at most.",
     "bad-destinations": "Pick destinations from the list.",
+    "bad-limits": "Limits are whole numbers: 1–60 an hour, 1–250 a day; a cool-down of 0.25 to 168 hours.",
+    "bad-quiet": "Quiet hours need two different times.",
+    "bad-settings": "The daily cap is 1 to 250.",
+    "bad-tz": "That time zone isn't known.",
+    "bad-until": "Pick a time in the next year.",
     "bad-server": "The server must be an https:// address.",
     "bad-topic": "A topic is 1 to 64 letters, numbers, - and _.",
     "too-many": "There are too many already.",
@@ -204,4 +219,12 @@ export function randomTopic() {
   const letters = "abcdefghijkmnpqrstuvwxyz23456789"
   const bytes = crypto.getRandomValues(new Uint8Array(20))
   return `oreyard-${Array.from(bytes, (b) => letters[b % letters.length]).join("")}`
+}
+
+const clock = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" })
+const dayClock = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
+/** "until 14:30", or with the day when it isn't today. */
+export function untilWords(until: number, now: number) {
+  const date = new Date(until * 1000)
+  return `until ${new Date(now * 1000).toDateString() === date.toDateString() ? clock.format(date) : dayClock.format(date)}`
 }

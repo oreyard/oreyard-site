@@ -1,8 +1,11 @@
 // The admin panel's alerts: every 5 minutes (the site's cron) each rule's number is measured, its
 // "when to send" decided, and its message sent by ntfy to its destinations. Every message, and every
 // one held back or failed, goes into `sent`. Rules and their checks: worker/rules.js.
-// Days and times are India's, like the counter's.
+// Before anything is sent: a pause, the rule's snooze and limits, the daily cap, and quiet hours (what
+// they hold goes out afterwards, together). Days are India's, like the counter's; schedules and quiet
+// hours follow the time zone in Settings (worker/clock.js).
 
+import { DEFAULT_TZ, lastDue, quietUntil, wallClock } from "./clock.js"
 import { WATCH, WINDOWS, masked, render } from "./rules.js"
 import { SUMMARY, where } from "./website.js"
 
@@ -16,8 +19,10 @@ const LATE = 30
 const LOOK_BACK = 3600
 const SITE_URL = "https://oreyard.suraniharsh.com"
 const ICON = `${SITE_URL}/icon-192.png`
-/** At most this many messages a day, whatever the rules say (ntfy.sh allows 250). Tests always go. */
-export const DAILY_CAP = 50
+/** Settings for every rule, until they're changed in the panel (migration 0005 starts with the same). */
+export const DEFAULT_SETTINGS = { quiet: { from: "23:00", to: "08:00" }, urgent: true, cap: 50, tz: DEFAULT_TZ, paused: null }
+/** `sent` and `outside` are kept as long as the hits (13 months). */
+const KEEP_FOR = 395 * 86400
 
 const midnight = (at) => Math.floor((at + INDIA) / DAY) * DAY - INDIA
 const numberWords = (n) => Number(n).toLocaleString("en-US", { maximumFractionDigits: 1 })
@@ -76,9 +81,19 @@ export function reader(env, at) {
       return row[metric.slice(5)] ?? 0
     })
 
+  /** News from outside (worker/hook.js) of one kind, between two times. */
+  const outside = (kind, from, to) =>
+    once(`hook:${kind}:${from}:${to}`, async () => (await db.prepare("SELECT COUNT(*) AS n FROM outside WHERE kind = ? AND at >= ? AND at < ?").bind(kind, from, to).first())?.n ?? 0)
+
   /** One number over a window, and over the same time just before. */
   const measure = async ({ metric, window, filters = [], match = "all" }) => {
     if (metric === "app.silent") return { value: await silence(), before: null }
+    if (metric.startsWith("hook.")) {
+      const span = spanOf(window, at)
+      const kind = metric.slice(5)
+      const [value, before] = await Promise.all([outside(kind, span.from, span.to), span.before ? outside(kind, span.before.from, span.before.to) : null])
+      return { value, before }
+    }
     if (metric === "site.silent") {
       const range = where({ filters, match }, 0, at + 1)
       const row = await db.prepare(`SELECT at FROM hits WHERE ${range.sql} ORDER BY at DESC LIMIT 1`).bind(...range.binds).first()
@@ -134,6 +149,10 @@ export function reader(env, at) {
    * started before had a hit at most ONE_VISIT before `since`, so that's as far back as it looks.
    */
   const fresh = async ({ metric, filters = [], match = "all" }, since, upto) => {
+    if (metric.startsWith("hook.")) {
+      const { results } = await db.prepare("SELECT repo, title, branch, url FROM outside WHERE kind = ? AND at > ? AND at <= ? ORDER BY at LIMIT 200").bind(metric.slice(5), since, upto).all()
+      return { count: results.length, words: results.map((r) => `${r.repo} ${r.title}${r.branch ? ` (${r.branch})` : ""}`), url: results.at(-1)?.url }
+    }
     const range = where({ filters, match }, since + 1, upto + 1)
     if (metric === "site.visits") {
       const rows = await db
@@ -173,6 +192,7 @@ export function linkFor({ metric, window, filters = [], match = "all" }) {
   if (preset) search.set("range", preset)
   for (const f of filters) search.append("f", `${f.field}:${f.op}:${f.value}`)
   if (match === "any" && filters.length > 1) search.set("match", "any")
+  if (metric.startsWith("hook.")) return `${SITE_URL}/admin/alerts`
   let page = "/admin/app"
   if (metric.startsWith("site.")) {
     page = window === "15m" || window === "1h" || window === "now" ? "/admin/website/realtime" : metric.startsWith("site.event.") ? "/admin/website/events" : "/admin/website"
@@ -180,27 +200,6 @@ export function linkFor({ metric, window, filters = [], match = "all" }) {
   }
   const text = page.endsWith("/realtime") ? "" : search.toString()
   return `${SITE_URL}${page}${text ? `?${text}` : ""}`
-}
-
-/** The last moment a schedule was due, at or before `at` (India's time). */
-export function lastDue({ every, time, weekday, monthday }, at) {
-  const [h, m] = time.split(":").map(Number)
-  const local = new Date((at + INDIA) * 1000)
-  const y = local.getUTCFullYear()
-  const mo = local.getUTCMonth()
-  const d = local.getUTCDate()
-  const moment = (year, month, day) => Date.UTC(year, month, day, h, m) / 1000 - INDIA
-  if (every === "day") {
-    const today = moment(y, mo, d)
-    return today <= at ? today : moment(y, mo, d - 1)
-  }
-  if (every === "week") {
-    const back = (local.getUTCDay() - weekday + 7) % 7
-    const day = moment(y, mo, d - back)
-    return day <= at ? day : moment(y, mo, d - back - 7)
-  }
-  const day = moment(y, mo, monthday)
-  return day <= at ? day : moment(y, mo - 1, monthday)
 }
 
 /** How often a rule is worth measuring: long windows change slowly, and every check reads rows. */
@@ -215,7 +214,7 @@ const gapFor = ({ watch, send }) => {
  * One rule, at `at`: what it sees, whether to send now, and what to remember. `test`: always send
  * (the panel's "Send a test now"), and remember nothing.
  */
-export async function evaluate(rule, state, at, read, { test = false } = {}) {
+export async function evaluate(rule, state, at, read, { test = false, tz = DEFAULT_TZ } = {}) {
   const { watch, send } = rule
   const metric = WATCH[watch.metric]
   const next = { ...state, checked: at }
@@ -223,7 +222,7 @@ export async function evaluate(rule, state, at, read, { test = false } = {}) {
   let fire = test
 
   if (send.when === "schedule") {
-    const due = lastDue(send, at)
+    const due = lastDue(send, at, tz)
     if (!test && due <= (state.last ?? state.since ?? rule.created)) return { fire: false, state }
     next.last = due
     fire = true
@@ -264,7 +263,7 @@ export async function evaluate(rule, state, at, read, { test = false } = {}) {
     next.since = upto
     fire = test || got.count > 0
     const shownWords = got.words.slice(0, 10).join(", ") + (got.words.length > 10 ? ` and ${got.words.length - 10} more` : "")
-    Object.assign(fill, { count: got.count, value: got.count, list: shownWords })
+    Object.assign(fill, { count: got.count, value: got.count, list: shownWords, url: got.url })
     return { fire, fill, state: test ? state : next, numbers: { count: got.count } }
   }
 
@@ -326,12 +325,14 @@ async function post(env, destination, payload) {
 }
 
 /** The message for ntfy: words filled in, within ntfy's sizes, the panel's page on tap. */
+/** Text cut to fit ntfy's sizes, in bytes. */
+const cut = (text, bytes) => {
+  const encoded = new TextEncoder().encode(text)
+  return encoded.length <= bytes ? text : `${new TextDecoder().decode(encoded.slice(0, bytes - 3)).replace(/�$/, "")}…`
+}
+
 function payloadFor(rule, fill, test) {
   const { message } = rule
-  const cut = (text, bytes) => {
-    const encoded = new TextEncoder().encode(text)
-    return encoded.length <= bytes ? text : `${new TextDecoder().decode(encoded.slice(0, bytes - 3)).replace(/�$/, "")}…`
-  }
   const title = cut(`${test ? "Test: " : ""}${render(message.title, fill)}`, 250)
   const text = cut(render(message.text, fill), 3800)
   return {
@@ -339,23 +340,59 @@ function payloadFor(rule, fill, test) {
     message: text,
     priority: message.priority,
     tags: message.tags,
-    click: render(message.click || "{link}", fill),
+    // {url} with no news behind it (a test, a count) falls back to the panel; a button without a link goes.
+    click: https(render(message.click || "{link}", fill)) ?? fill.link,
     icon: ICON,
-    actions: message.buttons.map((b) => ({ action: "view", label: b.label, url: render(b.url, fill) })),
+    actions: message.buttons.map((b) => ({ action: "view", label: b.label, url: https(render(b.url, fill)) })).filter((b) => b.url),
   }
 }
+const https = (url) => (/^https:\/\/[^\s{}]+$/.test(url) ? url : null)
 
-/** Sends a rule's message to its destinations (none chosen: all of them) and writes it all down. */
-async function deliver(env, rule, fill, numbers, destinations, at, test) {
+const timeWords = (at, tz) => {
+  const c = wallClock(tz, at)
+  return `${String(c.hour).padStart(2, "0")}:${String(c.minute).padStart(2, "0")}`
+}
+
+/** Why a rule's message can't go now (a pause, its snooze, its limits, the daily cap), or null. */
+async function heldBecause(db, rule, settings, at, count) {
+  if (settings.paused === true || settings.paused > at) return "everything is paused"
+  if (rule.snoozed > at) return `snoozed until ${timeWords(rule.snoozed, settings.tz)}`
+  const { hour, day, cooldown } = rule.limits
+  if (rule.id && (hour || day || cooldown)) {
+    const since = Math.min(at - DAY, at - (cooldown ?? 0) * 3600)
+    const row = await db
+      .prepare(
+        `SELECT COUNT(DISTINCT CASE WHEN at > ?1 THEN at END) AS hour, COUNT(DISTINCT CASE WHEN at > ?2 THEN at END) AS day, MAX(at) AS last
+         FROM sent WHERE rule = ?3 AND test = 0 AND status IN ('sent', 'failed', 'queued', 'grouped') AND at > ?4`,
+      )
+      .bind(at - 3600, at - DAY, rule.id, since)
+      .first()
+    if (hour && row.hour >= hour) return `at most ${hour} an hour`
+    if (day && row.day >= day) return `at most ${day} a day`
+    if (cooldown && row.last && at - row.last < cooldown * 3600) return `not again within ${cooldown} h`
+  }
+  const { n } = await db.prepare("SELECT COUNT(*) AS n FROM sent WHERE at > ? AND status IN ('sent', 'failed', 'queued') AND test = 0").bind(at - DAY).first()
+  if (n + count > settings.cap) return `over the daily cap of ${settings.cap}`
+  return null
+}
+
+/** The quiet hours a rule keeps: its own, the general ones, or none. */
+const quietOf = (rule, settings) => (rule.limits.quiet === "never" ? null : rule.limits.quiet === "default" ? settings.quiet : rule.limits.quiet)
+
+/**
+ * Sends a rule's message to its destinations (none chosen: all of them) and writes it all down. A test
+ * always goes; anything else is first checked against the pause, snooze, limits, cap and quiet hours.
+ */
+async function deliver(env, rule, fill, numbers, destinations, at, { test = false, settings = DEFAULT_SETTINGS } = {}) {
   const db = env.VISITS
   const payload = payloadFor(rule, fill, test)
   const to = rule.destinations.length ? destinations.filter((d) => rule.destinations.includes(d.id)) : destinations
-  const log = (destination, status, error) =>
+  const log = (destination, status, error, release = null) =>
     db
       .prepare(
-        "INSERT INTO sent (at, rule, rule_name, destination, destination_name, title, text, status, error, numbers, test, payload) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO sent (at, rule, rule_name, destination, destination_name, title, text, status, error, numbers, test, payload, release) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
       )
-      .bind(at, rule.id ?? null, rule.name, destination?.id ?? null, destination?.name ?? null, payload.title, payload.message, status, error, JSON.stringify(numbers ?? {}), test ? 1 : 0, JSON.stringify(payload))
+      .bind(at, rule.id ?? null, rule.name, destination?.id ?? null, destination?.name ?? null, payload.title, payload.message, status, error, JSON.stringify(numbers ?? {}), test ? 1 : 0, JSON.stringify(payload), release)
       .run()
   if (!to.length) {
     const why = destinations.length ? "its destinations were deleted" : "no destination yet"
@@ -363,10 +400,16 @@ async function deliver(env, rule, fill, numbers, destinations, at, test) {
     return [{ status: "held", error: why }]
   }
   if (!test) {
-    const { n } = await db.prepare("SELECT COUNT(*) AS n FROM sent WHERE at > ? AND status IN ('sent', 'failed') AND test = 0").bind(at - DAY).first()
-    if (n + to.length > DAILY_CAP) {
-      await Promise.all(to.map((d) => log(d, "held", `over the daily cap of ${DAILY_CAP}`)))
-      return to.map(() => ({ status: "held", error: "cap" }))
+    const why = await heldBecause(db, rule, settings, at, to.length)
+    if (why) {
+      await Promise.all(to.map((d) => log(d, "held", why)))
+      return to.map((d) => ({ destination: d.name, status: "held", error: why }))
+    }
+    const release = quietUntil(quietOf(rule, settings), at, settings.tz)
+    if (release && !(settings.urgent && payload.priority === 5)) {
+      const why = `quiet hours, until ${timeWords(release, settings.tz)}`
+      await Promise.all(to.map((d) => log(d, "queued", why, release)))
+      return to.map((d) => ({ destination: d.name, status: "queued", error: why }))
     }
   }
   return Promise.all(
@@ -378,6 +421,47 @@ async function deliver(env, rule, fill, numbers, destinations, at, test) {
   )
 }
 
+/**
+ * What quiet hours held, once they're over: for each destination one message, alone as it was or, for
+ * several, "3 alerts from quiet hours" with a line each. Nothing goes while everything is paused.
+ */
+async function release(env, at, destinations, settings) {
+  if (settings.paused === true || settings.paused > at) return
+  const db = env.VISITS
+  const { results } = await db.prepare("SELECT id, destination, rule_name, payload FROM sent WHERE status = 'queued' AND release <= ? ORDER BY id").bind(at).all()
+  const byDestination = Map.groupBy(results, (row) => row.destination)
+  for (const [id, rows] of byDestination) {
+    const destination = destinations.find((d) => d.id === id)
+    const ids = rows.map((r) => r.id)
+    if (!destination) {
+      await db.prepare(`UPDATE sent SET status = 'held', error = 'the destination was deleted' WHERE id IN (${ids.map(() => "?").join(", ")})`).bind(...ids).run()
+      continue
+    }
+    const payloads = rows.map((r) => JSON.parse(r.payload))
+    const payload =
+      payloads.length === 1
+        ? payloads[0]
+        : {
+            title: `${payloads.length} alerts from quiet hours`,
+            message: cut(payloads.map((p) => `• ${p.title}${p.message ? `: ${p.message.split("\n")[0].slice(0, 120)}` : ""}`).join("\n"), 3800),
+            priority: Math.max(...payloads.map((p) => p.priority)),
+            tags: ["sunrise"],
+            click: `${SITE_URL}/admin/alerts`,
+            icon: ICON,
+            actions: [],
+          }
+    const name = payloads.length === 1 ? `${rows[0].rule_name} (after quiet hours)` : "After quiet hours"
+    const error = await post(env, destination, payload)
+    const made = await db
+      .prepare(
+        "INSERT INTO sent (at, rule, rule_name, destination, destination_name, title, text, status, error, numbers, test, payload) VALUES (?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?) RETURNING id",
+      )
+      .bind(at, name, destination.id, destination.name, payload.title, payload.message, error ? "failed" : "sent", error, JSON.stringify({ grouped: rows.length }), JSON.stringify(payload))
+      .first()
+    await db.prepare(`UPDATE sent SET status = 'grouped', error = NULL, via = ? WHERE id IN (${ids.map(() => "?").join(", ")})`).bind(made.id, ...ids).run()
+  }
+}
+
 const parsed = (row) => ({
   ...row,
   enabled: Boolean(row.enabled),
@@ -386,37 +470,56 @@ const parsed = (row) => ({
   message: JSON.parse(row.message),
   destinations: JSON.parse(row.destinations),
   state: JSON.parse(row.state),
+  limits: { hour: null, day: null, cooldown: null, quiet: "default", ...JSON.parse(row.limits ?? "{}") },
+  snoozed: row.snoozed ?? null,
 })
 
-/** The 5-minute check: every rule that's on, then one more try for what failed in the last hour. */
+/** The settings for every rule, as saved in the panel. */
+export async function settingsOf(db) {
+  const row = await db.prepare("SELECT value FROM alert_settings WHERE id = 1").first()
+  return { ...DEFAULT_SETTINGS, ...(row ? JSON.parse(row.value) : {}) }
+}
+
+/**
+ * The 5-minute check: every rule that's on; then what quiet hours held, if they're over; then one more
+ * try for what failed in the last hour.
+ */
 export async function check(env, at) {
   const db = env.VISITS
-  const [{ results: rules }, { results: destinations }] = await db.batch([
+  const [{ results: rules }, { results: destinations }, { results: saved }] = await db.batch([
     db.prepare("SELECT * FROM rules WHERE enabled = 1 ORDER BY id"),
     db.prepare("SELECT * FROM destinations ORDER BY id"),
+    db.prepare("SELECT value FROM alert_settings WHERE id = 1"),
   ])
   if (!destinations.length) return
+  const settings = { ...DEFAULT_SETTINGS, ...(saved[0] ? JSON.parse(saved[0].value) : {}) }
   const read = reader(env, at)
   for (const row of rules) {
     const rule = parsed(row)
     let result
     try {
-      result = await evaluate(rule, rule.state, at, read)
+      result = await evaluate(rule, rule.state, at, read, { tz: settings.tz })
       delete result.state.error
     } catch (error) {
       result = { fire: false, state: { ...rule.state, checked: at, error: String(error?.message ?? error).slice(0, 200) } }
     }
-    if (result.fire) await deliver(env, rule, await withTops(rule, result.fill, read), result.numbers, destinations, at, false)
+    if (result.fire) await deliver(env, rule, await withTops(rule, result.fill, read), result.numbers, destinations, at, { settings })
     if (JSON.stringify(result.state) !== row.state) await db.prepare("UPDATE rules SET state = ? WHERE id = ?").bind(JSON.stringify(result.state), rule.id).run()
   }
+  await release(env, at, destinations, settings)
   await retry(env, at, destinations)
+}
+
+/** Once a day (the 01:40 India check): messages and news older than 13 months go. */
+export async function forgetOld(db, at) {
+  await db.batch([db.prepare("DELETE FROM sent WHERE at < ?").bind(at - KEEP_FOR), db.prepare("DELETE FROM outside WHERE at < ?").bind(at - KEEP_FOR)])
 }
 
 /** Failed sends of the last hour get one more try, at the check after the one that failed. */
 async function retry(env, at, destinations) {
   const db = env.VISITS
   const { results } = await db
-    .prepare("SELECT id, destination, payload FROM sent WHERE status = 'failed' AND tries = 1 AND at > ? AND at < ? AND rule IS NOT NULL AND test = 0")
+    .prepare("SELECT id, destination, payload FROM sent WHERE status = 'failed' AND tries = 1 AND at > ? AND at < ? AND test = 0 AND payload IS NOT NULL")
     .bind(at - 3600, at)
     .all()
   for (const row of results) {
@@ -429,15 +532,17 @@ async function retry(env, at, destinations) {
 /** "Send a test now": the rule's message with today's numbers, whatever its "when". */
 export async function testRule(env, rule, at) {
   const { results: destinations } = await env.VISITS.prepare("SELECT * FROM destinations ORDER BY id").all()
+  const settings = await settingsOf(env.VISITS)
   const read = reader(env, at)
-  const result = await evaluate(rule, rule.state ?? {}, at, read, { test: true })
-  return deliver(env, rule, await withTops(rule, result.fill, read), result.numbers, destinations, at, true)
+  const result = await evaluate(rule, rule.state ?? {}, at, read, { test: true, tz: settings.tz })
+  return deliver(env, rule, await withTops(rule, result.fill, read), result.numbers, destinations, at, { test: true })
 }
 
 /** The panel's live preview: what the rule sees now, and the message it would send. */
 export async function preview(env, rule, at) {
   const read = reader(env, at)
-  const result = await evaluate(rule, {}, at, read, { test: true })
+  const { tz } = await settingsOf(env.VISITS)
+  const result = await evaluate(rule, {}, at, read, { test: true, tz })
   const fill = await withTops(rule, result.fill, read)
   const payload = payloadFor(rule, fill, false)
   return { numbers: result.numbers, fill, title: payload.title, text: payload.message, click: payload.click, buttons: payload.actions }
