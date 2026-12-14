@@ -170,7 +170,7 @@ function Header() {
         <div className="ml-auto">
           {/* The range lives in the page's address, which a static page only knows in the browser. */}
           <Suspense fallback={<Skeleton className="h-8 w-56" />}>
-            <RangePicker />
+            <RangePicker days={page.range === "days"} />
           </Suspense>
         </div>
       )}

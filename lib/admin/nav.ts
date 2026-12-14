@@ -1,7 +1,10 @@
 import { BellRing, Globe, House, Pickaxe, Settings2, type LucideIcon } from "lucide-react"
 
-/** `range`: the page shows numbers over time, so the header has the date picker. */
-export type Page = { href: string; title: string; icon: LucideIcon; range?: boolean }
+/**
+ * `range`: the page shows numbers over time, so the header has the date picker. `"days"`: its
+ * numbers come in whole days (the app's), so the picker has no "Last 24 hours".
+ */
+export type Page = { href: string; title: string; icon: LucideIcon; range?: true | "days" }
 
 /** The sidebar, top to bottom. Settings sits apart, at the bottom. */
 export const NAV: { group?: string; pages: Page[] }[] = [
@@ -9,7 +12,7 @@ export const NAV: { group?: string; pages: Page[] }[] = [
   {
     group: "Numbers",
     pages: [
-      { href: "/admin/app", title: "App", icon: Pickaxe, range: true },
+      { href: "/admin/app", title: "App", icon: Pickaxe, range: "days" },
       { href: "/admin/website", title: "Website", icon: Globe, range: true },
     ],
   },

@@ -16,7 +16,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover"
-import { LABEL, MENU, canStep, dayText, describe, rangeSearch, readRange, spanOf, type Range } from "@/lib/admin/range"
+import { LABEL, MENU, MENU_DAYS, canStep, dayText, describe, inWholeDays, rangeSearch, readRange, spanOf, type Range } from "@/lib/admin/range"
 
 /** The range in the page's address, and a way to change it. */
 export function useRange() {
@@ -32,7 +32,7 @@ export function useRange() {
 }
 
 /** "Now", refreshed every minute, so "Last 24 hours" moves on while the panel stays open. */
-function useNow() {
+export function useNow() {
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 60_000)
@@ -41,8 +41,10 @@ function useNow() {
   return now
 }
 
-export function RangePicker() {
-  const { range, go } = useRange()
+/** `days`: the page's numbers come in whole days (see `Page.range`). */
+export function RangePicker({ days = false }: { days?: boolean }) {
+  const { range: asked, go } = useRange()
+  const range = days ? inWholeDays(asked) : asked
   const now = useNow()
   const [custom, setCustom] = useState(false)
   const [draft, setDraft] = useState<DateRange | undefined>()
@@ -98,7 +100,7 @@ export function RangePicker() {
                   value={"from" in range ? "custom" : range.preset}
                   onValueChange={(value) => (value === "custom" ? openCustom() : go({ preset: value as keyof typeof LABEL, step: 0 }))}
                 >
-                  {MENU.map((item, i) =>
+                  {(days ? MENU_DAYS : MENU).map((item, i) =>
                     item === "-" ? (
                       <DropdownMenuSeparator key={`line-${i}`} />
                     ) : (
