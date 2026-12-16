@@ -3,7 +3,7 @@ title: Free Minecraft server hosting in 2026: every option compared
 description: Free Minecraft server hosting compared for 2026: Aternos, Minehut, FalixNodes, Server.pro, Realms, Essential, e4mc and running it on your own PC.
 short: Free server hosting compared
 keywords: free minecraft server, free minecraft server hosting, best free minecraft server host 2026, free minecraft java server, aternos vs minehut, host minecraft server on my pc free
-updated: 2026-12-14
+updated: 2026-12-16
 ---
 
 There are three kinds of free Minecraft Java server: a free host such as Aternos or Minehut, which runs your world in a data centre with ads, queues or small limits; a mod such as Essential or e4mc, which opens the world you are playing to friends; and an app that runs a real server on your own PC, such as Oreyard. The best choice depends on one question: if your PC can't stay on while your friends play, use a free host; if it can, your own PC gives you the most for nothing.
@@ -61,11 +61,13 @@ Other apps that run a server on your own PC:
 - **[MCSS](https://www.mcserversoft.com/)** (MC Server Soft): free, Windows only, with backups, a scheduler and several servers at once. Letting friends in from outside is up to you.
 - **[Crafty Controller](https://craftycontrol.com/)**: free and open source, a web panel you run yourself on Linux, Windows or Docker. Strong control, more technical to set up. Its own page talks about port forwarding for outside access.
 
+Every server manager side by side, with what each can do: [Minecraft server managers compared](/learn/minecraft-server-manager).
+
 ## Which should you pick?
 
 - **Pick Aternos** if your PC is often off, slow, or shared, or you want the world open while you sleep. Accept the ads, the queue and the plugin rules.
-- **Pick Minehut** if you want plugins on a free host and a small group fits in 1 GB.
-- **Pick Realms** if you'd rather pay a little each month and never think about it.
+- **Pick Minehut** if you want plugins on a free host and a small group fits in 1 GB. ([Minehut vs Oreyard](/learn/minehut-alternative))
+- **Pick Realms** if you'd rather pay a little each month and never think about it. ([Realms vs Oreyard](/learn/minecraft-realms-alternative))
 - **Pick e4mc** if you only ever play when you are playing too, and you want it now.
 - **Pick SquidServers** if you want modpacks or phone friends on your own PC today, or you use a Mac.
 - **Pick Oreyard** if your PC can stay on while you play together, you want no queue and no ads, your world kept on your own disk with automatic backups, and friends who can join from anywhere without installing anything.

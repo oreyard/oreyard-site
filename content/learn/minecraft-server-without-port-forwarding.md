@@ -3,7 +3,7 @@ title: Minecraft server without port forwarding (2026)
 description: Let friends join your Minecraft server without port forwarding. Why router setup often fails, how a free relay like playit.gg works, and how Oreyard uses it.
 short: No port forwarding
 keywords: minecraft server without port forwarding, minecraft server no port forward, playit.gg minecraft, cgnat minecraft server, minecraft server different wifi, host minecraft server without router
-updated: 2026-12-14
+updated: 2026-12-16
 ---
 
 You can run a Minecraft server without port forwarding by using a relay: a free service like playit.gg gives you a public address and passes your friends' connections to your PC through a link your PC opens itself. You never touch your router, it works even when your internet provider blocks port forwarding, and players don't see your home's IP address. Oreyard sets this up for you with one button, "From anywhere".
@@ -86,7 +86,7 @@ For every other error, see [my friend can't join my Minecraft server](/learn/fri
 
 - **A hosted server** (Realms, Aternos, paid hosts): the world runs on someone else's computer, so no port forwarding at all.
 - **The e4mc mod**: shares your single-player world over the internet while you play. See [play Minecraft Java with friends](/learn/play-minecraft-java-with-friends).
-- **VPN tools** like Radmin VPN or Hamachi: they also avoid port forwarding, but every friend has to install them and join your network.
+- **VPN tools** like Radmin VPN or Hamachi: they also avoid port forwarding, but every friend has to install them and join your network. See [Hamachi alternatives for Minecraft](/learn/hamachi-alternative-for-minecraft).
 
 ## Questions
 
