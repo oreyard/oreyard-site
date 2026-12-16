@@ -1,10 +1,11 @@
 import Link from "next/link"
 
-import { articles } from "@/lib/learn"
+import { articles, comparisons } from "@/lib/learn"
 
 /** Home's way into Learn: the questions people ask before they start, each a guide. */
 export function LearnLinks() {
   const list = articles().filter((a) => a.lang === "en").slice(0, 6)
+  const compare = comparisons()
   if (!list.length) return null
   return (
     <section aria-labelledby="learn-title" className="mx-auto max-w-6xl px-5 pt-24 sm:px-8 sm:pt-28">
@@ -32,6 +33,21 @@ export function LearnLinks() {
           </li>
         ))}
       </ul>
+      {compare.length > 0 && (
+        <nav aria-label="Compare Oreyard" className="mt-6 flex flex-wrap items-baseline gap-x-5 gap-y-2">
+          <span className="font-mono text-[12px] tracking-wide text-muted-foreground">USING SOMETHING ELSE?</span>
+          {compare.map((a) => (
+            <Link
+              key={a.slug}
+              href={`/learn/${a.slug}`}
+              data-track="home-compare"
+              className="text-[14px] text-foreground/75 underline-offset-4 transition-colors hover:text-foreground hover:underline"
+            >
+              {a.short}
+            </Link>
+          ))}
+        </nav>
+      )}
     </section>
   )
 }

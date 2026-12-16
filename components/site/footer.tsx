@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { DiscordIcon, GitHubIcon, Logo } from "@/components/site/brand";
 import { FooterName } from "@/components/site/footer-name";
 import { VisitorNumber } from "@/components/site/visitor-number";
-import { articles } from "@/lib/learn";
+import { articles, comparisons } from "@/lib/learn";
 import { day, releases } from "@/lib/release";
 import { site } from "@/lib/site";
 
@@ -43,7 +43,7 @@ function learnColumn() {
     "how-to-make-a-minecraft-server",
     "play-minecraft-java-with-friends",
     "friend-cant-join-minecraft-server",
-    "free-minecraft-server-hosting",
+    "minecraft-server-without-port-forwarding",
   ];
   const links = articles()
     .filter((a) => top.includes(a.slug))
@@ -51,6 +51,14 @@ function learnColumn() {
   return {
     title: "Learn",
     links: [...links, ["All guides", "/learn"] as const],
+  };
+}
+
+/** Every comparison, so each page links to them: people search for "an alternative to" what they use now. */
+function compareColumn() {
+  return {
+    title: "Compare",
+    links: comparisons().map((a) => [a.short, `/learn/${a.slug}`] as const),
   };
 }
 
@@ -105,8 +113,8 @@ export async function Footer() {
           </div>
           <VisitorNumber />
         </div>
-        <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
-          {[learnColumn(), ...COLUMNS].map((column) => (
+        <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5">
+          {[learnColumn(), compareColumn(), ...COLUMNS].map((column) => (
             <div key={column.title}>
               <h3 className="mb-4 text-[12px] font-medium text-foreground">
                 {column.title}
