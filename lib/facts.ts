@@ -16,6 +16,7 @@ export const FACTS = [
   "A backup is made after every game in which someone played (or always, or never), kept for one week, two weeks or a month; any backup can be restored.",
   "The app also has chat with players, a server console, notifications when a friend joins, a tray icon and five themes.",
   "The world is on while your PC is on. Oreyard does not host worlds on other computers.",
+  "People compare Oreyard with free hosts (Aternos, Minehut), Minecraft Realms (paid), mods that open a single-player world to friends (Essential, e4mc), virtual LAN apps (Hamachi, Radmin VPN) and other server apps (Crafty Controller, MCSManager, MCSS, auto-mcs, SquidServers). The difference: Oreyard runs a real server on your own PC with no queue, ads or fee, and friends need nothing but Minecraft; the catch is that the world is on only while your PC is on.",
   "Not supported yet: mods and modpacks, a plugin installer (Paper loads plugins you put in its folder), Bedrock or phone players, macOS.",
   "Oreyard can share anonymous usage numbers; never names, chat or addresses. It can be switched off in Settings and starts off in Europe.",
 ]
