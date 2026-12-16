@@ -131,9 +131,17 @@ export function Download(props: Props) {
                   </Button>
                 </div>
                 <p className="mt-6 max-w-sm text-[13px] leading-relaxed text-muted-foreground">
-                  {system === "windows"
-                    ? "64-bit Windows. Windows may warn you the first time, because the installer isn't signed yet: choose More info, then Run anyway."
-                    : "64-bit Linux. Make the file runnable, then open it: Oreyard adds itself to your apps."}
+                  {system === "windows" ? (
+                    <>
+                      64-bit Windows. Windows may warn you the first time, because the installer isn&rsquo;t signed yet: choose More
+                      info, then Run anyway.{" "}
+                      <a href="/download#windows-warning" data-track="windows-warning" className="text-foreground underline underline-offset-4">
+                        Show me
+                      </a>
+                    </>
+                  ) : (
+                    "64-bit Linux. Make the file runnable, then open it: Oreyard adds itself to your apps."
+                  )}
                 </p>
               </div>
 
