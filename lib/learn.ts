@@ -31,9 +31,25 @@ export const GROUPS: { title: string; slugs: string[] }[] = [
     slugs: ["play-minecraft-java-with-friends", "minecraft-server-without-port-forwarding", "friend-cant-join-minecraft-server"],
   },
   { title: "Keep it safe", slugs: ["is-it-safe-to-host-a-minecraft-server", "minecraft-server-backups"] },
-  { title: "Compare", slugs: ["free-minecraft-server-hosting", "aternos-alternative"] },
+  {
+    title: "Compare",
+    slugs: [
+      "free-minecraft-server-hosting",
+      "aternos-alternative",
+      "minecraft-realms-alternative",
+      "minehut-alternative",
+      "hamachi-alternative-for-minecraft",
+      "minecraft-server-manager",
+    ],
+  },
   { title: "हिंदी में", slugs: ["minecraft-server-kaise-banaye"] },
 ]
+
+/** The comparison guides (the "Compare" group), for links on every page. */
+export function comparisons() {
+  const slugs = GROUPS.find((g) => g.title === "Compare")?.slugs ?? []
+  return articles().filter((a) => slugs.includes(a.slug))
+}
 
 /** A heading's anchor: lower case, words joined by "-". Keeps letters of any language. */
 export function anchor(text: string) {

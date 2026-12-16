@@ -68,6 +68,27 @@ export const QUESTIONS: Question[] = [
     "Plugins, yes: choose Paper, then put them in the plugins folder inside the server folder (Settings → Server folder opens it). Mods aren't supported yet.",
   ],
   [
+    "How is Oreyard different from Aternos, Minehut or Realms?",
+    <>
+      They run your world on their own computers, so it's there when your PC is off. In return Aternos has ads and a queue,
+      Minehut's free plan is small, and Realms costs money every month. Oreyard runs the world on your own PC: free, no queue,
+      no ads, your PC's memory, but it's on only while your PC is on. Compared side by side:{" "}
+      <Link href="/learn/aternos-alternative" className={link}>
+        Aternos
+      </Link>
+      ,{" "}
+      <Link href="/learn/minehut-alternative" className={link}>
+        Minehut
+      </Link>
+      ,{" "}
+      <Link href="/learn/minecraft-realms-alternative" className={link}>
+        Realms
+      </Link>
+      .
+    </>,
+    "They run your world on their own computers, so it's there when your PC is off. In return Aternos has ads and a queue, Minehut's free plan is small, and Realms costs money every month. Oreyard runs the world on your own PC: free, no queue, no ads, your PC's memory, but it's on only while your PC is on.",
+  ],
+  [
     "Does Oreyard send anything about me?",
     <>
       Never your name, your chat or your address. It can share anonymous numbers, and you can turn that off in Settings. The{" "}
