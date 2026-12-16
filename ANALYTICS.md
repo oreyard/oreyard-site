@@ -61,6 +61,7 @@ Name a new button with a `data-track` attribute, lowercase words joined by `-`, 
 | `home-guide` | A guide card on the home page |
 | `home-all-guides` | "All guides" on the home page |
 | `home-compare` | A comparison link ("Using something else?") under the home page's guides |
+| `windows-warning` | "Show me" under the Windows download button, to the help for Windows' warning |
 | `home-all-questions` | "All questions" under the home page's FAQ |
 | `faq-ask-github` | "GitHub" in "Ask on Discord or GitHub" beside the home page's FAQ |
 | `faq-ask-discord` | "Discord" in the same line |
