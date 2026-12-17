@@ -2,8 +2,9 @@
 
 import { geoEqualEarth, geoPath, type GeoProjection } from "d3-geo"
 import type { Feature, FeatureCollection, Geometry } from "geojson"
+import { numericToAlpha2 } from "i18n-iso-countries"
 import { Maximize2, Minimize2 } from "lucide-react"
-import { useEffect, useMemo, useRef, useState } from "react"
+import { Fragment, useEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { feature } from "topojson-client"
 import type { GeometryCollection, Topology } from "topojson-specification"
@@ -32,14 +33,18 @@ function loadShapes() {
   return shapes
 }
 
-type Dot = { code: string; x: number; y: number; r: number; n: number; live: number }
+type Dot = { code: string; x: number; y: number; r: number; live: boolean }
+type Numbers = Record<string, number>
+/** What the tooltip lists for a country, in order. */
+type Rows = { label: string; values: Numbers; live?: boolean }[]
 
 /**
  * A dark world with a dot on each country that has some: white for `values`, green (with a slow
- * ring) where `live` has any right now. Bigger dots, bigger numbers. Both are by Cloudflare's
- * two-letter code. The tooltip only adds to the table beside it: every number is there too.
+ * ring) where `live` has any right now. Bigger dots, bigger numbers. All are by Cloudflare's
+ * two-letter code; `total` (all time) only shows in the tooltip. Pointing at a country lights it
+ * up and lists its numbers. The tooltip only adds to the table beside it: every number is there too.
  */
-export function WorldMap({ values, live, what }: { values: Record<string, number>; live?: Record<string, number>; what: string }) {
+export function WorldMap({ values, live, total, what }: { values: Numbers; live?: Numbers; total?: Numbers; what: string }) {
   const [loaded, setLoaded] = useState<Shape[] | null>(null)
   const [big, setBig] = useState(false)
 
@@ -65,13 +70,19 @@ export function WorldMap({ values, live, what }: { values: Record<string, number
   const land = useMemo(() => {
     if (!loaded || !projection) return []
     const draw = geoPath(projection)
-    return loaded.map((shape) => ({ id: String(shape.id), d: draw(shape) ?? "" }))
+    return loaded.map((shape) => ({ id: String(shape.id), code: numericToAlpha2(String(shape.id)) ?? "", d: draw(shape) ?? "" }))
   }, [loaded, projection])
   const dots = useMemo(() => (projection ? placeDots(projection, values, live ?? {}) : []), [projection, values, live])
 
-  const countries = dots.filter((dot) => dot.n > 0).length
+  const countries = Object.values(values).filter((n) => n > 0).length
   const liveCount = Object.values(live ?? {}).reduce((a, b) => a + b, 0)
-  const map = <Drawing land={land} dots={dots} what={what} />
+  const label = what[0].toUpperCase() + what.slice(1)
+  const rows: Rows = [
+    ...(live ? [{ label: "Open now", values: live, live: true }] : []),
+    { label, values },
+    ...(total ? [{ label: "All time", values: total }] : []),
+  ]
+  const map = <Drawing land={land} dots={dots} rows={rows} what={what} />
   const legend = (
     <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-[11px] text-muted-foreground tabular-nums">
       {live && (
@@ -82,7 +93,7 @@ export function WorldMap({ values, live, what }: { values: Record<string, number
       )}
       <span className="flex items-center gap-1.5">
         <span className="size-2 rounded-full" style={{ background: ALL }} aria-hidden />
-        {what[0].toUpperCase() + what.slice(1)} · {number(countries)} {countries === 1 ? "country" : "countries"}
+        {label} · {number(countries)} {countries === 1 ? "country" : "countries"}
       </span>
     </div>
   )
@@ -132,37 +143,44 @@ function placeDots(projection: GeoProjection, values: Record<string, number>, li
     const open = live[code] ?? 0
     const at = where[code] && projection(where[code])
     if (!at || (n <= 0 && open <= 0)) continue
-    // From 2.5 for one to 7 for the most; by area, so ten times as many isn't ten times as wide.
-    dots.push({ code, x: at[0], y: at[1], r: 2.5 + 4.5 * Math.sqrt(Math.max(n, open) / most), n, live: open })
+    // From 2.5 for one to 6 for the most; by area, so ten times as many isn't ten times as wide.
+    dots.push({ code, x: at[0], y: at[1], r: 2.5 + 3.5 * Math.sqrt(Math.max(n, open) / most), live: open > 0 })
   }
   // Big ones underneath small ones, and green over white.
-  return dots.sort((a, b) => Number(a.live > 0) - Number(b.live > 0) || b.r - a.r)
+  return dots.sort((a, b) => Number(a.live) - Number(b.live) || b.r - a.r)
 }
 
-function Drawing({ land, dots, what }: { land: { id: string; d: string }[]; dots: Dot[]; what: string }) {
-  const [hover, setHover] = useState<{ dot: Dot; x: number; y: number } | null>(null)
+function Drawing({ land, dots, rows, what }: { land: { id: string; code: string; d: string }[]; dots: Dot[]; rows: Rows; what: string }) {
+  const [hover, setHover] = useState<{ code: string; x: number; y: number; fromRight: number | null } | null>(null)
   const box = useRef<HTMLDivElement>(null)
-  const point = (dot: Dot) => (event: React.PointerEvent) => {
+  const has = (code: string) => rows.some((row) => (row.values[code] ?? 0) > 0)
+  const point = (code: string) => (event: React.PointerEvent) => {
     const rect = box.current?.getBoundingClientRect()
-    if (rect) setHover({ dot, x: event.clientX - rect.left, y: event.clientY - rect.top })
+    if (!rect || !has(code)) return setHover(null)
+    const x = event.clientX - rect.left
+    // Near the right edge, the tooltip opens to the left of the pointer.
+    setHover({ code, x, y: event.clientY - rect.top, fromRight: x > rect.width * 0.7 ? rect.width - x : null })
   }
 
   return (
     <div ref={box} className="relative" onPointerLeave={() => setHover(null)}>
       <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="block h-auto w-full" role="img" aria-label={`World map of ${what}`}>
         {land.length === 0 && <rect width={WIDTH} height={HEIGHT} rx={12} fill="var(--viz-none)" opacity={0.4} />}
-        <g fill="var(--viz-none)" stroke="var(--viz-grid)" strokeWidth={0.6}>
+        <g stroke="var(--viz-grid)" strokeWidth={0.6}>
           {land.map((p) => (
-            <path key={p.id} d={p.d} />
+            <path
+              key={p.id}
+              d={p.d}
+              fill={hover?.code === p.code ? "var(--viz-hover)" : "var(--viz-none)"}
+              onPointerMove={point(p.code)}
+            />
           ))}
         </g>
         {dots.map((dot) => {
-          const colour = dot.live > 0 ? LIVE : ALL
+          const colour = dot.live ? LIVE : ALL
           return (
-            <g key={dot.code} onPointerMove={point(dot)} onPointerEnter={point(dot)}>
-              {/* A soft glow, then the dot itself with a ring of the land's colour round it. */}
-              <circle cx={dot.x} cy={dot.y} r={dot.r * 2.6} fill={colour} opacity={0.07} />
-              {dot.live > 0 && (
+            <g key={dot.code} onPointerMove={point(dot.code)}>
+              {dot.live && (
                 <circle
                   cx={dot.x}
                   cy={dot.y}
@@ -173,6 +191,7 @@ function Drawing({ land, dots, what }: { land: { id: string; d: string }[]; dots
                   className="origin-center [transform-box:fill-box] motion-safe:animate-[map-ping_2.4s_ease-out_infinite]"
                 />
               )}
+              {/* The dot, with a ring of the card's colour round it. */}
               <circle cx={dot.x} cy={dot.y} r={dot.r} fill={colour} stroke="var(--card)" strokeWidth={1} />
               {/* Easier to point at than the dot. */}
               <circle cx={dot.x} cy={dot.y} r={Math.max(10, dot.r + 4)} fill="transparent" />
@@ -182,16 +201,22 @@ function Drawing({ land, dots, what }: { land: { id: string; d: string }[]; dots
       </svg>
       {hover && (
         <div
-          className="pointer-events-none absolute z-10 rounded-lg border bg-popover px-2.5 py-1.5 text-[12px] whitespace-nowrap shadow-lg"
-          style={{ left: hover.x + 12, top: hover.y + 12 }}
+          className="pointer-events-none absolute z-10 min-w-40 rounded-lg border bg-popover px-3 py-2 text-[12px] whitespace-nowrap shadow-lg"
+          style={hover.fromRight === null ? { left: hover.x + 12, top: hover.y + 12 } : { right: hover.fromRight + 12, top: hover.y + 12 }}
         >
-          <div className="font-medium">
-            {flag(hover.dot.code)} {countryName(hover.dot.code)}
+          <div className="mb-1 font-medium">
+            {flag(hover.code)} {countryName(hover.code)}
           </div>
-          <div className="text-muted-foreground tabular-nums">
-            {number(hover.dot.n)} {what}
-            {hover.dot.live > 0 && <> · {number(hover.dot.live)} open now</>}
-          </div>
+          <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 tabular-nums">
+            {rows.map((row) => (
+              <Fragment key={row.label}>
+                <dt className="text-muted-foreground">{row.label}</dt>
+                <dd className="text-right font-medium" style={row.live && (row.values[hover.code] ?? 0) > 0 ? { color: LIVE } : undefined}>
+                  {number(row.values[hover.code] ?? 0)}
+                </dd>
+              </Fragment>
+            ))}
+          </dl>
         </div>
       )}
     </div>
