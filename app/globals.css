@@ -90,6 +90,7 @@
   --viz-1: #4fb447;
   --viz-2: #3aa7d6;
   --viz-none: #161c19;
+  --viz-hover: #24302a;
   --viz-ramp-1: #24552a;
   --viz-ramp-2: #2e7033;
   --viz-ramp-3: #3a8c3c;
@@ -208,4 +209,16 @@
 
 @media (prefers-reduced-motion: reduce) {
   .idle { animation: none; }
+}
+
+/* The admin map's ring round a country with Oreyard open right now (components/admin/world-map.tsx). */
+@keyframes map-ping {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(3.2);
+    opacity: 0;
+  }
 }
