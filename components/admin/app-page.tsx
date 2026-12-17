@@ -179,9 +179,10 @@ function Trend({ data: { chart, range } }: { data: AppNumbers }) {
 /** "–" where the counter can't tell. */
 const maybe = (n: number | null) => (n === null ? "–" : number(n))
 
-function Places({ data: { places } }: { data: AppNumbers }) {
+function Places({ data: { places, liveIn = [] } }: { data: AppNumbers }) {
   const exact = places.every((c) => c.active !== null)
   const values = Object.fromEntries(places.map((c) => [c.country, exact ? (c.active ?? 0) : c.all]))
+  const live = Object.fromEntries(liveIn.map((c) => [c.country, c.pcs]))
   const states = places
     .flatMap((c) => c.states.map((s) => ({ ...s, country: c.country })))
     .sort((a, b) => (b.active ?? 0) - (a.active ?? 0) || b.new - a.new || b.all - a.all)
@@ -202,7 +203,7 @@ function Places({ data: { places } }: { data: AppNumbers }) {
   )
   return (
     <Panel title="Places" hint={exact ? "PCs in this range" : "All PCs so far"}>
-      <WorldMap values={values} what={exact ? "PCs in this range" : "all PCs so far"} />
+      <WorldMap values={values} live={live} what={exact ? "PCs in this range" : "PCs so far"} />
       <Tabs defaultValue="countries">
         <TabsList>
           <TabsTrigger value="countries">Countries</TabsTrigger>

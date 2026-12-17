@@ -25,6 +25,8 @@ export type AppNumbers = {
   since: number | null
   range: { from: number; to: number; days: number; unit: "hour" | "day" | "month" }
   live: { pcs: number; servers: number; players: number; lagging: number }
+  /** Where the PCs open right now are, by country. Missing from a counter older than the map. */
+  liveIn?: { country: string; pcs: number }[]
   /** The most at once today. */
   most: Counts
   now: Summary
