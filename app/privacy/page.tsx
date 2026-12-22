@@ -21,7 +21,7 @@ const PLACES: [string, string][] = [
   ["GitHub", "Whether there's a new version of Oreyard: when it opens, then every 12 hours."],
   ["playit.gg", "Only after you press “From anywhere” and approve it: it carries your friends' connections to your PC."],
   ["Oreyard's counter", "The anonymous numbers below, if sharing them is on."],
-  ["Google Drive", "Soon, and only after you connect your Google account and allow it: your backups, kept in your own Drive."],
+  ["Google Drive", "Only after you connect your Google account and allow it: your backups, kept in your own Drive."],
 ]
 
 /** What Oreyard does with the one Google permission it asks for. */
@@ -123,9 +123,9 @@ export default function PrivacyPage() {
         <Prose className="mt-16">
           <h2 id="google-drive">Google Drive backups</h2>
           <p>
-            Coming in a future version: you&apos;ll be able to keep your worlds&apos; backups in your own Google Drive, so they&apos;re
-            safe even if your PC isn&apos;t. It stays off until you press <strong>Connect Google Drive</strong> in Settings →
-            Backups, sign in to Google and allow it. Oreyard never sees your Google password.
+            Since Oreyard 0.1.8 you can keep your worlds&apos; backups in your own Google Drive, so they&apos;re safe even if
+            your PC isn&apos;t. It stays off until you press <strong>Connect</strong> in Settings → Google Drive, sign in to
+            Google and allow it. Oreyard never sees your Google password.
           </p>
           <h3>What Oreyard can see</h3>
           <p>
@@ -154,7 +154,7 @@ export default function PrivacyPage() {
           </p>
           <h3>Stopping it</h3>
           <p>
-            <strong>Disconnect</strong> in Settings → Backups deletes the key from your PC. You can also remove Oreyard&apos;s
+            <strong>Disconnect</strong> in Settings → Google Drive deletes the key from your PC. You can also remove Oreyard&apos;s
             access at any time in your{" "}
             <a href="https://myaccount.google.com/connections" target="_blank" rel="noreferrer">
               Google account
@@ -202,7 +202,7 @@ export default function PrivacyPage() {
             </a>
             .
           </p>
-          <p className="text-[13px] text-muted-foreground">This page describes Oreyard 0.1.7, and Google Drive backups, which come in a later version.</p>
+          <p className="text-[13px] text-muted-foreground">This page describes Oreyard 0.1.8.</p>
         </Prose>
       </div>
     </main>

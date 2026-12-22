@@ -54,7 +54,7 @@ const GROUPS: Group[] = [
       [ShieldCheck, "Kept for a week, two or a month"],
       [ArchiveRestore, "Bring back any day in one click"],
       [Moon, "Always stops the world safely"],
-      [Cloud, "Backups in your own Google Drive", true],
+      [Cloud, "Backups in your own Google Drive"],
     ],
   },
   {
