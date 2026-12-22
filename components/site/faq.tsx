@@ -66,15 +66,15 @@ export const QUESTIONS: Question[] = [
   [
     "Can I keep backups in Google Drive?",
     <>
-      Soon. In a coming version you can connect your own Google Drive in Settings → Backups, and the newest backup of each
-      day goes there by itself, so your world is safe even if your PC isn&apos;t. Oreyard can only see the files it puts
-      there. The{" "}
+      Yes. Connect your own Google Drive in Settings → Google Drive, and the newest backup of each day goes there by
+      itself, so your world is safe even if your PC isn&apos;t. On a new PC, you can bring your world back from it. Oreyard
+      can only see the files it puts there. The{" "}
       <Link href="/privacy#google-drive" className={link}>
         privacy page
       </Link>{" "}
       says exactly what it does.
     </>,
-    "Soon. In a coming version you can connect your own Google Drive in Settings → Backups, and the newest backup of each day goes there by itself, so your world is safe even if your PC isn't. Oreyard can only see the files it puts there.",
+    "Yes. Connect your own Google Drive in Settings → Google Drive, and the newest backup of each day goes there by itself, so your world is safe even if your PC isn't. On a new PC, you can bring your world back from it. Oreyard can only see the files it puts there.",
   ],
   [
     "Can I use plugins or mods?",
