@@ -21,6 +21,16 @@ const PLACES: [string, string][] = [
   ["GitHub", "Whether there's a new version of Oreyard: when it opens, then every 12 hours."],
   ["playit.gg", "Only after you press “From anywhere” and approve it: it carries your friends' connections to your PC."],
   ["Oreyard's counter", "The anonymous numbers below, if sharing them is on."],
+  ["Google Drive", "Soon, and only after you connect your Google account and allow it: your backups, kept in your own Drive."],
+]
+
+/** What Oreyard does with the one Google permission it asks for. */
+const DRIVE_DOES = [
+  "Puts your worlds' backups in a folder called “Oreyard backups” in your Drive.",
+  "Lists those backups, so you can see them in Oreyard, also on a new PC.",
+  "Downloads one when you choose to bring it back.",
+  "Deletes the older ones it made, keeping the newest five of each world, so your Drive doesn't fill up.",
+  "Shows the email address of the connected Google account in Settings, so you know which one it is.",
 ]
 
 const SENT = [
@@ -111,6 +121,47 @@ export default function PrivacyPage() {
         </dl>
 
         <Prose className="mt-16">
+          <h2 id="google-drive">Google Drive backups</h2>
+          <p>
+            Coming in a future version: you&apos;ll be able to keep your worlds&apos; backups in your own Google Drive, so they&apos;re
+            safe even if your PC isn&apos;t. It stays off until you press <strong>Connect Google Drive</strong> in Settings →
+            Backups, sign in to Google and allow it. Oreyard never sees your Google password.
+          </p>
+          <h3>What Oreyard can see</h3>
+          <p>
+            Oreyard asks Google for one permission only: to see, make and delete the files Oreyard itself puts in your Drive. It
+            can&apos;t see, open or change anything else in your Drive. With it, Oreyard:
+          </p>
+          <ul>
+            {DRIVE_DOES.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+          <h3>Where it goes</h3>
+          <p>
+            Straight from your PC to your own Drive. There&apos;s no Oreyard server in between, so Oreyard&apos;s maker never
+            sees your backups, your Google account or your email address. The key Google gives Oreyard stays on your PC, in a
+            file only your user can read, and is only ever sent back to Google. The anonymous numbers never include anything
+            from your Google account or your Drive.
+          </p>
+          <p>
+            Nothing from your Google account is sold, shared with anyone, used for ads, or used to train AI. Oreyard&apos;s use
+            and transfer to any other app of information received from Google APIs will adhere to the{" "}
+            <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noreferrer">
+              Google API Services User Data Policy
+            </a>
+            , including the Limited Use requirements.
+          </p>
+          <h3>Stopping it</h3>
+          <p>
+            <strong>Disconnect</strong> in Settings → Backups deletes the key from your PC. You can also remove Oreyard&apos;s
+            access at any time in your{" "}
+            <a href="https://myaccount.google.com/connections" target="_blank" rel="noreferrer">
+              Google account
+            </a>
+            . Backups already in your Drive stay there until you delete them.
+          </p>
+
           <h2>Anonymous numbers</h2>
           <p>
             To know whether Oreyard works for people, and what breaks, it can share a few numbers. You decide: Settings →{" "}
@@ -151,7 +202,7 @@ export default function PrivacyPage() {
             </a>
             .
           </p>
-          <p className="text-[13px] text-muted-foreground">This page describes Oreyard 0.1.6.</p>
+          <p className="text-[13px] text-muted-foreground">This page describes Oreyard 0.1.7, and Google Drive backups, which come in a later version.</p>
         </Prose>
       </div>
     </main>

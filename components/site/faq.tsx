@@ -64,6 +64,19 @@ export const QUESTIONS: Question[] = [
     "On your own PC, in ~/.local/share/oreyard on Linux and %LOCALAPPDATA%\\oreyard on Windows. In Settings, “Server folder” opens it. Nothing is kept anywhere else.",
   ],
   [
+    "Can I keep backups in Google Drive?",
+    <>
+      Soon. In a coming version you can connect your own Google Drive in Settings → Backups, and the newest backup of each
+      day goes there by itself, so your world is safe even if your PC isn&apos;t. Oreyard can only see the files it puts
+      there. The{" "}
+      <Link href="/privacy#google-drive" className={link}>
+        privacy page
+      </Link>{" "}
+      says exactly what it does.
+    </>,
+    "Soon. In a coming version you can connect your own Google Drive in Settings → Backups, and the newest backup of each day goes there by itself, so your world is safe even if your PC isn't. Oreyard can only see the files it puts there.",
+  ],
+  [
     "Can I use plugins or mods?",
     "Plugins, yes: choose Paper, then put them in the plugins folder inside the server folder (Settings → Server folder opens it). Mods aren't supported yet.",
   ],

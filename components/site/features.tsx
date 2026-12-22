@@ -1,13 +1,14 @@
 import {
-  Archive, ArchiveRestore, Bell, Box, Cpu, Globe, Keyboard, MessageSquare, MonitorSmartphone, Moon, Palette,
+  Archive, ArchiveRestore, Bell, Box, Cloud, Cpu, Globe, Keyboard, MessageSquare, MonitorSmartphone, Moon, Palette,
   Power, ShieldCheck, SlidersHorizontal, Sparkles, UserCheck, UserPlus, Users, Wifi, Wrench, CircleHelp, Copy, Send,
   type LucideIcon,
 } from "lucide-react"
 
 
-type Group = { title: string; items: [LucideIcon, string][] }
+/** An item with `true` at the end isn't in the app yet: it shows as Soon. */
+type Group = { title: string; items: [LucideIcon, string, soon?: boolean][] }
 
-/** Only what the app really does today. */
+/** Only what the app really does today, and the few things marked Soon. */
 const GROUPS: Group[] = [
   {
     title: "Worlds",
@@ -53,6 +54,7 @@ const GROUPS: Group[] = [
       [ShieldCheck, "Kept for a week, two or a month"],
       [ArchiveRestore, "Bring back any day in one click"],
       [Moon, "Always stops the world safely"],
+      [Cloud, "Backups in your own Google Drive", true],
     ],
   },
   {
@@ -79,10 +81,11 @@ export function Features() {
             <div key={group.title}>
               <h3 className="mb-4 text-[15px] font-semibold">{group.title}</h3>
               <ul className="flex flex-col gap-3">
-                {group.items.map(([Icon, label]) => (
+                {group.items.map(([Icon, label, soon]) => (
                   <li key={label} className="flex items-center gap-3 text-[15px] text-muted-foreground">
                     <Icon className="size-4 shrink-0 text-primary/80" strokeWidth={1.75} />
                     {label}
+                    {soon && <span className="font-pixel text-[9px] tracking-[0.14em] text-primary/70 uppercase">Soon</span>}
                   </li>
                 ))}
               </ul>
