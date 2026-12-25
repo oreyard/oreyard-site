@@ -3,7 +3,7 @@ title: Aternos alternative: Oreyard vs Aternos, honestly
 description: Looking for an Aternos alternative? Oreyard vs Aternos compared: queue, ads, memory, plugins, mods and when your world is on, so you can pick the right one.
 short: Aternos alternative
 keywords: aternos alternative, better alternative to aternos, aternos vs oreyard, aternos queue, aternos without ads, free minecraft server without queue
-updated: 2026-12-16
+updated: 2026-12-25
 ---
 
 If Aternos's queue, ads or plugin rules bother you, the main free alternative is to run the server on your own PC with an app like Oreyard: no queue, no ads, your PC's memory, and the world stays on your disk. The trade-off is simple. Aternos runs in its own data centre, so your world is there when your PC is off. Oreyard's world is on only while your PC is on.
@@ -31,8 +31,8 @@ Checked on 14 December 2026.
 | On when your PC is off | Yes | No, it's on while your PC is on |
 | Stops when nobody is on | Yes, after a countdown | No, it stays on until you stop it |
 | Memory | Aternos decides | You choose, with the Memory slider |
-| Plugins | From Aternos's library only | No plugin installer yet |
-| Mods and modpacks | From Aternos's library only | Not yet |
+| Plugins | From Aternos's library only | Paper plugins from Modrinth, in the app, or your own files |
+| Mods and modpacks | From Aternos's library only | Fabric mods from Modrinth; no Forge or modpacks yet |
 | Phone (Bedrock) players | Aternos also [hosts Bedrock Edition](https://support.aternos.org/hc/en-us/articles/360027235831) | Not yet; Java Edition only |
 | Friends install nothing | Yes | Yes, with From anywhere |
 | Where your world is kept | On Aternos's servers; you can [download it as a .zip](https://support.aternos.org/hc/en-us/articles/360027235711) | A folder on your own disk |
@@ -46,7 +46,7 @@ Be honest with yourself about your PC before you switch.
 
 - **Your PC can be off.** This is the big one. Aternos keeps your world on its servers, so a friend can start it and play while you are at school, at work or asleep. Oreyard can't do that: when your PC shuts down or sleeps, the world goes off.
 - **Your PC doesn't matter.** An old laptop or a shared family computer is fine with Aternos, because the work happens elsewhere.
-- **Plugins and mods from a list.** Aternos's library is limited, but it exists. Oreyard has no plugin installer and doesn't run mods yet.
+- **Forge and modpacks.** Aternos's library has Forge mods and modpacks. Oreyard runs Fabric mods and Paper plugins from Modrinth, but not Forge or modpacks yet.
 - **Phone players.** Aternos [hosts Bedrock Edition](https://support.aternos.org/hc/en-us/articles/360027235831) too. Oreyard is for Minecraft Java Edition only.
 - **No install.** Aternos works in a browser. Oreyard is an app you install on Windows or Linux. There is no macOS version.
 
@@ -104,4 +104,4 @@ No. The server runs on your PC, so the world is on while your PC is on. If you n
 
 ### Can I use mods or plugins with Oreyard instead of Aternos?
 
-Not yet. Oreyard doesn't run mods or modpacks and has no plugin installer. If you need them now, Aternos's library, Minehut, or a paid host are better fits.
+Yes, with Fabric and Paper. Make a Fabric world for mods or a Paper world for plugins, and find them on the world's Mods or Plugins page, which puts them in from Modrinth. Friends get the mods they need as one pack. Forge and modpacks aren't supported yet.

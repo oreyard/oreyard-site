@@ -3,7 +3,7 @@ title: Free Minecraft server hosting in 2026: every option compared
 description: Free Minecraft server hosting compared for 2026: Aternos, Minehut, FalixNodes, Server.pro, Realms, Essential, e4mc and running it on your own PC.
 short: Free server hosting compared
 keywords: free minecraft server, free minecraft server hosting, best free minecraft server host 2026, free minecraft java server, aternos vs minehut, host minecraft server on my pc free
-updated: 2026-12-16
+updated: 2026-12-25
 ---
 
 There are three kinds of free Minecraft Java server: a free host such as Aternos or Minehut, which runs your world in a data centre with ads, queues or small limits; a mod such as Essential or e4mc, which opens the world you are playing to friends; and an app that runs a real server on your own PC, such as Oreyard. The best choice depends on one question: if your PC can't stay on while your friends play, use a free host; if it can, your own PC gives you the most for nothing.
@@ -21,7 +21,7 @@ Checked on 14 December 2026 on each product's own pages, unless a cell says othe
 | [Realms](https://minecraft.wiki/w/Realms) | US$7.99 a month, 30-day free trial | No | Yes | [No mods or plugins](https://minecraft.wiki/w/Realms) | Yes | Paid; you + 10 friends |
 | [Essential](https://essential.gg/wiki/start-hosting) mod | Free | No | No, your game must stay open | It is a mod; friends need the same mods | No | 8 players at once |
 | [e4mc](https://modrinth.com/mod/e4mc) mod | Free | No | No, it shares the world you have open | It is a mod (Fabric, Forge, NeoForge, Quilt) | Yes | Only while you are in your world |
-| [Oreyard](https://github.com/oreyard/oreyard) on your PC | Free, open source | No | No, it's on while your PC is on | Paper plugins you add to its folder yourself; no mods yet | Yes | Windows and Linux only; no mods or phone players |
+| [Oreyard](https://github.com/oreyard/oreyard) on your PC | Free, open source | No | No, it's on while your PC is on | Fabric mods and Paper plugins from Modrinth, in the app | Yes; for mods, friends get one pack | Windows and Linux only; no Forge or phone players |
 
 ## Free hosts: Aternos, Minehut, FalixNodes, Server.pro
 
@@ -51,9 +51,9 @@ Both are great for a quick evening together. But the world is only open while yo
 
 Running a real server on your PC costs nothing and has no queue and no ads, and it can use your PC's memory instead of a host's small share. The world is a folder on your disk, so nobody can delete it or close it for being unused. The honest catch: **the world is on while your PC is on**. If your PC sleeps or shuts down, the world goes off.
 
-[Oreyard](/download) is a free, open-source app (GPL-3.0-or-later) for Windows 11 and 64-bit Linux. You pick Paper or Vanilla and the Minecraft version, and it downloads a safe Java by itself. You add friends by their Minecraft name, and only they can get in. Press **From anywhere** and it connects a free playit.gg account, so friends at their own homes can join with no port forwarding, and they install nothing but Minecraft. It makes a backup after every stop if someone played. It can also bring a world you already have, from single player or a .zip.
+[Oreyard](/download) is a free, open-source app (GPL-3.0-or-later) for Windows 11 and 64-bit Linux. You pick Paper, Vanilla or Fabric and the Minecraft version, and it downloads a safe Java by itself. You add friends by their Minecraft name, and only they can get in. Press **From anywhere** and it connects a free playit.gg account, so friends at their own homes can join with no port forwarding, and they install nothing but Minecraft. It makes a backup after every stop if someone played. It can also bring a world you already have, from single player or a .zip.
 
-What it doesn't do yet: mods and modpacks, a plugin installer, phone (Bedrock) players, or macOS. If you need any of those, look elsewhere for now.
+It puts in Fabric mods and Paper plugins from Modrinth, and friends get the mods they need as one pack. What it doesn't do yet: Forge, CurseForge modpacks, phone (Bedrock) players, or macOS. If you need any of those, look elsewhere for now.
 
 Other apps that run a server on your own PC:
 
@@ -71,7 +71,7 @@ Every server manager side by side, with what each can do: [Minecraft server mana
 - **Pick e4mc** if you only ever play when you are playing too, and you want it now.
 - **Pick SquidServers** if you want modpacks or phone friends on your own PC today, or you use a Mac.
 - **Pick Oreyard** if your PC can stay on while you play together, you want no queue and no ads, your world kept on your own disk with automatic backups, and friends who can join from anywhere without installing anything.
-- **Don't pick Oreyard** if your PC is off most of the day, you need mods or plugins from an installer, friends play on phones or consoles, or you are on a Mac.
+- **Don't pick Oreyard** if your PC is off most of the day, you need Forge or CurseForge modpacks, friends play on phones or consoles, or you are on a Mac.
 
 To start, see [how to make a Minecraft server](/learn/how-to-make-a-minecraft-server) or the step-by-step [guide](/guide).
 

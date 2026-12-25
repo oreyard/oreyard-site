@@ -4,7 +4,7 @@ description: Minecraft server kaise banaye? अपने PC पर फ्री 
 short: Minecraft server कैसे बनाएं
 keywords: minecraft server kaise banaye, minecraft server kaise banaye free, minecraft server kaise banate hain, minecraft java server kaise banaye, dosto ke sath minecraft kaise khele, minecraft server hindi
 lang: hi
-updated: 2026-12-14
+updated: 2026-12-25
 ---
 
 Minecraft server बनाने का सबसे आसान फ्री तरीका है अपने ही PC पर server चलाना। Oreyard नाम का फ्री app यह काम आपके लिए करता है: आप world का नाम और Minecraft version चुनते हैं, दोस्तों के नाम जोड़ते हैं, और address भेज देते हैं। दोस्त दूसरे शहर में हों तब भी, बिना port forwarding के, वे Minecraft Java Edition से सीधे join कर सकते हैं।
@@ -31,7 +31,7 @@ Oreyard एक फ्री और open source app है ([GitHub पर code](
 
 1. **Name:** अपने world का नाम लिखें। साथ में चुनें **A new world** (नया world) या **A world you have** (पहले से बना world, जैसे आपका single player world या किसी .zip file वाला world)। Oreyard उसकी copy पर काम करता है, इसलिए आपका असली world कभी नहीं बदलता, और single player की आपकी चीज़ें भी साथ आती हैं।
 2. **Does everyone own Minecraft?** अगर सभी दोस्तों के पास खरीदा हुआ Minecraft है तो **Yes, everyone** चुनें। अगर कुछ दोस्त TLauncher से खेलते हैं तो **Some use TLauncher** चुनें (नीचे इसके बारे में और पढ़ें)।
-3. **Server type:** **Paper** तेज़ है और plugins चला सकता है। **Vanilla** बिल्कुल सादा Minecraft है। ज़्यादातर लोगों के लिए Paper ठीक रहता है।
+3. **Server type:** **Paper** तेज़ है और plugins चला सकता है। **Vanilla** बिल्कुल सादा Minecraft है। **Fabric** mods के लिए है। ज़्यादातर लोगों के लिए Paper ठीक रहता है।
 4. **Memory:** slider से तय करें कि server को कितनी RAM मिले। 2–5 दोस्तों के लिए 2 से 4 GB आम तौर पर काफी है। ज़्यादा देने से server तेज़ नहीं होता। ([कितनी RAM चाहिए, यहां पढ़ें](/learn/how-much-ram-for-a-minecraft-server))
 5. **Minecraft version:** वही version चुनें जो आपके दोस्त खेलते हैं। अब Minecraft Java के version साल के हिसाब से होते हैं, जैसे 26.3।
 
@@ -75,7 +75,7 @@ Oreyard हर बार world बंद होने पर अपने आप
 सच्चाई पहले जान लें:
 
 - **PC चालू रहना चाहिए।** World तभी तक चालू है जब तक आपका PC चालू है। PC बंद हुआ या sleep में गया, तो world भी बंद। अगर आपका PC अक्सर बंद रहता है, तो Aternos जैसा फ्री host बेहतर है। ([Aternos से तुलना](/learn/aternos-alternative))
-- **Mods और modpacks नहीं।** अभी सिर्फ Paper और Vanilla server।
+- **Forge और modpacks नहीं।** Mods के लिए Fabric है (Modrinth से), Forge अभी नहीं।
 - **Phone वाले दोस्त नहीं।** यह Minecraft Java Edition के लिए है। Phone या console (Bedrock) वाले दोस्त join नहीं कर सकते।
 - **Mac नहीं।** सिर्फ Windows और Linux।
 
