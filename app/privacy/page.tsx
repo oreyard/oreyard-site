@@ -83,12 +83,12 @@ export default function PrivacyPage() {
             covers how it keeps the numbers; it keeps them for six months.
           </p>
           <p>
-            An invite to a world with mods lists them by their Modrinth number. The invite page asks{" "}
+            An invite to a world with mods or a shader lists them by their Modrinth number. The invite page asks{" "}
             <a href="https://modrinth.com" target="_blank" rel="noreferrer">
               Modrinth
             </a>{" "}
             for their names and pictures, and when you download the mods, your browser fetches them from Modrinth and
-            puts them together itself. None of it passes through this site.
+            puts them together itself (the shader too). None of it passes through this site.
           </p>
           <p>
             This site also keeps its own copy of those counts, so its owner can read them on a private page: the time, the
