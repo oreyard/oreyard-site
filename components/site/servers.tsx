@@ -12,7 +12,7 @@ type Kind = { name: string; icon: LucideIcon; what: string; soon?: boolean }
 const KINDS: Kind[] = [
   { name: "Vanilla", icon: Pickaxe, what: "Minecraft as Mojang makes it" },
   { name: "Paper", icon: Send, what: "Faster, and runs plugins" },
-  { name: "Fabric", icon: Spool, what: "Mods", soon: true },
+  { name: "Fabric", icon: Spool, what: "Mods" },
   { name: "Forge", icon: Anvil, what: "Mods", soon: true },
   { name: "Bedrock", icon: TabletSmartphone, what: "Friends on phones and consoles", soon: true },
 ]
