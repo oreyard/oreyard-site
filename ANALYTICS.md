@@ -43,6 +43,7 @@ event with two details costs three), so there are few of them.
 | `faq-open` | A question is opened | `question`: its text (first 120 characters) | `components/site/faq-accordion.tsx` |
 | `copy` | A copy button is pressed | `what`: `linux-run` or `invite-address` | `components/site/copy-command.tsx` |
 | `invite-help` | A friend opens one answer under "Can't join? What do you see?" on `/invite` | `problem`: `unknown-host`, `timed-out`, `not-on-list`, `version`, `verify-username` or `multiplayer-off` | `components/site/invite-help.tsx` |
+| `invite-mods` | A friend downloads a modded world's mods on `/invite` | `kind`: `zip` (TLauncher and other launchers) or `mrpack` (Modrinth App, Prism) | `components/site/invite-mods.tsx` |
 | `scroll` | A page is read down to 25, 50, 75 or 100 percent (once each per page visit; not on pages that fit the screen) | `depth`: `25`, `50`, `75` or `100` | `components/site/count-reading.tsx` |
 | `not-found` | A page that doesn't exist is opened (its address is the event's page: a broken link) | none | `components/site/count-reading.tsx`, `app/not-found.tsx` |
 

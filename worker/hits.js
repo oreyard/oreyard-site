@@ -22,6 +22,7 @@ export const EVENTS = {
   "faq-open": ["question"],
   copy: ["what"],
   "invite-help": ["problem"],
+  "invite-mods": ["kind"],
   scroll: ["depth"],
   "not-found": [],
 }
