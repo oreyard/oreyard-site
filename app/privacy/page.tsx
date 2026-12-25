@@ -16,7 +16,10 @@ export const metadata: Metadata = pageMeta({
 const PLACES: [string, string][] = [
   ["Mojang", "The list of Minecraft versions and the server itself. When you add a friend: their Minecraft ID and skin."],
   ["PaperMC", "Paper's server, if you choose Paper."],
+  ["Fabric", "Fabric's server parts, if you choose Fabric."],
   ["Adoptium", "The Java your world runs on."],
+  ["Azul", "The Java your world runs on, only when Adoptium can't be reached."],
+  ["Modrinth", "Only on a world's Mods, Plugins or Data packs page: what you search for, the mods and packs you add, and their pictures."],
   ["TLauncher", "Skins of friends without a bought Minecraft, only in worlds where “Some use TLauncher” is on."],
   ["GitHub", "Whether there's a new version of Oreyard: when it opens, then every 12 hours."],
   ["playit.gg", "Only after you press “From anywhere” and approve it: it carries your friends' connections to your PC."],
