@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react"
 
 import { CopyCommand } from "@/components/site/copy-command"
 import { InviteHelp } from "@/components/site/invite-help"
+import { InviteMods } from "@/components/site/invite-mods"
 
 export type Invite = {
   address?: string
@@ -15,14 +16,18 @@ export type Invite = {
   from?: string
   /** Who the world lets in: bought Minecraft accounts only, or any. */
   account?: "bought" | "any"
-  /** The kind of server. Friends join both with normal Minecraft. */
-  type?: "Paper" | "Vanilla"
+  /** The kind of server. Friends join Paper and Vanilla with normal Minecraft, Fabric with Fabric and the mods. */
+  type?: "Paper" | "Vanilla" | "Fabric"
+  /** A Fabric world's: Fabric Loader's version, and the Modrinth version ids of the mods friends need. */
+  loader?: string
+  mods?: string[]
 }
 
 /**
  * The invite is in the part of the link after "#", which browsers never send to any server: the
  * address stays between the two friends. Oreyard makes these links (its Invite button), e.g.
  * /invite#address=…&world=…&version=…&type=paper&port=…&from=…&account=any
+ * and from a world with mods also &loader=0.20.1&mods=<id>.<id>.<id>
  */
 function read(hash: string): Invite {
   const values = new URLSearchParams(hash.replace(/^#/, ""))
@@ -36,7 +41,13 @@ function read(hash: string): Invite {
     port: clean(values.get("port"), 130),
     from: clean(values.get("from"), 16),
     account: account === "bought" || account === "any" ? account : undefined,
-    type: type === "paper" ? "Paper" : type === "vanilla" ? "Vanilla" : undefined,
+    type: type === "paper" ? "Paper" : type === "vanilla" ? "Vanilla" : type === "fabric" ? "Fabric" : undefined,
+    loader: /^[0-9][0-9A-Za-z.+-]{0,30}$/.test(values.get("loader") ?? "") ? values.get("loader")! : undefined,
+    mods: (() => {
+      // Modrinth's version ids: letters and digits. Anything else is left out.
+      const ids = (values.get("mods") ?? "").split(".").filter((id) => /^[A-Za-z0-9]{8}$/.test(id))
+      return ids.length ? [...new Set(ids)].slice(0, 100) : undefined
+    })(),
   }
 }
 
@@ -72,6 +83,8 @@ function Ui({ children }: { children: React.ReactNode }) {
 
 export function InviteSteps() {
   const invite = read(useHash())
+  const mods = invite.type === "Fabric" && invite.mods ? invite.mods : undefined
+  const first = mods ? 2 : 1
   return (
     <div className="mx-auto max-w-2xl px-5 pb-36 sm:px-8">
       {invite.world && (
@@ -89,9 +102,25 @@ export function InviteSteps() {
         </p>
       )}
       <ol className="border-b border-white/[0.07]">
-        <Step n={1}>
+        {mods && (
+          <Step n={1}>
+            <InviteMods
+              ids={mods}
+              version={invite.version}
+              loader={invite.loader}
+              world={invite.world}
+              anyAccount={invite.account !== "bought"}
+            />
+          </Step>
+        )}
+        <Step n={first}>
           Open <strong className="text-foreground">Minecraft: Java Edition</strong>
-          {invite.version ? (
+          {mods ? (
+            <>
+              {" "}
+              with <strong className="text-foreground">Fabric {invite.version}</strong> and the mods from step 1.
+            </>
+          ) : invite.version ? (
             <>
               , version <strong className="text-foreground">{invite.version}</strong>. Pick it in the launcher if it isn&apos;t
               there yet.
@@ -103,10 +132,10 @@ export function InviteSteps() {
           {invite.account === "any" && <> Any launcher works, TLauncher too.</>}
           {invite.account === "bought" && <> You need a bought Minecraft account: use the official launcher.</>}
         </Step>
-        <Step n={2}>
+        <Step n={first + 1}>
           Choose <Ui>Multiplayer</Ui>, then <Ui>Add Server</Ui>.
         </Step>
-        <Step n={3}>
+        <Step n={first + 2}>
           {invite.address ? (
             <>
               <span>Paste this into the server address:</span>
@@ -124,7 +153,7 @@ export function InviteSteps() {
             <>Type the address your friend sent you into the server address. One wrong letter is enough to miss.</>
           )}
         </Step>
-        <Step n={4}>
+        <Step n={first + 3}>
           Press <Ui>Done</Ui>, then <Ui>Join Server</Ui>. If it says you aren&apos;t on the list, tell{" "}
           {invite.from ?? "your friend"} your exact Minecraft name: they let you in from their app.
         </Step>
