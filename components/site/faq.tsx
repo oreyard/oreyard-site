@@ -78,7 +78,7 @@ export const QUESTIONS: Question[] = [
   ],
   [
     "Can I use plugins or mods?",
-    "Plugins, yes: choose Paper, then put them in the plugins folder inside the server folder (Settings → Server folder opens it). Mods aren't supported yet.",
+    "Yes. Make a Fabric world for mods, or a Paper world for plugins, and find them on its Mods or Plugins page: Oreyard puts them in from Modrinth with what they need, and keeps them up to date. Friends get the mods they need as one pack. Any world can also have data packs, a resource pack and a shader.",
   ],
   [
     "How is Oreyard different from Aternos, Minehut or Realms?",

@@ -37,7 +37,7 @@ const SENT = [
   "Oreyard's version, how it was installed, and whether the PC runs Windows or Linux.",
   "The PC in broad strokes: how much memory, how many processor cores, the language it's set to.",
   "How many worlds are on right now, how many people are playing on them, and how many can't keep up.",
-  "About each world, in broad strokes: Paper or Vanilla, the Minecraft version, its memory, its difficulty, how many friends are on its list.",
+  "About each world, in broad strokes: Paper, Vanilla or Fabric, the Minecraft version, its memory, its difficulty, how many friends are on its list.",
   "What happened, as counts: a world was made, started, stopped or crashed, a friend joined. And which parts of the app were used, once a day.",
   "How many days since Oreyard was last open, and on how many days of the last week it was.",
 ]
