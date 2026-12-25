@@ -8,19 +8,26 @@ import { zip, type ZipFile } from "@/lib/zip"
 
 const MODRINTH = "https://api.modrinth.com/v2"
 
-/** One mod, as Modrinth describes the version the world uses. */
+/** One mod (or the shader), as Modrinth describes the version the world uses. */
 type Mod = {
   title: string
   icon?: string
   file: { url: string; name: string; size: number; sha1: string; sha512: string }
   client: string
   server: string
+  /** The world's shader: it goes in `shaderpacks/`, not `mods/`. */
+  shader: boolean
+}
+
+/** Iris's settings with the shader turned on, as Oreyard's own pack has them. */
+function irisSettings(shader: string) {
+  return `enableShaders=true\nshaderPack=${shader}\n`
 }
 
 type Got = { state: "loading" } | { state: "failed" } | { state: "ready"; mods: Mod[] }
 
-/** What Modrinth says about the world's mods: their names, pictures and files. */
-async function lookUp(ids: string[]): Promise<Mod[]> {
+/** What Modrinth says about the world's mods (and `shader`, a version id among `ids`): names, pictures and files. */
+async function lookUp(ids: string[], shader?: string): Promise<Mod[]> {
   const get = async (path: string) => {
     const answer = await fetch(`${MODRINTH}${path}`)
     if (!answer.ok) throw new Error(`Modrinth answered ${answer.status}`)
@@ -51,6 +58,7 @@ async function lookUp(ids: string[]): Promise<Mod[]> {
           file: { url: file.url, name: file.filename, size: file.size, ...file.hashes },
           client: project.client_side,
           server: project.server_side,
+          shader: version.id === shader,
         },
       ]
     })
@@ -80,21 +88,30 @@ function Ui({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * "This world has mods": the mods the friend needs, as one .zip for TLauncher and other launchers, or as a modpack for
- * the Modrinth App and Prism Launcher. Both are made right here in the browser, from Modrinth: nothing is kept by this
- * site, and every mod is checked against Modrinth's checksum before it goes in.
+ * "This world has mods": the mods the friend needs (and the world's shader, turned on), as one .zip for TLauncher and
+ * other launchers, or as a modpack for the Modrinth App and Prism Launcher. Both are made right here in the browser,
+ * from Modrinth: nothing is kept by this site, and every file is checked against Modrinth's checksum before it goes in.
+ *
+ * `needed`: false for a world without mods whose shader is up to the friend (Vanilla, Paper): `ids` are then Iris and
+ * what it needs.
  */
 export function InviteMods({
   ids,
+  shader,
+  needed,
   version,
   loader,
   world,
+  from,
   anyAccount,
 }: {
   ids: string[]
+  shader?: string
+  needed: boolean
   version?: string
   loader?: string
   world?: string
+  from?: string
   anyAccount: boolean
 }) {
   const [got, setGot] = useState<Got>({ state: "loading" })
@@ -103,17 +120,17 @@ export function InviteMods({
   const [trouble, setTrouble] = useState<string | null>(null)
 
   // The ids as one value: a new list from the page each time it's drawn mustn't ask again.
-  const key = ids.join(".")
+  const key = [...ids, ...(shader ? [shader] : [])].join(".")
   useEffect(() => {
     let current = true
-    lookUp(key.split(".")).then(
+    lookUp(key.split("."), shader).then(
       (mods) => current && setGot({ state: "ready", mods }),
       () => current && setGot({ state: "failed" }),
     )
     return () => {
       current = false
     }
-  }, [key, tries])
+  }, [key, shader, tries])
 
   if (got.state === "failed") {
     return (
@@ -126,6 +143,8 @@ export function InviteMods({
     )
   }
   const mods = got.state === "ready" ? got.mods : []
+  const theShader = mods.find((mod) => mod.shader)
+  const text = (words: string) => new TextEncoder().encode(words)
   const fabric = version ? `Fabric ${version}` : "Fabric"
 
   const download = async (kind: "zip" | "mrpack") => {
@@ -142,9 +161,10 @@ export function InviteMods({
           if (!answer.ok) throw new Error(`${mod.title} didn't download`)
           const data = new Uint8Array(await answer.arrayBuffer())
           if ((await sha512(data)) !== mod.file.sha512.toLowerCase()) throw new Error(`${mod.title} came down wrong`)
-          files.push({ path: `mods/${mod.file.name}`, data })
+          files.push({ path: `${mod.shader ? "shaderpacks" : "mods"}/${mod.file.name}`, data })
           setMaking({ kind, done: files.length })
         }
+        if (theShader) files.push({ path: "config/iris.properties", data: text(irisSettings(theShader.file.name)) })
         blob = zip(files)
       } else {
         setMaking({ kind, done: 0 })
@@ -154,17 +174,26 @@ export function InviteMods({
           versionId: new Date().toISOString().slice(0, 10).replaceAll("-", "."),
           name: fileName(world),
           files: mods.map((mod) => ({
-            path: `mods/${mod.file.name}`,
+            path: `${mod.shader ? "shaderpacks" : "mods"}/${mod.file.name}`,
             hashes: { sha1: mod.file.sha1, sha512: mod.file.sha512 },
-            env: { client: "required", server: mod.server === "unsupported" ? "unsupported" : "optional" },
+            env: {
+              client: "required",
+              server: mod.shader || !needed || mod.server === "unsupported" ? "unsupported" : "optional",
+            },
             downloads: [mod.file.url],
             fileSize: mod.file.size,
           })),
           dependencies: { minecraft: version, ...(loader ? { "fabric-loader": loader } : {}) },
         }
-        blob = zip([{ path: "modrinth.index.json", data: new TextEncoder().encode(JSON.stringify(index, null, 2)) }])
+        blob = zip([
+          { path: "modrinth.index.json", data: text(JSON.stringify(index, null, 2)) },
+          ...(theShader
+            ? [{ path: "overrides/config/iris.properties", data: text(irisSettings(theShader.file.name)) }]
+            : []),
+        ])
       }
-      save(blob, kind === "zip" ? `${fileName(world)} mods.zip` : `${fileName(world)}.mrpack`)
+      const what = needed ? "mods" : "shader"
+      save(blob, kind === "zip" ? `${fileName(world)} ${what}.zip` : `${fileName(world)}.mrpack`)
     } catch (error) {
       setTrouble(error instanceof Error ? error.message : "Something went wrong")
     } finally {
@@ -172,10 +201,12 @@ export function InviteMods({
     }
   }
 
-  const names = mods.map((mod) => mod.title)
+  const names = mods.filter((mod) => !mod.shader).map((mod) => mod.title)
   const shown = names.slice(0, 5).join(", ") + (names.length > 5 ? ` and ${names.length - 5} more` : "")
   const zipLabel =
-    making?.kind === "zip" ? `Downloading ${making.done} of ${mods.length}…` : `Download the mods (.zip)`
+    making?.kind === "zip"
+      ? `Downloading ${making.done} of ${mods.length}…`
+      : `Download the ${needed ? "mods" : "shader"} (.zip)`
   const zipWay = (
     <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5">
       <p className="font-medium text-foreground">TLauncher, or another launcher</p>
@@ -194,7 +225,8 @@ export function InviteMods({
     <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5">
       <p className="font-medium text-foreground">Modrinth App or Prism Launcher</p>
       <p className="mt-2 text-[15px] leading-6 text-foreground/80">
-        Open this modpack with it: it brings {fabric} and the mods. These need a bought Minecraft account.
+        Open this modpack with it: it brings {fabric} and the {needed ? "mods" : "shader"}. These need a bought Minecraft
+        account.
       </p>
       <Button
         className="mt-4"
@@ -206,18 +238,39 @@ export function InviteMods({
       </Button>
     </div>
   )
+  const turnOff = (
+    <>
+      {" "}
+      Too slow? Press <Ui>K</Ui> in the game to turn it off.
+    </>
+  )
   return (
     <div>
-      <p>
-        This world has mods, so you need them too
-        {got.state === "ready" ? (
-          <>
-            : <strong className="text-foreground">{shown}</strong>.
-          </>
-        ) : (
-          <>.</>
-        )}
-      </p>
+      {needed ? (
+        <p>
+          This world has mods, so you need them too
+          {got.state === "ready" && names.length > 0 ? (
+            <>
+              : <strong className="text-foreground">{shown}</strong>.
+            </>
+          ) : (
+            <>.</>
+          )}
+          {theShader && (
+            <>
+              {" "}
+              With the shader <strong className="text-foreground">{theShader.title}</strong>, turned on.
+              {turnOff}
+            </>
+          )}
+        </p>
+      ) : (
+        <p>
+          {from ?? "Your friend"} plays it with the shader{" "}
+          {theShader ? <strong className="text-foreground">{theShader.title}</strong> : <>they picked</>}: light, shadows and
+          water that look like that for you too. You can join without it.{theShader && turnOff}
+        </p>
+      )}
       {mods.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-1.5" aria-hidden>
           {mods.slice(0, 12).map((mod) =>

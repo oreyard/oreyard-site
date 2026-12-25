@@ -18,16 +18,18 @@ export type Invite = {
   account?: "bought" | "any"
   /** The kind of server. Friends join Paper and Vanilla with normal Minecraft, Fabric with Fabric and the mods. */
   type?: "Paper" | "Vanilla" | "Fabric"
-  /** A Fabric world's: Fabric Loader's version, and the Modrinth version ids of the mods friends need. */
+  /** Fabric Loader's version, and the Modrinth version ids of the mods friends need (with a shader: Iris too). */
   loader?: string
   mods?: string[]
+  /** The world's shader: its Modrinth version id. */
+  shader?: string
 }
 
 /**
  * The invite is in the part of the link after "#", which browsers never send to any server: the
  * address stays between the two friends. Oreyard makes these links (its Invite button), e.g.
  * /invite#address=…&world=…&version=…&type=paper&port=…&from=…&account=any
- * and from a world with mods also &loader=0.20.1&mods=<id>.<id>.<id>
+ * and from a world with mods also &loader=0.20.1&mods=<id>.<id>.<id>, with a shader &shader=<id>
  */
 function read(hash: string): Invite {
   const values = new URLSearchParams(hash.replace(/^#/, ""))
@@ -48,6 +50,7 @@ function read(hash: string): Invite {
       const ids = (values.get("mods") ?? "").split(".").filter((id) => /^[A-Za-z0-9]{8}$/.test(id))
       return ids.length ? [...new Set(ids)].slice(0, 100) : undefined
     })(),
+    shader: /^[A-Za-z0-9]{8}$/.test(values.get("shader") ?? "") ? values.get("shader")! : undefined,
   }
 }
 
@@ -83,8 +86,10 @@ function Ui({ children }: { children: React.ReactNode }) {
 
 export function InviteSteps() {
   const invite = read(useHash())
-  const mods = invite.type === "Fabric" && invite.mods ? invite.mods : undefined
-  const first = mods ? 2 : 1
+  const modded = invite.type === "Fabric" && (invite.mods || invite.shader)
+  // A Vanilla or Paper world's shader is up to the friend: it comes after the steps.
+  const shaderOnly = !modded && invite.type && invite.shader && invite.mods && invite.loader
+  const first = modded ? 2 : 1
   return (
     <div className="mx-auto max-w-2xl px-5 pb-36 sm:px-8">
       {invite.world && (
@@ -102,20 +107,23 @@ export function InviteSteps() {
         </p>
       )}
       <ol className="border-b border-white/[0.07]">
-        {mods && (
+        {modded && (
           <Step n={1}>
             <InviteMods
-              ids={mods}
+              ids={invite.mods ?? []}
+              shader={invite.shader}
+              needed
               version={invite.version}
               loader={invite.loader}
               world={invite.world}
+              from={invite.from}
               anyAccount={invite.account !== "bought"}
             />
           </Step>
         )}
         <Step n={first}>
           Open <strong className="text-foreground">Minecraft: Java Edition</strong>
-          {mods ? (
+          {modded ? (
             <>
               {" "}
               with <strong className="text-foreground">Fabric {invite.version}</strong> and the mods from step 1.
@@ -158,6 +166,23 @@ export function InviteSteps() {
           {invite.from ?? "your friend"} your exact Minecraft name: they let you in from their app.
         </Step>
       </ol>
+      {shaderOnly && (
+        <section aria-labelledby="shader" className="mt-10 text-[16px] leading-7 text-foreground/80">
+          <h2 id="shader" className="mb-3 text-[20px] font-semibold tracking-tight text-foreground">
+            The world&apos;s shader
+          </h2>
+          <InviteMods
+            ids={invite.mods ?? []}
+            shader={invite.shader}
+            needed={false}
+            version={invite.version}
+            loader={invite.loader}
+            world={invite.world}
+            from={invite.from}
+            anyAccount={invite.account !== "bought"}
+          />
+        </section>
+      )}
       <InviteHelp invite={invite} />
       <p className="mt-10 text-[14px] leading-relaxed text-muted-foreground">
         You don&apos;t need Oreyard to join, only Minecraft. Your friend hosts the world on their own PC.
