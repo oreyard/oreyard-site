@@ -18,7 +18,7 @@ import { save, saveFailure, type Funnel, type FunnelDraft, type FunnelStep } fro
 import { percent } from "@/lib/admin/website"
 
 /** The site's events (ANALYTICS.md), offered as steps. */
-const EVENT_NAMES = ["download", "outbound", "click", "demo-task", "demo-done", "faq-open", "copy", "invite-help", "scroll", "not-found"]
+const EVENT_NAMES = ["download", "outbound", "click", "demo-task", "demo-done", "faq-open", "copy", "invite-help", "invite-mods", "scroll", "not-found"]
 
 /** Every funnel, counted for the range and filters: how many visits took each step, in order. */
 export function WebsiteFunnels() {
