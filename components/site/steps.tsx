@@ -6,7 +6,7 @@ import Shuffle from "@/components/Shuffle"
 const STEPS = [
   {
     title: "Make a world",
-    text: "Pick a name, a version, and Paper or Vanilla. Oreyard fetches the right Java and the server itself. Already have a world from single player? Bring it along.",
+    text: "Pick a name, a version, and Paper, Vanilla or Fabric. Oreyard fetches the right Java and the server itself. Already have a world from single player? Bring it along.",
     shot: "setup",
     alt: "Making a world: its name, who owns Minecraft, the server type, memory and version.",
   },

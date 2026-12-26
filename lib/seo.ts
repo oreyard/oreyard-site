@@ -115,7 +115,8 @@ export function software(app: Release) {
     screenshot: url("/shots/friends.webp"),
     softwareRequirements: "Players need Minecraft: Java Edition. Oreyard downloads Java by itself.",
     featureList: [
-      "Runs a Minecraft Java Edition server (Paper or Vanilla) on your own PC",
+      "Runs a Minecraft Java Edition server (Paper, Vanilla or Fabric) on your own PC",
+      "Mods, plugins, data packs, a resource pack and shaders from Modrinth, in a few clicks",
       "Friends join from anywhere through a free playit.gg address, without port forwarding",
       "A friends list: only people you add can join",
       "Friends without a bought Minecraft can join worlds made for them",

@@ -3,7 +3,7 @@ title: Free Minecraft Realms alternative: Oreyard vs Realms
 description: Looking for a free Realms alternative? Oreyard vs Minecraft Realms for Java compared: monthly price, players, plugins, backups and when your world is on.
 short: Realms alternative
 keywords: minecraft realms alternative, free realms alternative, free alternative to minecraft realms, realms alternative java, minecraft realms vs server, realms without paying
-updated: 2026-12-15
+updated: 2026-12-25
 ---
 
 Realms is Minecraft's own server service: for Java Edition it costs US$7.99 a month for you and up to 10 friends, and your world is always there. The free alternative is to run a real server on your own PC with an app like Oreyard: nothing to pay, up to 100 players, Paper plugins if you want them, and the world kept on your own disk. The catch is the same as with any server at home: the world is on only while your PC is on.
@@ -27,8 +27,8 @@ Checked on 15 December 2026.
 | Where the world runs | Mojang's servers | Your own PC |
 | On when your PC is off | Yes, always | No, it's on while your PC is on |
 | Players | You + up to 10 friends | Up to 100 (Settings → Most players at once) |
-| Plugins | No | Paper plugins you put in its folder |
-| Mods and modpacks | No | Not yet |
+| Plugins | No | Paper plugins from Modrinth, in the app |
+| Mods and modpacks | No | Fabric mods from Modrinth; no modpacks yet |
 | Who can join | Players you invite | Friends on your list; others wait "At the gate" |
 | Friends install nothing | Yes | Yes, with From anywhere |
 | Friends need a bought Minecraft | Yes | Not if you choose so when you make the world |
@@ -48,7 +48,7 @@ Checked on 15 December 2026.
 
 - **Free.** No monthly bill, no trial that runs out. Oreyard is open source ([GPL-3.0-or-later](https://github.com/oreyard/oreyard)).
 - **More friends.** Up to 100 players at once, if your PC can handle them, instead of 10.
-- **Plugins.** Choose **Paper** and put plugins in the server's plugins folder (Settings → **Server folder** opens it).
+- **Mods and plugins.** Choose **Fabric** for mods or **Paper** for plugins, and find them on the world's Mods or Plugins page.
 - **Any version.** Vanilla lists every Minecraft release, so your group can stay on an older version if it wants to.
 - **Your world is on your disk.** It's a normal folder that nobody can close or take away, and Oreyard makes a backup after every game. See [Minecraft server backups](/learn/minecraft-server-backups).
 - **Friends without a bought game.** If some of your friends don't own Minecraft, choose so when you make the world. Only friends on your list get in.
@@ -92,7 +92,7 @@ Yes. The Realm's owner can download the world from the Realm's backups in Minecr
 
 ### Can I use mods or plugins instead of Realms?
 
-Realms doesn't allow your own mods or plugins. Oreyard runs Paper plugins that you put in the server's plugins folder. It doesn't run mods yet.
+Realms doesn't allow your own mods or plugins. Oreyard puts in Fabric mods and Paper plugins from Modrinth, and gives friends the mods they need as one pack.
 
 ### Do my friends need Realms or Oreyard to join?
 

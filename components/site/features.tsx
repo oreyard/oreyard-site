@@ -1,6 +1,7 @@
 import {
   Archive, ArchiveRestore, Bell, Box, Cloud, Cpu, Globe, Keyboard, MessageSquare, MonitorSmartphone, Moon, Palette,
   Power, ShieldCheck, SlidersHorizontal, Sparkles, UserCheck, UserPlus, Users, Wifi, Wrench, CircleHelp, Copy, Send,
+  Blocks, Puzzle, Package, Image, Sun,
   type LucideIcon,
 } from "lucide-react"
 
@@ -13,10 +14,20 @@ const GROUPS: Group[] = [
   {
     title: "Worlds",
     items: [
-      [Box, "Paper or Vanilla"],
+      [Box, "Paper, Vanilla or Fabric"],
       [Sparkles, "Pick your Minecraft version"],
       [ArchiveRestore, "Bring a world from single player"],
       [SlidersHorizontal, "Choose how much memory it gets"],
+    ],
+  },
+  {
+    title: "Mods and more",
+    items: [
+      [Blocks, "Mods from Modrinth, with what they need"],
+      [Puzzle, "Plugins for Paper worlds"],
+      [Package, "One pack of mods for your friends"],
+      [Sun, "Shaders, turned on in that pack"],
+      [Image, "Data packs and a resource pack"],
     ],
   },
   {

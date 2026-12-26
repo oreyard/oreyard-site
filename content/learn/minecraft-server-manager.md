@@ -3,7 +3,7 @@ title: "Minecraft server manager apps compared: Oreyard, auto-mcs, Crafty and mo
 description: The free Minecraft server managers compared on what matters for playing with friends: desktop app or web panel, mods, backups, systems, and whether friends can join without port forwarding.
 short: Server managers compared
 keywords: minecraft server manager, minecraft server manager gui, minecraft server manager windows, minecraft server manager linux, free minecraft server manager, minecraft server software, auto-mcs alternative, crafty controller alternative, mcsmanager alternative, mcss alternative
-updated: 2026-12-16
+updated: 2026-12-25
 ---
 
 A Minecraft server manager is an app that downloads the server, starts and stops it, and handles backups and players for you, so you don't work with command lines and config files. The free ones fall into two kinds: desktop apps you open on your PC (Oreyard, auto-mcs, MCSS, SquidServers) and web panels you reach in a browser (Crafty Controller, MCSManager, Pterodactyl). For playing with friends, the biggest difference is whether friends can join from other houses without port forwarding.
@@ -20,7 +20,7 @@ Checked on 15 December 2026, on each project's own website, docs and releases.
 
 | | Kind | Systems | Mods (Fabric, Forge) | Friends join without port forwarding | Licence |
 |---|---|---|---|---|---|
-| Oreyard | Desktop app | Windows 11, 64-bit Linux | Not yet (Vanilla and Paper) | Yes, playit.gg built in | GPL-3.0, open source |
+| Oreyard | Desktop app | Windows 11, 64-bit Linux | Fabric, with mods from Modrinth; no Forge yet | Yes, playit.gg built in | GPL-3.0, open source |
 | [auto-mcs](https://github.com/macarooni-man/auto-mcs) | Desktop app | Windows, macOS, Linux, Docker | Yes, with a mod and modpack manager | Yes, playit.gg built in | GPL-3.0, open source |
 | [SquidServers](https://squidservers.com/) | Desktop app | Windows, macOS, Linux | Yes, modpacks too | Yes, playit.gg built in | Closed source, free app with paid extras |
 | [MCSS](https://www.mcserversoft.com/) | Desktop app | Windows only | Forge and Fabric | No, a manual playit.gg guide | Closed source, free |
@@ -39,7 +39,7 @@ All of them are free to use, and all but one make backups: MCSManager's docs sho
 
 ## What Oreyard does differently
 
-Oreyard is newer and does less than the big managers: Vanilla and Paper only, no mod loaders yet, and no macOS version yet. It's built around one question instead: are my friends playing?
+Oreyard is newer and does less than the big managers: Vanilla, Paper and Fabric (no Forge yet), mods and plugins from Modrinth only, and no macOS version yet. It's built around one question instead: are my friends playing?
 
 - **Friends are the main screen.** Who's here now, who came today, each friend's play time, and a chat you can answer from the app.
 - **It tells you why a friend can't join.** When someone is turned away, Oreyard shows who and why (not on the list, banned, server full) and can add them in one click. There's a check for "can my friends reach me" too.
@@ -48,7 +48,7 @@ Oreyard is newer and does less than the big managers: Vanilla and Paper only, no
 - **No accounts, no panel to secure.** It's an app on your PC. Nothing to open to the internet but the game itself.
 - **Free and open source** under [GPL-3.0-or-later](https://github.com/oreyard/oreyard), with no paid plan.
 
-If you need mods or macOS today, pick one of the others. Oreyard's own pages say what's coming in the [changelog](/changelog).
+If you need Forge, CurseForge modpacks or macOS today, pick one of the others. Oreyard's own pages say what's coming in the [changelog](/changelog).
 
 ## Questions
 
@@ -70,4 +70,4 @@ Oreyard, auto-mcs and SquidServers have the playit.gg relay built in, so friends
 
 ### Does Oreyard support mods?
 
-Not yet. Oreyard runs Vanilla and Paper, and Paper runs most plugins. Fabric and Forge are planned. For a modded server today, auto-mcs, SquidServers or MCSS can do it.
+Yes, Fabric mods. Make a Fabric world, and its Mods page finds mods on Modrinth and puts them in with the mods they need; friends get the mods as one pack. A Paper world's page does the same with plugins. Forge and CurseForge modpacks aren't supported yet: for those, auto-mcs, SquidServers or MCSS can do it.

@@ -102,7 +102,8 @@ export default function GuidePage() {
               single-player world on this PC, a folder or a zip. Oreyard copies it; the original is never changed.
             </li>
             <li>
-              Pick the <Ui>Server type</Ui>: <Ui>Paper</Ui> is faster and runs plugins, <Ui>Vanilla</Ui> is plain Minecraft.
+              Pick the <Ui>Server type</Ui>: <Ui>Paper</Ui> is faster and runs plugins, <Ui>Vanilla</Ui> is plain Minecraft,
+              and <Ui>Fabric</Ui> runs mods.
             </li>
             <li>
               Choose the <Ui>Minecraft version</Ui> your friends play, and how much <Ui>Memory</Ui> the world gets.
@@ -131,8 +132,8 @@ export default function GuidePage() {
             join straight away.
           </p>
           <p>
-            Or press <Ui>Invite</Ui> next to it. It copies a short message with the address, the Minecraft version, whether
-            it&apos;s Paper or Vanilla, and a link to a page that shows your friend how to join. If joining fails, that page
+            Or press <Ui>Invite</Ui> next to it. It copies a short message with the address, the Minecraft version, the
+            server type, and a link to a page that shows your friend how to join. If joining fails, that page
             asks what they see and tells them what to do.
           </p>
 

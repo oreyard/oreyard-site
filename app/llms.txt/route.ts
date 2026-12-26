@@ -20,7 +20,7 @@ export function GET() {
     "",
     `- [Download](${site.url}/download): Oreyard for Windows and Linux, and the command-line version.`,
     `- [Guide](${site.url}/guide): How to set up a world, add friends, play from anywhere and keep backups.`,
-    `- [Questions](${site.url}/faq): ${plainQuestions().length} short answers about cost, friends, versions, plugins and privacy.`,
+    `- [Questions](${site.url}/faq): ${plainQuestions().length} short answers about cost, friends, versions, mods, plugins and privacy.`,
     `- [Changelog](${site.url}/changelog): Every version, newest first.`,
     `- [Privacy](${site.url}/privacy): What the app and this site send, and what they never send.`,
     "",

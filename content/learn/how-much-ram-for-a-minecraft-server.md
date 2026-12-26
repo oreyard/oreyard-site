@@ -3,7 +3,7 @@ title: How much RAM does a Minecraft server need?
 description: How much RAM a Minecraft server needs: common ranges for a few friends, bigger groups, plugins and modpacks, and why giving it too much memory doesn't help.
 short: How much RAM?
 keywords: how much ram for a minecraft server, minecraft server ram, how much ram does a minecraft server need, minecraft server memory, ram for minecraft server with friends, minecraft server ram calculator
-updated: 2026-12-14
+updated: 2026-12-25
 ---
 
 For a few friends on Vanilla or Paper, 2 to 4 GB of RAM is usually enough. Bigger groups and servers with plugins often use 4 to 8 GB, and big modpacks can need 6 to 10 GB or more. Giving a server much more than it needs doesn't make it faster, and on a home PC it takes memory away from Windows and from your own game.
@@ -75,7 +75,7 @@ Oreyard has a **Memory** slider when you make a world, in **Make your world**. Y
 
 To see how your PC is coping, open **This PC** on Home. It shows how much the server and the whole PC are using.
 
-Oreyard runs Paper or Vanilla servers. It doesn't run mods or modpacks yet, so the modpack rows above are for other tools. For view distance, stop the world, open **Server folder** in Settings → Server, and edit `view-distance` in `server.properties`.
+Oreyard runs Paper, Vanilla and Fabric servers. A Fabric world with many mods needs more, like the modpack rows above: raise **Memory** in Settings → Server. For view distance, stop the world, open **Server folder** in Settings → Server, and edit `view-distance` in `server.properties`.
 
 If you are setting up a server for the first time, see [how to make a Minecraft server](/learn/how-to-make-a-minecraft-server), or compare [free hosts and your own PC](/learn/free-minecraft-server-hosting). Free hosts often give 1 GB, which is tight for more than a few friends.
 
@@ -99,4 +99,4 @@ It can. Java fills the memory it's given and cleans it up in batches, and memory
 
 ### How much RAM does a modded Minecraft server need?
 
-Small modpacks often run in 4 to 6 GB, and large ones need 6 to 10 GB or more. Check the pack's own page, which usually says. Oreyard doesn't run mods yet.
+Small modpacks often run in 4 to 6 GB, and large ones need 6 to 10 GB or more. Check the pack's own page, which usually says.

@@ -3,7 +3,7 @@ title: Minehut alternative: Oreyard vs Minehut's free plan
 description: Looking for a Minehut alternative? Oreyard vs Minehut's free plan compared: memory, player limit, sleeping servers, plugins and where your world is kept.
 short: Minehut alternative
 keywords: minehut alternative, better than minehut, minehut free plan, minehut vs oreyard, minehut 1gb ram, free minecraft server more ram
-updated: 2026-12-15
+updated: 2026-12-25
 ---
 
 Minehut's free plan runs your Minecraft server in its data centre with 1 GB of memory and up to 10 players, and it sleeps when nobody is on. If you want more memory and no limit of 10, the free alternative is to run the server on your own PC with an app like Oreyard: you choose the memory, up to 100 players, no sleeping, and the world stays on your own disk. The catch: the world is on only while your PC is on.
@@ -28,8 +28,8 @@ Checked on 15 December 2026.
 | On when your PC is off | Yes; sleeps when empty and wakes when someone joins | No, it's on while your PC is on |
 | Memory | 1 GB | You choose, with the Memory slider |
 | Players | Up to 10 | Up to 100 (Settings → Most players at once) |
-| Plugins | From its marketplace or your own files | Paper plugins you put in its folder |
-| Mods | Fabric servers, with your own files | Not yet |
+| Plugins | From its marketplace or your own files | Paper plugins from Modrinth, in the app, or your own files |
+| Mods | Fabric servers, with your own files | Fabric servers, mods from Modrinth in the app |
 | Backups | One backup slot | After every stop if someone played, kept 1 week to 1 month, plus Back up now |
 | Friends install nothing | Yes | Yes, with From anywhere |
 | Where your world is kept | On Minehut's servers | A folder on your own disk |
@@ -40,7 +40,6 @@ Checked on 15 December 2026.
 
 - **Your PC can be off.** Minehut runs your world on its servers. Friends can wake it and play while your PC is off. Oreyard can't do that.
 - **Your PC doesn't matter.** The work happens on Minehut's computers, so a slow or shared PC is fine.
-- **A plugin marketplace.** You can add plugins from a list in your browser. Oreyard has no plugin installer yet; you copy plugin files into a folder yourself.
 - **No install.** Minehut is a website. Oreyard is an app for Windows or Linux, with no macOS version.
 
 ## Where Oreyard is better
@@ -60,7 +59,7 @@ You can take your world with you. Download it from Minehut's dashboard as a file
 2. In **Make your world**, next to **Name**, choose **A world you have**.
 3. Pick the folder or .zip you downloaded. Oreyard works on a copy, so the original is never changed.
 4. Choose **Paper** if you use plugins (or **Vanilla** if not) and the **Minecraft version** your friends play, then press **Bring my world**.
-5. Copy your plugins into the server's plugins folder (Settings → **Server folder** opens it).
+5. Add your plugins again on the world's **Plugins** page (from Modrinth), or copy their files into the server's plugins folder (Settings → **Server folder** opens it).
 6. Add your friends by their exact Minecraft name in **Friends**, press **From anywhere** once, then **Copy** the address and send it.
 
 More in [turning a single-player world into a multiplayer one](/learn/singleplayer-world-to-multiplayer).
@@ -93,4 +92,4 @@ Yes. Download the world from Minehut's dashboard, then in Oreyard choose **A wor
 
 ### Can I use my Minehut plugins with Oreyard?
 
-Most plugins work on Paper. In Oreyard choose **Paper** as the server type and copy the plugin files into the server's plugins folder. Oreyard has no plugin installer yet.
+Most plugins work on Paper. In Oreyard choose **Paper** as the server type, then find them on the world's **Plugins** page, which puts them in from Modrinth. Plugins that aren't on Modrinth can be copied into the server's plugins folder.

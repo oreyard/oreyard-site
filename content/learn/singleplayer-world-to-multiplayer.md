@@ -3,7 +3,7 @@ title: Turn a singleplayer Minecraft world into multiplayer
 description: How to turn your singleplayer Minecraft Java world into a multiplayer server. Find the saves folder, copy the world, set level-name and keep your items.
 short: Singleplayer to server
 keywords: turn singleplayer minecraft world into multiplayer, singleplayer world to server, minecraft world to server, how to put a minecraft world on a server, minecraft saves folder, level-name
-updated: 2026-12-14
+updated: 2026-12-25
 ---
 
 To turn a singleplayer Minecraft Java world into a multiplayer server, copy the world's folder from `.minecraft/saves` into your server's folder and set `level-name` in `server.properties` to that folder's name. The server must run the same Minecraft version as the world, or a newer one. Back the world up first. If you'd rather not do it by hand, Oreyard can bring a singleplayer world into a new server for you.
@@ -71,7 +71,7 @@ Older Paper versions keep them in separate folders next to the world: `world_net
 
 ## Worlds with mods
 
-If you played the world with mods, a server without those same mods can't load the modded blocks and items. They disappear. Only move a modded world to a server with exactly the same mods. Oreyard doesn't run mods.
+If you played the world with mods, a server without those same mods can't load the modded blocks and items. They disappear. Only move a modded world to a server with exactly the same mods. Oreyard runs Fabric mods: bring the world as a Fabric world and add the same mods on its Mods page. Forge worlds aren't supported.
 
 ## The easy way: with Oreyard
 
