@@ -74,20 +74,40 @@ export function diffUrl(repo: Repo, tag: string, before?: string) {
 /** What's merged but not released yet, as the release notes would group it. */
 export type Unreleased = { diff: string; added: string[]; fixed: string[]; changed: string[] }
 
-type GitHubCompare = { commits: { commit: { message: string }; parents: unknown[] }[] }
+type GitHubCompare = { commits: { sha: string; commit: { message: string }; parents: unknown[] }[] }
+
+/**
+ * Oreyard Core's main when it moved into the app's repo, history and all. Its commits came out in
+ * the core's own releases, so they aren't news here even though the app's last tag doesn't hold them.
+ */
+const CORE_MOVED_IN = "ced5028cf07d17a103f466c0666566630f1ffb07"
 
 /**
  * Reads the commits on `main` since the newest release. They are Conventional Commits: `feat` is
  * something added, `fix` something fixed, `refactor` and `perf` something changed. Merges, docs,
  * tests, CI, builds and chores aren't news for someone using the app, so they're left out.
  */
+/** Every commit of the core as it moved in (about 130), from its own repo, which stays readable. */
+async function coreCommits() {
+  const shas = new Set<string>()
+  for (let page = 1; page <= 5; page++) {
+    const commits = await ask<{ sha: string }[]>(`oreyard/oreyard-core/commits?sha=${CORE_MOVED_IN}&per_page=100&page=${page}`)
+    if (!commits) break
+    commits.forEach((c) => shas.add(c.sha))
+    if (commits.length < 100) break
+  }
+  return shas
+}
+
 export async function unreleased(repo: Repo, since: string): Promise<Unreleased | null> {
   if (!since) return null
   const compare = await ask<GitHubCompare>(`${repo}/compare/${since}...main`)
   if (!compare) return null
+  const fromCore = await coreCommits()
   const found: Unreleased = { diff: `https://github.com/${repo}/compare/${since}...main`, added: [], fixed: [], changed: [] }
-  for (const { commit, parents } of compare.commits) {
+  for (const { sha, commit, parents } of compare.commits) {
     if (parents.length > 1) continue
+    if (fromCore.has(sha)) continue
     const head = /^(\w+)(?:\([^)]*\))?!?:\s*(.+)$/.exec(commit.message.split("\n")[0])
     if (!head) continue
     const [, type, text] = head
