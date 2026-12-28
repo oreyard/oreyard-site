@@ -11,7 +11,7 @@ import { site } from "./site"
 
 /** One sentence that says what Oreyard is. Used everywhere a summary is needed. */
 export const SUMMARY =
-  "Oreyard is a free, open-source app for Windows and Linux that runs a Minecraft Java Edition server on your own PC, so you and your friends can play together. One click starts it, one address lets friends in from anywhere without port forwarding, and every game is backed up."
+  "Oreyard is a free, open-source app for Windows, Mac and Linux that runs a Minecraft Java Edition server on your own PC, so you and your friends can play together. One click starts it, one address lets friends in from anywhere without port forwarding, and every game is backed up."
 
 /** The home page's description: the words people search for, in a sentence people want to click. */
 export const HOME_DESCRIPTION =
@@ -103,7 +103,7 @@ export function software(app: Release) {
     url: site.url,
     applicationCategory: "GameApplication",
     applicationSubCategory: "Minecraft server",
-    operatingSystem: "Windows 11, Linux",
+    operatingSystem: "Windows 11, macOS 11 or newer, Linux",
     ...(app.version ? { softwareVersion: app.version, datePublished: app.date } : {}),
     downloadUrl: download.length ? download : url("/download"),
     installUrl: url("/download"),

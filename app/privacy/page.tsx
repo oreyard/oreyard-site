@@ -37,7 +37,7 @@ const DRIVE_DOES = [
 ]
 
 const SENT = [
-  "Oreyard's version, how it was installed, and whether the PC runs Windows or Linux.",
+  "Oreyard's version, how it was installed, and whether the computer runs Windows, macOS or Linux (with the main version of Windows or macOS).",
   "The PC in broad strokes: how much memory, how many processor cores, the language it's set to.",
   "How many worlds are on right now, how many people are playing on them, and how many can't keep up.",
   "About each world, in broad strokes: Paper, Vanilla or Fabric, the Minecraft version, its memory, its difficulty, how many friends are on its list.",
@@ -75,7 +75,7 @@ export default function PrivacyPage() {
             , through this site&apos;s own address. It counts which pages are read, where visitors came from (the site or
             campaign, never who), country, state and city, browser, system and screen size, how far down a page is read, how
             fast pages load, pages that don&apos;t exist, script errors, and a few
-            clicks: downloads (Windows or Linux, which version), links to other sites (just the site), which of the site&apos;s
+            clicks: downloads (Windows, Mac or Linux, which version), links to other sites (just the site), which of the site&apos;s
             buttons and menu links are used, tasks done in the copy of the app, questions opened, copy buttons pressed, which “can&apos;t join” answer a friend opened on an invite page, and which of the two mod downloads (the .zip or the modpack) a friend chose there. Never what you type, never a friend&apos;s address
             from an invite link, and never your internet address: Umami uses it for the country, state, city and a visitor number
             that changes every month, then drops it. Browsers that ask not to be followed (Do Not Track, Global Privacy

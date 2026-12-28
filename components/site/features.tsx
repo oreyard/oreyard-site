@@ -74,7 +74,7 @@ const GROUPS: Group[] = [
       [Palette, "Five themes, one of them light"],
       [Keyboard, "Every button works by keyboard"],
       [Cpu, "Shows how your PC is coping"],
-      [MonitorSmartphone, "Linux and Windows"],
+      [MonitorSmartphone, "Windows, Mac and Linux"],
     ],
   },
 ]

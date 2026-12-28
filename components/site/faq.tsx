@@ -48,7 +48,7 @@ export const QUESTIONS: Question[] = [
   ],
   [
     "Is there a Mac version?",
-    "Not yet. Oreyard runs on Linux and Windows today.",
+    "Yes, since 0.1.11: for macOS 11 or newer, on Apple's chips and Intel. Oreyard isn't signed by Apple, so the first time, macOS won't open it: go to System Settings → Privacy & Security and click Open Anyway.",
   ],
   [
     "Can I bring my single-player world?",
@@ -57,11 +57,12 @@ export const QUESTIONS: Question[] = [
   [
     "Where are my worlds kept?",
     <>
-      On your own PC, in <code className="font-mono text-[0.9em] text-foreground/90">~/.local/share/oreyard</code> on Linux
-      and <code className="font-mono text-[0.9em] text-foreground/90">%LOCALAPPDATA%\oreyard</code> on Windows. In Settings,
+      On your own PC, in <code className="font-mono text-[0.9em] text-foreground/90">~/.local/share/oreyard</code> on Linux,{" "}
+      <code className="font-mono text-[0.9em] text-foreground/90">%LOCALAPPDATA%\oreyard</code> on Windows and{" "}
+      <code className="font-mono text-[0.9em] text-foreground/90">~/Library/Application Support/oreyard</code> on a Mac. In Settings,
       “Server folder” opens it. Nothing is kept anywhere else.
     </>,
-    "On your own PC, in ~/.local/share/oreyard on Linux and %LOCALAPPDATA%\\oreyard on Windows. In Settings, “Server folder” opens it. Nothing is kept anywhere else.",
+    "On your own PC, in ~/.local/share/oreyard on Linux, %LOCALAPPDATA%\\oreyard on Windows and ~/Library/Application Support/oreyard on a Mac. In Settings, “Server folder” opens it. Nothing is kept anywhere else.",
   ],
   [
     "Can I keep backups in Google Drive?",

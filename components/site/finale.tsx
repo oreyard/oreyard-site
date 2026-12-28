@@ -47,7 +47,7 @@ export function Finale({ links }: { links: Links }) {
           Light the fire.
         </h2>
         <p className="mt-6 max-w-md text-[17px] leading-relaxed text-foreground/70 text-balance">
-          Your friends are one address away. Free, for Linux and Windows.
+          Your friends are one address away. Free, for Windows, Mac and Linux.
         </p>
         <div
           className="pointer-events-auto mt-10"
