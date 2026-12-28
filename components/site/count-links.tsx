@@ -8,12 +8,13 @@ import { track } from "@/lib/analytics"
 function system(file: string) {
   if (file.endsWith("Setup.exe")) return "windows"
   if (file.endsWith(".AppImage") || file.endsWith(".deb") || file.endsWith(".rpm")) return "linux"
+  if (file.endsWith(".dmg")) return "mac"
   return "other"
 }
 
-/** Which Linux file, since 0.1.10 has three. */
+/** Which Linux file, since 0.1.10 has three; and the Mac's .dmg, from 0.1.11. */
 function kind(file: string) {
-  const end = file.match(/\.(AppImage|deb|rpm)$/)
+  const end = file.match(/\.(AppImage|deb|rpm|dmg)$/)
   return end ? end[1].toLowerCase() : undefined
 }
 
