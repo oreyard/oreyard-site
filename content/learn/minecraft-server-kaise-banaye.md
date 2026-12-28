@@ -4,7 +4,7 @@ description: Minecraft server kaise banaye? अपने PC पर फ्री 
 short: Minecraft server कैसे बनाएं
 keywords: minecraft server kaise banaye, minecraft server kaise banaye free, minecraft server kaise banate hain, minecraft java server kaise banaye, dosto ke sath minecraft kaise khele, minecraft server hindi
 lang: hi
-updated: 2026-12-25
+updated: 2026-12-28
 ---
 
 Minecraft server बनाने का सबसे आसान फ्री तरीका है अपने ही PC पर server चलाना। Oreyard नाम का फ्री app यह काम आपके लिए करता है: आप world का नाम और Minecraft version चुनते हैं, दोस्तों के नाम जोड़ते हैं, और address भेज देते हैं। दोस्त दूसरे शहर में हों तब भी, बिना port forwarding के, वे Minecraft Java Edition से सीधे join कर सकते हैं।
@@ -15,13 +15,14 @@ Minecraft server बनाने का सबसे आसान फ्री �
 
 ## Oreyard क्या है?
 
-Oreyard एक फ्री और open source app है ([GitHub पर code](https://github.com/oreyard/oreyard))। इसमें कोई ad नहीं है और Oreyard का कोई account नहीं बनाना पड़ता। यह Windows 11 और 64-bit Linux पर चलता है। यह आपके PC पर Minecraft Java Edition का server चलाता है, Paper या Vanilla, और ज़रूरी Java खुद download कर लेता है।
+Oreyard एक फ्री और open source app है ([GitHub पर code](https://github.com/oreyard/oreyard))। इसमें कोई ad नहीं है और Oreyard का कोई account नहीं बनाना पड़ता। यह Windows 11, Mac (macOS 11 या नया) और 64-bit Linux पर चलता है। यह आपके PC पर Minecraft Java Edition का server चलाता है, Paper या Vanilla, और ज़रूरी Java खुद download कर लेता है।
 
 ## Step 1: Oreyard download करें
 
 1. [Download page](/download) पर जाएं और अपने PC के लिए file लें।
 2. **Windows:** `Setup.exe` पर double-click करें। अगर Windows कहे कि उसने PC को बचाया है, तो **More info** और फिर **Run anyway** दबाएं।
-3. **Linux:** Ubuntu, Debian या Mint पर `.deb` file खोलें, Fedora या openSUSE पर `.rpm` file खोलें। बाकी किसी भी Linux पर `.AppImage` file को चलाने की अनुमति दें और double-click करें।
+3. **Mac:** `.dmg` file खोलें और Oreyard को Applications में drag करें। पहली बार macOS इसे नहीं खोलेगा, क्योंकि यह Apple से signed नहीं है। तब **System Settings → Privacy & Security** में जाकर **Open Anyway** दबाएं।
+4. **Linux:** Ubuntu, Debian या Mint पर `.deb` file खोलें, Fedora या openSUSE पर `.rpm` file खोलें। बाकी किसी भी Linux पर `.AppImage` file को चलाने की अनुमति दें और double-click करें।
 
 ## Step 2: "Make your world"
 
@@ -77,7 +78,6 @@ Oreyard हर बार world बंद होने पर अपने आप
 - **PC चालू रहना चाहिए।** World तभी तक चालू है जब तक आपका PC चालू है। PC बंद हुआ या sleep में गया, तो world भी बंद। अगर आपका PC अक्सर बंद रहता है, तो Aternos जैसा फ्री host बेहतर है। ([Aternos से तुलना](/learn/aternos-alternative))
 - **Forge और modpacks नहीं।** Mods के लिए Fabric है (Modrinth से), Forge अभी नहीं।
 - **Phone वाले दोस्त नहीं।** यह Minecraft Java Edition के लिए है। Phone या console (Bedrock) वाले दोस्त join नहीं कर सकते।
-- **Mac नहीं।** सिर्फ Windows और Linux।
 
 हर बटन की पूरी जानकारी [guide](/guide) में है।
 

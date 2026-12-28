@@ -3,7 +3,7 @@ title: Minehut alternative: Oreyard vs Minehut's free plan
 description: Looking for a Minehut alternative? Oreyard vs Minehut's free plan compared: memory, player limit, sleeping servers, plugins and where your world is kept.
 short: Minehut alternative
 keywords: minehut alternative, better than minehut, minehut free plan, minehut vs oreyard, minehut 1gb ram, free minecraft server more ram
-updated: 2026-12-25
+updated: 2026-12-28
 ---
 
 Minehut's free plan runs your Minecraft server in its data centre with 1 GB of memory and up to 10 players, and it sleeps when nobody is on. If you want more memory and no limit of 10, the free alternative is to run the server on your own PC with an app like Oreyard: you choose the memory, up to 100 players, no sleeping, and the world stays on your own disk. The catch: the world is on only while your PC is on.
@@ -34,13 +34,13 @@ Checked on 15 December 2026.
 | Friends install nothing | Yes | Yes, with From anywhere |
 | Where your world is kept | On Minehut's servers | A folder on your own disk |
 | Works from a phone or another computer | Yes, it's a website | No, it's an app on the PC that runs the world |
-| Systems | Any browser | Windows 11 and 64-bit Linux |
+| Systems | Any browser | Windows 11, macOS 11 or newer, 64-bit Linux |
 
 ## Where Minehut is better
 
 - **Your PC can be off.** Minehut runs your world on its servers. Friends can wake it and play while your PC is off. Oreyard can't do that.
 - **Your PC doesn't matter.** The work happens on Minehut's computers, so a slow or shared PC is fine.
-- **No install.** Minehut is a website. Oreyard is an app for Windows or Linux, with no macOS version.
+- **No install.** Minehut is a website. Oreyard is an app for Windows, Mac or Linux.
 
 ## Where Oreyard is better
 
@@ -68,7 +68,7 @@ More in [turning a single-player world into a multiplayer one](/learn/singleplay
 
 **Use Minehut if** your PC is often off when friends want to play, your PC is slow or shared, or you want a plugin marketplace in your browser and your group fits in 1 GB and 10 players.
 
-**Use Oreyard if** your PC can stay on while you play together, and you want more memory, more than 10 players, a world that doesn't sleep, and backups after every game, on Minecraft Java Edition for Windows or Linux.
+**Use Oreyard if** your PC can stay on while you play together, and you want more memory, more than 10 players, a world that doesn't sleep, and backups after every game, on Minecraft Java Edition for Windows, Mac or Linux.
 
 For every free option side by side, see [free Minecraft server hosting compared](/learn/free-minecraft-server-hosting).
 
@@ -76,7 +76,7 @@ For every free option side by side, see [free Minecraft server hosting compared]
 
 ### What is a good free alternative to Minehut?
 
-If your PC can stay on while you play, running the server on it is the free alternative with the most room: your PC's memory and no limit of 10 players. Oreyard is a free app that does this for Minecraft Java Edition on Windows and Linux, and friends join from anywhere without port forwarding. If your PC is often off, another free host such as Aternos is the better swap.
+If your PC can stay on while you play, running the server on it is the free alternative with the most room: your PC's memory and no limit of 10 players. Oreyard is a free app that does this for Minecraft Java Edition on Windows, Mac and Linux, and friends join from anywhere without port forwarding. If your PC is often off, another free host such as Aternos is the better swap.
 
 ### How much RAM does Minehut give for free?
 

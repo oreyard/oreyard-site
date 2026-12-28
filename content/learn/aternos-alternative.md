@@ -3,7 +3,7 @@ title: Aternos alternative: Oreyard vs Aternos, honestly
 description: Looking for an Aternos alternative? Oreyard vs Aternos compared: queue, ads, memory, plugins, mods and when your world is on, so you can pick the right one.
 short: Aternos alternative
 keywords: aternos alternative, better alternative to aternos, aternos vs oreyard, aternos queue, aternos without ads, free minecraft server without queue
-updated: 2026-12-25
+updated: 2026-12-28
 ---
 
 If Aternos's queue, ads or plugin rules bother you, the main free alternative is to run the server on your own PC with an app like Oreyard: no queue, no ads, your PC's memory, and the world stays on your disk. The trade-off is simple. Aternos runs in its own data centre, so your world is there when your PC is off. Oreyard's world is on only while your PC is on.
@@ -38,7 +38,7 @@ Checked on 14 December 2026.
 | Where your world is kept | On Aternos's servers; you can [download it as a .zip](https://support.aternos.org/hc/en-us/articles/360027235711) | A folder on your own disk |
 | Backups | Not checked | After every stop if someone played, plus Back up now |
 | Works from a phone or another computer | Yes, it's a website | No, it's an app on the PC that runs the world |
-| Systems | Any browser | Windows 11 and 64-bit Linux |
+| Systems | Any browser | Windows 11, macOS 11 or newer, 64-bit Linux |
 
 ## Where Aternos is better
 
@@ -48,7 +48,7 @@ Be honest with yourself about your PC before you switch.
 - **Your PC doesn't matter.** An old laptop or a shared family computer is fine with Aternos, because the work happens elsewhere.
 - **Forge and modpacks.** Aternos's library has Forge mods and modpacks. Oreyard runs Fabric mods and Paper plugins from Modrinth, but not Forge or modpacks yet.
 - **Phone players.** Aternos [hosts Bedrock Edition](https://support.aternos.org/hc/en-us/articles/360027235831) too. Oreyard is for Minecraft Java Edition only.
-- **No install.** Aternos works in a browser. Oreyard is an app you install on Windows or Linux. There is no macOS version.
+- **No install.** Aternos works in a browser. Oreyard is an app you install on Windows, Mac or Linux.
 
 ## Where Oreyard is better
 
@@ -80,7 +80,7 @@ There is more about this in [turning a single-player world into a multiplayer on
 
 **Use Aternos if** your PC is often off when your friends want to play, your PC is old or shared, you need plugins or mods from a list, or friends play on phones.
 
-**Use Oreyard if** your PC can stay on while you play together, you are tired of the queue and the ads, you want your world on your own disk with automatic backups, and you play Minecraft Java Edition on Windows or Linux.
+**Use Oreyard if** your PC can stay on while you play together, you are tired of the queue and the ads, you want your world on your own disk with automatic backups, and you play Minecraft Java Edition on Windows, Mac or Linux.
 
 Some groups use both: Aternos for the world that's open while the host is away, and their own PC for evenings together. If neither fits, see [every free option compared](/learn/free-minecraft-server-hosting), or Oreyard next to [Minehut](/learn/minehut-alternative) and [Realms](/learn/minecraft-realms-alternative).
 
@@ -88,7 +88,7 @@ Some groups use both: Aternos for the world that's open while the host is away, 
 
 ### Is there an Aternos alternative without a queue?
 
-Yes. Running the server on your own PC has no queue, because the hardware is yours. Oreyard is a free app that does this for Minecraft Java Edition on Windows and Linux. The catch is that the world is only on while your PC is on.
+Yes. Running the server on your own PC has no queue, because the hardware is yours. Oreyard is a free app that does this for Minecraft Java Edition on Windows, Mac and Linux. The catch is that the world is only on while your PC is on.
 
 ### Is there an Aternos alternative without ads?
 

@@ -3,7 +3,7 @@ title: Is it safe to host a Minecraft server on your PC?
 description: Is it safe to host a Minecraft server on your PC? Yes, if you keep a friends list, avoid open ports, keep Java updated and download only from official sites.
 short: Is hosting safe?
 keywords: is it safe to host a minecraft server, is it safe to host a minecraft server on your pc, minecraft server security, minecraft server port forwarding safe, minecraft whitelist, minecraft server safety
-updated: 2026-12-14
+updated: 2026-12-28
 ---
 
 Yes, hosting a Minecraft server on your own PC is safe for most people, if you do four things: let in only friends on your list, avoid opening ports on your router if you can, keep Java up to date, and download server files and plugins only from official sites. The real risks are not hackers taking over your PC. They are strangers walking into your world, your home address being public, and fake downloads.
@@ -57,7 +57,7 @@ Most real harm doesn't come from the server. It comes from what people download 
 - **Get the server only from official sites.** Vanilla's server comes from Mojang at minecraft.net. Paper comes from papermc.io. A "pre-made server pack" from a random video description can hide anything.
 - **Get plugins and mods only from known sites**, such as Modrinth, CurseForge, Hangar (Paper's plugin site) or the author's own page. A plugin runs with full access to your server, and to the files your user account can read.
 - **Skip "free" copies of paid plugins.** Nobody checks what has been added to them, and they run with the same access as any plugin.
-- **Check the app you use to run the server.** Oreyard is open source, so anyone can read its code on [GitHub](https://github.com/oreyard/oreyard). Its Windows installer isn't signed yet, so Windows may show a warning the first time. Only download it from the [Download page](/download) or GitHub.
+- **Check the app you use to run the server.** Oreyard is open source, so anyone can read its code on [GitHub](https://github.com/oreyard/oreyard). Its Windows installer and Mac app aren't signed, so Windows may show a warning the first time, and on a Mac you click Open Anyway in System Settings → Privacy & Security once. Only download it from the [Download page](/download) or GitHub.
 
 ## What a server shows to others
 

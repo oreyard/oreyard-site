@@ -3,7 +3,7 @@ title: How much RAM does a Minecraft server need?
 description: How much RAM a Minecraft server needs: common ranges for a few friends, bigger groups, plugins and modpacks, and why giving it too much memory doesn't help.
 short: How much RAM?
 keywords: how much ram for a minecraft server, minecraft server ram, how much ram does a minecraft server need, minecraft server memory, ram for minecraft server with friends, minecraft server ram calculator
-updated: 2026-12-25
+updated: 2026-12-28
 ---
 
 For a few friends on Vanilla or Paper, 2 to 4 GB of RAM is usually enough. Bigger groups and servers with plugins often use 4 to 8 GB, and big modpacks can need 6 to 10 GB or more. Giving a server much more than it needs doesn't make it faster, and on a home PC it takes memory away from Windows and from your own game.
@@ -29,7 +29,7 @@ It's tempting to give the server everything. That usually backfires.
 
 **Java has to clean up after itself.** A Minecraft server runs on Java. As the game runs, Java fills its memory with things it no longer needs, and every so often it stops to clear them out. This is called garbage collection. Java tends to fill whatever memory it's given before it cleans up, so a much bigger share doesn't mean less work. Paper's guide puts it plainly: "more memory does not mean better performance above a certain point."
 
-**Your PC needs memory too.** Windows or Linux, your browser, Discord and anything else that's open all need room. If the server takes too much, the PC starts moving memory to the disk, and everything slows down, including the server. Paper's guide says to leave room "for the operating system to use memory too."
+**Your PC needs memory too.** Windows, macOS or Linux, your browser, Discord and anything else that's open all need room. If the server takes too much, the PC starts moving memory to the disk, and everything slows down, including the server. Paper's guide says to leave room "for the operating system to use memory too."
 
 **You might be playing on the same PC.** If you host and play on one computer, your own Minecraft game needs a few GB of its own. A PC with 8 GB in all can't give the server 6 GB and still run the game smoothly.
 

@@ -3,7 +3,7 @@ title: How to play Minecraft Java with friends (2026)
 description: All the ways to play Minecraft Java with friends, on the same or different Wi-Fi, with or without a server or Realms, compared side by side.
 short: Play Java with friends
 keywords: how to play minecraft java with friends, minecraft java with friends on different wifi, play minecraft with friends without a server, minecraft without realms, minecraft java multiplayer
-updated: 2026-12-25
+updated: 2026-12-28
 ---
 
 To play Minecraft Java with friends on the same Wi-Fi, open your world with "Open to LAN" and they will see it in Multiplayer. For friends on a different Wi-Fi, you need a server they can reach: Realms (paid), a free host like Aternos, a mod like e4mc or Essential, or a free server on your own PC with an app like Oreyard. Which one is best depends on whether your PC is on when your friends play.
@@ -66,7 +66,7 @@ Mods are a good fit if you already play with a mod loader and you always play to
 
 The last option is to run a real server on your PC. It's free, it uses your PC's memory instead of a small free plan, and the world keeps running after you stop playing yourself, as long as your PC is on.
 
-Doing it by hand means Java, server files and port forwarding (see [how to make a Minecraft server](/learn/how-to-make-a-minecraft-server)). Oreyard, a free app for Windows and Linux, does those steps for you:
+Doing it by hand means Java, server files and port forwarding (see [how to make a Minecraft server](/learn/how-to-make-a-minecraft-server)). Oreyard, a free app for Windows, Mac and Linux, does those steps for you:
 
 1. Install Oreyard from the [download page](/download).
 2. On **"Make your world"**, pick a name, the **Server type** (Paper, Vanilla or Fabric for mods), **Memory** and the **Minecraft version** your friends play. You can also bring a world you already have.
@@ -74,7 +74,7 @@ Doing it by hand means Java, server files and port forwarding (see [how to make 
 4. Press **"From anywhere"** and approve a free playit.gg account in your browser, once. Oreyard then gives you an address that works from any Wi-Fi.
 5. Press **Copy** and send the address. Friends paste it into Multiplayer, **Add Server**. They install nothing except Minecraft.
 
-What Oreyard doesn't do: Forge or modpacks, phone or console players, macOS, or keep the world on when your PC is off. If you need one of those, one of the other options above is a better fit.
+What Oreyard doesn't do: Forge or modpacks, phone or console players, or keep the world on when your PC is off. If you need one of those, one of the other options above is a better fit.
 
 ## Which one should you choose?
 

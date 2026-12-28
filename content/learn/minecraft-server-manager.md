@@ -3,7 +3,7 @@ title: Minecraft server manager apps compared (2026)
 description: "Free Minecraft server managers compared: Oreyard, auto-mcs, Crafty, MCSManager and MCSS. Desktop app or web panel, mods, backups, joining from anywhere."
 short: Server managers compared
 keywords: minecraft server manager, minecraft server manager gui, minecraft server manager windows, minecraft server manager linux, free minecraft server manager, minecraft server software, auto-mcs alternative, crafty controller alternative, mcsmanager alternative, mcss alternative
-updated: 2026-12-25
+updated: 2026-12-28
 ---
 
 A Minecraft server manager is an app that downloads the server, starts and stops it, and handles backups and players for you, so you don't work with command lines and config files. The free ones fall into two kinds: desktop apps you open on your PC (Oreyard, auto-mcs, MCSS, SquidServers) and web panels you reach in a browser (Crafty Controller, MCSManager, Pterodactyl). For playing with friends, the biggest difference is whether friends can join from other houses without port forwarding.
@@ -20,7 +20,7 @@ Checked on 15 December 2026, on each project's own website, docs and releases.
 
 | | Kind | Systems | Mods (Fabric, Forge) | Friends join without port forwarding | Licence |
 |---|---|---|---|---|---|
-| Oreyard | Desktop app | Windows 11, 64-bit Linux | Fabric, with mods from Modrinth; no Forge yet | Yes, playit.gg built in | GPL-3.0, open source |
+| Oreyard | Desktop app | Windows 11, macOS, 64-bit Linux | Fabric, with mods from Modrinth; no Forge yet | Yes, playit.gg built in | GPL-3.0, open source |
 | [auto-mcs](https://github.com/macarooni-man/auto-mcs) | Desktop app | Windows, macOS, Linux, Docker | Yes, with a mod and modpack manager | Yes, playit.gg built in | GPL-3.0, open source |
 | [SquidServers](https://squidservers.com/) | Desktop app | Windows, macOS, Linux | Yes, modpacks too | Yes, playit.gg built in | Closed source, free app with paid extras |
 | [MCSS](https://www.mcserversoft.com/) | Desktop app | Windows only | Forge and Fabric | No, a manual playit.gg guide | Closed source, free |
@@ -32,14 +32,14 @@ All of them are free to use, and all but one make backups: MCSManager's docs sho
 
 ## Which one fits
 
-- **You want the most server types, mods and modpacks:** auto-mcs or SquidServers. Both are desktop apps with a lot of features and playit.gg built in, and both run on macOS too.
+- **You want the most server types, mods and modpacks:** auto-mcs or SquidServers. Both are desktop apps with a lot of features and playit.gg built in.
 - **You run several servers, or a server on a machine without a screen:** Crafty Controller or MCSManager on your own PC, Pterodactyl on a rented server.
 - **You're on Windows and want a classic, long-running app:** MCSS.
-- **You want one world for your friends, set up in a few clicks, on Windows or Linux:** that's what Oreyard is built for. See below.
+- **You want one world for your friends, set up in a few clicks, on Windows, Mac or Linux:** that's what Oreyard is built for. See below.
 
 ## What Oreyard does differently
 
-Oreyard is newer and does less than the big managers: Vanilla, Paper and Fabric (no Forge yet), mods and plugins from Modrinth only, and no macOS version yet. It's built around one question instead: are my friends playing?
+Oreyard is newer and does less than the big managers: Vanilla, Paper and Fabric (no Forge yet), and mods and plugins from Modrinth only. It's built around one question instead: are my friends playing?
 
 - **Friends are the main screen.** Who's here now, who came today, each friend's play time, and a chat you can answer from the app.
 - **It tells you why a friend can't join.** When someone is turned away, Oreyard shows who and why (not on the list, banned, server full) and can add them in one click. There's a check for "can my friends reach me" too.
@@ -48,13 +48,13 @@ Oreyard is newer and does less than the big managers: Vanilla, Paper and Fabric 
 - **No accounts, no panel to secure.** It's an app on your PC. Nothing to open to the internet but the game itself.
 - **Free and open source** under [GPL-3.0-or-later](https://github.com/oreyard/oreyard), with no paid plan.
 
-If you need Forge, CurseForge modpacks or macOS today, pick one of the others. Oreyard's own pages say what's coming in the [changelog](/changelog).
+If you need Forge or CurseForge modpacks today, pick one of the others. Oreyard's own pages say what's coming in the [changelog](/changelog).
 
 ## Questions
 
 ### What is the best free Minecraft server manager?
 
-It depends on what you need. For mods and many server types, auto-mcs and SquidServers are the most complete desktop apps. For several servers in a browser, Crafty Controller or MCSManager. For one world with friends on Windows or Linux, with friends joining from anywhere and backups by themselves, Oreyard is the simplest.
+It depends on what you need. For mods and many server types, auto-mcs and SquidServers are the most complete desktop apps. For several servers in a browser, Crafty Controller or MCSManager. For one world with friends on Windows, Mac or Linux, with friends joining from anywhere and backups by themselves, Oreyard is the simplest.
 
 ### Is there a Minecraft server manager with a GUI for Windows?
 

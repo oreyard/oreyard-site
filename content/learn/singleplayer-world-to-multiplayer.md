@@ -3,7 +3,7 @@ title: "Make a singleplayer Minecraft world multiplayer (Java, 2026)"
 description: "Yes, you can: copy your singleplayer world into a server and friends join with every build and item. Step by step for Minecraft Java, or in one click."
 short: Singleplayer to server
 keywords: turn singleplayer minecraft world into multiplayer, singleplayer world to server, minecraft world to server, how to put a minecraft world on a server, minecraft saves folder, level-name
-updated: 2026-12-25
+updated: 2026-12-28
 ---
 
 To turn a singleplayer Minecraft Java world into a multiplayer server, copy the world's folder from `.minecraft/saves` into your server's folder and set `level-name` in `server.properties` to that folder's name. The server must run the same Minecraft version as the world, or a newer one. Back the world up first. If you'd rather not do it by hand, Oreyard can bring a singleplayer world into a new server for you.
@@ -75,7 +75,7 @@ If you played the world with mods, a server without those same mods can't load t
 
 ## The easy way: with Oreyard
 
-Oreyard is a free app for Windows and Linux that runs a Minecraft Java server on your PC. It can make a server from a world you already have:
+Oreyard is a free app for Windows, Mac and Linux that runs a Minecraft Java server on your computer. It can make a server from a world you already have:
 
 1. Open Oreyard and go to **"Make your world"** (for another world, press the + in the sidebar).
 2. Next to **Name**, pick **"A world you have"** instead of **"A new world"**.

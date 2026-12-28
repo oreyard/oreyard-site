@@ -3,7 +3,7 @@ title: Minecraft server without port forwarding (2026)
 description: Let friends join your Minecraft server without port forwarding. Why router setup often fails, how a free relay like playit.gg works, and how Oreyard uses it.
 short: No port forwarding
 keywords: minecraft server without port forwarding, minecraft server no port forward, playit.gg minecraft, cgnat minecraft server, minecraft server different wifi, host minecraft server without router
-updated: 2026-12-16
+updated: 2026-12-28
 ---
 
 You can run a Minecraft server without port forwarding by using a relay: a free service like playit.gg gives you a public address and passes your friends' connections to your PC through a link your PC opens itself. You never touch your router, it works even when your internet provider blocks port forwarding, and players don't see your home's IP address. Oreyard sets this up for you with one button, "From anywhere".
@@ -24,7 +24,7 @@ Port forwarding is the classic way, and the [Minecraft Wiki explains it](https:/
 - **Every router is different.** The setting is named differently on each brand, and some internet providers lock it.
 - **CGNAT.** Many internet providers, and most mobile data, share one public address between many homes. Your router doesn't own a public address at all, so a rule on it has nothing to forward. Nothing you do at home can fix that.
 - **Your PC's local address changes.** The rule points at your PC's local address, like `192.168.1.20`. If the router gives your PC a new one, the rule quietly stops working.
-- **The firewall.** Windows or Linux may block Java even when the router is right.
+- **The firewall.** Windows, macOS or Linux may block Java even when the router is right.
 
 ## Why it can be risky
 
@@ -61,7 +61,7 @@ Keep both your server and the playit program running while friends play.
 
 ## How Oreyard does it: "From anywhere"
 
-Oreyard, a free app for Windows and Linux that runs a Minecraft Java server on your PC, has playit.gg built in. You don't install the playit program separately.
+Oreyard, a free app for Windows, Mac and Linux that runs a Minecraft Java server on your PC, has playit.gg built in. You don't install the playit program separately.
 
 1. Make your world in Oreyard (the [guide](/guide) shows how).
 2. Press **"From anywhere"** at the top.
