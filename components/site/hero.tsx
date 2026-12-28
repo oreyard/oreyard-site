@@ -10,7 +10,7 @@ import Shuffle from "@/components/Shuffle"
 import { Button } from "@/components/ui/button"
 import { OreyardWindow } from "@/components/site/app/window"
 import { GitHubIcon } from "@/components/site/brand"
-import { DownloadButton } from "@/components/site/download-button"
+import { DownloadButton, type Links } from "@/components/site/download-button"
 import { useReducedMotion } from "@/lib/browser"
 import { cn } from "@/lib/utils"
 import { site } from "@/lib/site"
@@ -19,7 +19,7 @@ import { ThemePick, TryTasks } from "@/components/site/try"
 type Props = {
   version: string
   releaseUrl: string
-  links: { windows?: string; linux?: string }
+  links: Links
 }
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)

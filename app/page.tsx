@@ -32,7 +32,7 @@ export const metadata = pageMeta({
 /** Dawn on the land at the top, night at the bottom: the page is a day in the world. */
 export default async function Home() {
   const { app } = await releases()
-  const links = { windows: asset(app, "Setup.exe")?.url, linux: asset(app, ".AppImage")?.url }
+  const links = { windows: asset(app, "Setup.exe")?.url, linux: asset(app, ".AppImage")?.url, mac: asset(app, ".dmg")?.url }
   return (
     <main>
       <JsonLd
@@ -53,6 +53,7 @@ export default async function Home() {
         linux={asset(app, ".AppImage")}
         deb={asset(app, ".deb")}
         rpm={asset(app, ".rpm")}
+        mac={asset(app, ".dmg")}
       />
       <Steps />
       <Features />

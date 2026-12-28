@@ -7,7 +7,7 @@ import Aurora from "@/components/Aurora"
 import ClickSpark from "@/components/ClickSpark"
 import GlowCursor from "@/components/GlowCursor"
 import PixelSnow from "@/components/PixelSnow"
-import { DownloadButton } from "@/components/site/download-button"
+import { DownloadButton, type Links } from "@/components/site/download-button"
 import { World } from "@/components/site/world"
 import { cn } from "@/lib/utils"
 
@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils"
  * Night on the land, the fire out. Northern lights move over the hills, snow falls in pixels, and
  * your cursor carries a little firelight. Reach for the button and morning comes.
  */
-export function Finale({ links }: { links: { windows?: string; linux?: string } }) {
+export function Finale({ links }: { links: Links }) {
   const [morning, setMorning] = useState(false)
   return (
     <section aria-label="Download Oreyard" className="relative isolate h-[100svh] min-h-[640px] overflow-hidden bg-[#070c14]">

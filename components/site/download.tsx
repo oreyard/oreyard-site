@@ -9,7 +9,7 @@ import RubberSegment from "@/components/RubberSegment"
 import StarBorder from "@/components/StarBorder"
 import { Button } from "@/components/ui/button"
 import { CopyCommand } from "@/components/site/copy-command"
-import { LinuxIcon, WindowsIcon } from "@/components/site/brand"
+import { AppleIcon, LinuxIcon, WindowsIcon } from "@/components/site/brand"
 import { useOs } from "@/lib/browser"
 import { day, megabytes, type Asset } from "@/lib/release"
 
@@ -23,6 +23,8 @@ type Props = {
   deb?: Asset
   /** Fedora, openSUSE. From 0.1.10. */
   rpm?: Asset
+  /** One file for Apple's chips and Intel. From 0.1.11; missing from a release whose Mac build failed. */
+  mac?: Asset
   /** Off on the Download page, whose header already says it. */
   heading?: boolean
 }
@@ -45,11 +47,22 @@ function Pill({ href, children }: { href?: string; children: React.ReactNode }) 
   )
 }
 
+type System = "windows" | "mac" | "linux"
+
+const SYSTEMS: Record<System, { label: string; name: string; Icon: typeof WindowsIcon; button: string }> = {
+  windows: { label: "Windows", name: "Windows", Icon: WindowsIcon, button: "Download the installer" },
+  mac: { label: "macOS", name: "Mac", Icon: AppleIcon, button: "Download the .dmg" },
+  linux: { label: "Linux", name: "Linux", Icon: LinuxIcon, button: "Download the AppImage" },
+}
+
 /** Sonora-style: the system on the left with one big button, every other way on the right. */
 export function Download(props: Props) {
   const os = useOs()
   const [tab, setTab] = useState<string | undefined>(undefined)
-  const shown = tab ?? (os === "windows" ? "windows" : "linux")
+  // The Mac only gets a tab when the release has its file.
+  const systems: System[] = props.mac ? ["windows", "mac", "linux"] : ["windows", "linux"]
+  const yours = os === "windows" || (os === "mac" && props.mac) ? os : "linux"
+  const shown = tab ?? yours
   const still = useReducedMotion()
   return (
     <section id="download" aria-labelledby="download-title" className="relative isolate scroll-mt-20 overflow-hidden">
@@ -68,10 +81,10 @@ export function Download(props: Props) {
           </h2>
           <RubberSegment
             aria-label="System"
-            items={[
-              { value: "windows", label: "Windows", icon: <WindowsIcon className="size-3.5" /> },
-              { value: "linux", label: "Linux", icon: <LinuxIcon className="size-3.5" /> },
-            ]}
+            items={systems.map((system) => {
+              const { label, Icon } = SYSTEMS[system]
+              return { value: system, label, icon: <Icon className="size-3.5" /> }
+            })}
             value={shown}
             onChange={setTab}
             size="md"
@@ -82,9 +95,9 @@ export function Download(props: Props) {
           />
         </div>
 
-        {(["windows", "linux"] as const).map((system) => {
-          const Icon = system === "windows" ? WindowsIcon : LinuxIcon
-          const app = system === "windows" ? props.windows : props.linux
+        {systems.map((system) => {
+          const { name, Icon, button } = SYSTEMS[system]
+          const app = system === "windows" ? props.windows : system === "mac" ? props.mac : props.linux
           return (
             <motion.div
               key={system}
@@ -100,7 +113,7 @@ export function Download(props: Props) {
                   <Icon className="size-7" />
                 </div>
                 <h3 className="mt-8 text-[clamp(1.8rem,3vw,2.5rem)] leading-tight font-medium tracking-[-0.03em]">
-                  Oreyard for {system === "windows" ? "Windows" : "Linux"}
+                  Oreyard for {name}
                 </h3>
                 <p className="mt-2 font-mono text-[12px] text-muted-foreground">
                   {props.version ? `v${props.version} · ${day(props.date)}` : "Newest version, from GitHub"}
@@ -121,7 +134,7 @@ export function Download(props: Props) {
                   >
                     <span className="flex h-12 items-center gap-2.5 px-6 text-[15px] font-medium">
                       <ArrowDownToLine className="size-[18px]" />
-                      {system === "windows" ? "Download the installer" : "Download the AppImage"}
+                      {button}
                     </span>
                   </StarBorder>
                   <Button asChild variant="ghost" size="lg" className="h-12 gap-1.5 rounded-full px-4 text-muted-foreground hover:text-foreground">
@@ -139,6 +152,15 @@ export function Download(props: Props) {
                         Show me
                       </a>
                     </>
+                  ) : system === "mac" ? (
+                    <>
+                      macOS 11 or newer, one file for Apple&rsquo;s chips and Intel. Open it and drag Oreyard to Applications. The
+                      first time, macOS won&rsquo;t open it, because it isn&rsquo;t signed by Apple: go to System Settings → Privacy
+                      &amp; Security and click Open Anyway.{" "}
+                      <a href="/download#mac-warning" data-track="mac-warning" className="text-foreground underline underline-offset-4">
+                        Show me
+                      </a>
+                    </>
                   ) : (
                     "64-bit Linux. Ubuntu, Debian, Mint: the .deb. Fedora, openSUSE: the .rpm. Any other: the AppImage, made runnable, then opened."
                   )}
@@ -150,6 +172,12 @@ export function Download(props: Props) {
                   <Row label="Installer">
                     <Pill href={app?.url}>
                       .exe <ArrowDownToLine className="size-3.5" />
+                    </Pill>
+                  </Row>
+                ) : system === "mac" ? (
+                  <Row label="Apple chips and Intel">
+                    <Pill href={app?.url}>
+                      .dmg <ArrowDownToLine className="size-3.5" />
                     </Pill>
                   </Row>
                 ) : (
@@ -193,9 +221,11 @@ export function Download(props: Props) {
                     Releases <ArrowUpRight className="size-3.5" />
                   </Pill>
                 </Row>
-                <Row label="macOS">
-                  <span className="text-[13px] text-muted-foreground">Not yet</span>
-                </Row>
+                {!props.mac && (
+                  <Row label="macOS">
+                    <span className="text-[13px] text-muted-foreground">Not in this version</span>
+                  </Row>
+                )}
               </div>
             </motion.div>
           )

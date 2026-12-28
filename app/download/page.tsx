@@ -27,6 +27,7 @@ const NEEDS: [string, string][] = [
 /** The files of a release worth listing, and what to call them. Older releases only have the first two. */
 const KINDS: [string, string][] = [
   ["Setup.exe", "Windows"],
+  [".dmg", "Mac"],
   [".AppImage", "AppImage"],
   [".deb", ".deb"],
   [".rpm", ".rpm"],
@@ -43,6 +44,8 @@ const COMMANDS: [string, string][] = [
 
 export default async function DownloadPage() {
   const [{ app }, all] = await Promise.all([releases(), history("oreyard/oreyard")])
+  // A release whose Mac build failed comes out without the .dmg: then the page doesn't offer one.
+  const mac = asset(app, ".dmg")
   return (
     <main>
       <JsonLd
@@ -61,6 +64,7 @@ export default async function DownloadPage() {
         linux={asset(app, ".AppImage")}
         deb={asset(app, ".deb")}
         rpm={asset(app, ".rpm")}
+        mac={mac}
       />
 
       <WindowsWarning version={app.version} releaseUrl={app.url} />
