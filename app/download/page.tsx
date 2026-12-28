@@ -10,15 +10,16 @@ import { breadcrumbs, graph, pageMeta, software } from "@/lib/seo"
 import { site } from "@/lib/site"
 
 export const metadata: Metadata = pageMeta({
-  title: "Download the free Minecraft server app for Windows and Linux",
-  description: "Download Oreyard, the free and open-source app that runs a Minecraft Java server on your PC. For Windows 11 and Linux. Friends join without port forwarding.",
+  title: "Download the free Minecraft server app for Windows, Mac and Linux",
+  description: "Download Oreyard, the free and open-source app that runs a Minecraft Java server on your computer. For Windows 11, macOS and Linux. Friends join without port forwarding.",
   path: "/download",
   image: "download",
-  keywords: ["download minecraft server", "minecraft server app", "minecraft server windows", "minecraft server linux", "free minecraft server"],
+  keywords: ["download minecraft server", "minecraft server app", "minecraft server windows", "minecraft server mac", "minecraft server linux", "free minecraft server"],
 })
 
 const NEEDS: [string, string][] = [
   ["Windows", "Windows 11, 64-bit. Windows 10 should work too, but hasn't been tested yet."],
+  ["Mac", "macOS 11 Big Sur or newer, on Apple's chips or Intel: one .dmg for both. A new version shows a button in the app that opens its download page."],
   ["Linux", "A 64-bit distribution from 2022 or newer: Ubuntu 22.04, Debian 12, Fedora 36 or later. The .deb and .rpm are installed on Ubuntu, Debian, Fedora and openSUSE, and the AppImage opened on Arch too, before each release goes out."],
   ["Java", "Nothing to install. Oreyard fetches a safe Java for your world by itself."],
   ["Internet", "To download Minecraft and Java the first time, and while friends who bought Minecraft play."],
@@ -53,7 +54,7 @@ export default async function DownloadPage() {
         data={graph(breadcrumbs([["Download", "/download"]]), software(app))}
       />
       <PageHeader eyebrow="DOWNLOAD" title="Get Oreyard.">
-        Free and open source, for Windows and Linux.{app.version && ` Version ${app.version}, from ${day(app.date)}.`}
+        Free and open source, for {mac ? "Windows, Mac and Linux" : "Windows and Linux"}.{app.version && ` Version ${app.version}, from ${day(app.date)}.`}
       </PageHeader>
 
       <Download
@@ -73,9 +74,9 @@ export default async function DownloadPage() {
 
       <div className="mx-auto grid max-w-6xl gap-20 px-5 pb-32 sm:px-8 lg:grid-cols-[1fr_1.4fr] lg:gap-24">
         <section aria-labelledby="needs">
-          <h2 id="needs" className="mb-8 text-[28px] font-semibold tracking-[-0.03em]">What your PC needs</h2>
+          <h2 id="needs" className="mb-8 text-[28px] font-semibold tracking-[-0.03em]">What your computer needs</h2>
           <dl className="divide-y divide-white/[0.07] border-y border-white/[0.07]">
-            {NEEDS.map(([what, text]) => (
+            {NEEDS.filter(([what]) => mac || what !== "Mac").map(([what, text]) => (
               <div key={what} className="grid gap-1 py-4 sm:grid-cols-[8rem_1fr] sm:gap-6">
                 <dt className="text-[14px] font-medium">{what}</dt>
                 <dd className="text-[14px] leading-relaxed text-muted-foreground">{text}</dd>
@@ -89,7 +90,7 @@ export default async function DownloadPage() {
           <p className="mb-8 max-w-lg text-[15px] leading-relaxed text-muted-foreground">
             Oreyard is also the <code className="font-mono text-foreground/90">oreyard</code> command, with nothing else to
             install. The Windows installer, the .deb and the .rpm put it in your terminal; the AppImage does once you&rsquo;ve
-            opened it. For servers without a screen, or if you like a terminal.
+            opened it{mac && "; on a Mac it’s inside the app"}. For servers without a screen, or if you like a terminal.
           </p>
           <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0b0f0d]">
             <div className="flex items-center gap-1.5 border-b border-white/[0.06] px-4 py-3">
@@ -106,6 +107,21 @@ export default async function DownloadPage() {
               ))}
             </ul>
           </div>
+          {mac && (
+            <div className="mt-6 max-w-lg text-[14px] leading-relaxed text-muted-foreground">
+              <p>
+                On a Mac, the command is the program inside the app. To type just{" "}
+                <code className="font-mono text-foreground/90">oreyard</code>, link it once in Terminal, with your Mac&rsquo;s password:
+              </p>
+              <pre className="mt-3 overflow-x-auto rounded-xl border border-white/[0.08] bg-[#0b0f0d] p-4 font-mono text-[12.5px] leading-relaxed whitespace-pre-wrap break-all text-foreground/90">
+                {"sudo mkdir -p /usr/local/bin\nsudo ln -s /Applications/Oreyard.app/Contents/MacOS/Oreyard /usr/local/bin/oreyard"}
+              </pre>
+              <p className="mt-3">
+                Or run it where it is:{" "}
+                <code className="font-mono break-all text-foreground/90">/Applications/Oreyard.app/Contents/MacOS/Oreyard --help</code>
+              </p>
+            </div>
+          )}
         </section>
       </div>
 
