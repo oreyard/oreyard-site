@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { Download } from "@/components/site/download"
 import { JsonLd } from "@/components/site/json-ld"
 import { PageHeader } from "@/components/site/page-header"
+import { MacWarning } from "@/components/site/mac-warning"
 import { WindowsWarning } from "@/components/site/windows-warning"
 import { asset, day, history, megabytes, releases } from "@/lib/release"
 import { breadcrumbs, graph, pageMeta, software } from "@/lib/seo"
@@ -68,6 +69,7 @@ export default async function DownloadPage() {
       />
 
       <WindowsWarning version={app.version} releaseUrl={app.url} />
+      {mac && <MacWarning version={app.version} releaseUrl={app.url} />}
 
       <div className="mx-auto grid max-w-6xl gap-20 px-5 pb-32 sm:px-8 lg:grid-cols-[1fr_1.4fr] lg:gap-24">
         <section aria-labelledby="needs">
