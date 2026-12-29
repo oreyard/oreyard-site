@@ -18,7 +18,7 @@ export function GET() {
     "",
     "## Main pages",
     "",
-    `- [Download](${site.url}/download): Oreyard for Windows and Linux (.exe, .deb, .rpm, AppImage), which is also the \`oreyard\` command.`,
+    `- [Download](${site.url}/download): Oreyard for Windows, Mac and Linux (.exe, .dmg, .deb, .rpm, AppImage), which is also the \`oreyard\` command.`,
     `- [Guide](${site.url}/guide): How to set up a world, add friends, play from anywhere and keep backups.`,
     `- [Questions](${site.url}/faq): ${plainQuestions().length} short answers about cost, friends, versions, mods, plugins and privacy.`,
     `- [Changelog](${site.url}/changelog): Every version, newest first.`,

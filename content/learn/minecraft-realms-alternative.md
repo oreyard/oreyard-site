@@ -3,7 +3,7 @@ title: "Minecraft Realms alternative for Java (free, 2026)"
 description: "A free Minecraft Realms alternative for Java: your own server on your PC, no $7.99 a month, up to 100 players, plugins and mods. Compared side by side."
 short: Realms alternative
 keywords: minecraft realms alternative, free realms alternative, free alternative to minecraft realms, realms alternative java, minecraft realms vs server, realms without paying
-updated: 2026-12-25
+updated: 2026-12-28
 ---
 
 Realms is Minecraft's own server service: for Java Edition it costs US$7.99 a month for you and up to 10 friends, and your world is always there. The free alternative is to run a real server on your own PC with an app like Oreyard: nothing to pay, up to 100 players, Paper plugins if you want them, and the world kept on your own disk. The catch is the same as with any server at home: the world is on only while your PC is on.
@@ -35,7 +35,7 @@ Checked on 15 December 2026.
 | Phone and console players | Realms for Bedrock is a separate service | Not yet; Java Edition only |
 | Where your world is kept | On Mojang's servers | A folder on your own disk |
 | Backups | Realms keeps backups of your world | After every stop if someone played, plus Back up now |
-| Systems | Inside Minecraft, on any PC | Windows 11 and 64-bit Linux |
+| Systems | Inside Minecraft, on any PC | Windows 11, macOS 11 or newer, 64-bit Linux |
 
 ## Where Realms is better
 
@@ -72,7 +72,7 @@ More in [turning a single-player world into a multiplayer one](/learn/singleplay
 
 **Keep Realms if** your friends play while your PC is off, nobody in your group has a PC that can stay on, or paying a little each month to never think about it is fine.
 
-**Use Oreyard if** you'd rather not pay every month, you play together in the evenings while your PC is on anyway, you want plugins or more than 10 friends, and you play Java Edition on Windows or Linux.
+**Use Oreyard if** you'd rather not pay every month, you play together in the evenings while your PC is on anyway, you want plugins or more than 10 friends, and you play Java Edition on Windows, Mac or Linux.
 
 If you want to see every option, free and paid, read [free Minecraft server hosting compared](/learn/free-minecraft-server-hosting).
 
@@ -80,7 +80,7 @@ If you want to see every option, free and paid, read [free Minecraft server host
 
 ### Is there a free alternative to Minecraft Realms?
 
-Yes. You can run a real Minecraft server on your own PC for free. Oreyard is a free, open-source app that does this for Java Edition on Windows and Linux, and friends join from anywhere without port forwarding. The difference from Realms: the world is on only while your PC is on.
+Yes. You can run a real Minecraft server on your own PC for free. Oreyard is a free, open-source app that does this for Java Edition on Windows, Mac and Linux, and friends join from anywhere without port forwarding. The difference from Realms: the world is on only while your PC is on.
 
 ### How much does Minecraft Realms cost?
 

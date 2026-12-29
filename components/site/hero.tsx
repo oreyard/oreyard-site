@@ -10,7 +10,7 @@ import Shuffle from "@/components/Shuffle"
 import { Button } from "@/components/ui/button"
 import { OreyardWindow } from "@/components/site/app/window"
 import { GitHubIcon } from "@/components/site/brand"
-import { DownloadButton } from "@/components/site/download-button"
+import { DownloadButton, type Links } from "@/components/site/download-button"
 import { useReducedMotion } from "@/lib/browser"
 import { cn } from "@/lib/utils"
 import { site } from "@/lib/site"
@@ -19,7 +19,7 @@ import { ThemePick, TryTasks } from "@/components/site/try"
 type Props = {
   version: string
   releaseUrl: string
-  links: { windows?: string; linux?: string }
+  links: Links
 }
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
@@ -48,7 +48,7 @@ function Words({ version, releaseUrl, links }: Props) {
       </div>
 
       <p className="mt-4 max-w-[34rem] text-[15px] leading-relaxed text-balance text-foreground/70 sm:mt-5 sm:text-[17px]">
-        Oreyard is a free Minecraft server app for Windows and Linux. It runs a world for your friends on your own PC: one
+        Oreyard is a free Minecraft server app for Windows, Mac and Linux. It runs a world for your friends on your own PC: one
         click to start it, one address to share, no port forwarding, and everyone round the same fire.
       </p>
 
@@ -66,7 +66,7 @@ function Words({ version, releaseUrl, links }: Props) {
       {/* Not on phones: there it would sit on the people. */}
       <div className="hidden sm:block">
         <Shuffle
-          text="FREE · LINUX & WINDOWS · GPL-3.0"
+          text="FREE · WINDOWS, MAC & LINUX · GPL-3.0"
           tag="p"
           className="mt-6 font-pixel text-[12px] tracking-[0.12em] text-foreground/55"
           shuffleTimes={2}

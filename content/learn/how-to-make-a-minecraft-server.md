@@ -3,7 +3,7 @@ title: How to make a Minecraft server (Java Edition, 2026)
 description: How to make a Minecraft Java server for free on your own PC, step by step. The easy way with Oreyard, or by hand with server.jar, eula.txt and ports.
 short: Make a Minecraft server
 keywords: how to make a minecraft server, mc server, make a minecraft server for free, minecraft server on pc, minecraft java server, host a minecraft server
-updated: 2026-12-25
+updated: 2026-12-28
 ---
 
 To make a Minecraft Java server for free, you run Minecraft's server program on your own PC and give your friends its address. You can do it by hand with the official `server.jar` from minecraft.net, or let a free app like Oreyard set it up for you. Either way, the world is on while your PC is on, and your friends join through Multiplayer.
@@ -32,9 +32,9 @@ The rest of this page is about the third way: a server on your own PC.
 
 ## The easy way: with Oreyard
 
-Oreyard is a free, open-source app for Windows and Linux that does all the server steps for you. It does not work on macOS, and for mods it runs Fabric (not Forge).
+Oreyard is a free, open-source app for Windows, Mac and Linux that does all the server steps for you. For mods it runs Fabric (not Forge).
 
-1. **Download Oreyard** from the [download page](/download) and install it. On Windows, the installer is not signed yet, so Windows may say it protected your PC. Click **More info**, then **Run anyway**. On Linux, open the .deb (Ubuntu, Debian, Mint) or the .rpm (Fedora, openSUSE), or allow the AppImage to run and double-click it.
+1. **Download Oreyard** from the [download page](/download) and install it. On Windows, the installer is not signed yet, so Windows may say it protected your PC. Click **More info**, then **Run anyway**. On a Mac, open the .dmg and drag Oreyard to Applications; the first time, macOS won't open it because it isn't signed by Apple, so go to **System Settings → Privacy & Security** and click **Open Anyway**. On Linux, open the .deb (Ubuntu, Debian, Mint) or the .rpm (Fedora, openSUSE), or allow the AppImage to run and double-click it.
 2. **Tell it your Minecraft name.** The first time, Oreyard asks **"What's your Minecraft name?"**. You become the world's admin and the first player on its list.
 3. **Make your world.** On the **"Make your world"** screen, give it a **Name** and pick **"A new world"** or **"A world you have"** (one of your single-player worlds, see [singleplayer world to multiplayer](/learn/singleplayer-world-to-multiplayer)).
 4. **Answer "Does everyone own Minecraft?"** Pick **"Yes, everyone"** if all your friends bought the game. Pick **"Some use TLauncher"** if some play without a bought copy. In that mode, names aren't checked, so share the address only with friends.

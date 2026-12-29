@@ -86,6 +86,12 @@ export default function GuidePage() {
               <Ui>More info</Ui> and then <Ui>Run anyway</Ui>. It installs just for you; no administrator needed.
             </li>
             <li>
+              <strong>Mac:</strong> open the <code>.dmg</code> and drag Oreyard to Applications. The first time, macOS
+              won&apos;t open it, because it isn&apos;t signed by Apple: go to <Ui>System Settings</Ui> →{" "}
+              <Ui>Privacy &amp; Security</Ui> and click <Ui>Open Anyway</Ui> (
+              <Link href="/download#mac-warning">how it looks</Link>).
+            </li>
+            <li>
               <strong>Ubuntu, Debian, Linux Mint, Pop!_OS:</strong> open the <code>.deb</code> to install it.
             </li>
             <li>

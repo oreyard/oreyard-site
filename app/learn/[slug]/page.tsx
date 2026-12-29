@@ -84,8 +84,8 @@ export default async function LearnArticle({ params }: { params: Promise<{ slug:
             </p>
             <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
               {hindi
-                ? "Windows और Linux के लिए। एक क्लिक में शुरू, एक address से दोस्त कहीं से भी जुड़ें।"
-                : "For Windows and Linux. One click starts it, one address lets friends in from anywhere, and every game is backed up."}
+                ? "Windows, Mac और Linux के लिए। एक क्लिक में शुरू, एक address से दोस्त कहीं से भी जुड़ें।"
+                : "For Windows, Mac and Linux. One click starts it, one address lets friends in from anywhere, and every game is backed up."}
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/download" className="inline-flex h-10 items-center rounded-full bg-primary px-5 text-[14px] font-medium text-primary-foreground transition hover:brightness-110">

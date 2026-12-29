@@ -35,7 +35,7 @@ event with two details costs three), so there are few of them.
 
 | Event | Fires when | Details | Code |
 | --- | --- | --- | --- |
-| `download` | A link to a file in a GitHub release is clicked | `system`: `windows`, `linux` or `other`; `version`: like `0.1.6`; `button` when it has a name | `components/site/count-links.tsx` |
+| `download` | A link to a file in a GitHub release is clicked | `system`: `windows`, `linux`, `mac` or `other`; `version`: like `0.1.6`; `file`: `appimage`, `deb`, `rpm` or `dmg`, when it's one of those (Umami only); `button` when it has a name | `components/site/count-links.tsx` |
 | `outbound` | Any other link to another site is clicked | `to`: the site and the first two parts of the path, like `github.com/oreyard/oreyard`; `button` when it has a name | `components/site/count-links.tsx` |
 | `click` | A named button or link inside the site is clicked | `button`: its name (below) | `components/site/count-links.tsx` |
 | `demo-task` | A task in the copy of the app is done the first time | `task`: `chat`, `friend`, `backup`, `anywhere`, `stop` or `theme` | `components/site/try.tsx` |
@@ -63,6 +63,7 @@ Name a new button with a `data-track` attribute, lowercase words joined by `-`, 
 | `home-all-guides` | "All guides" on the home page |
 | `home-compare` | A comparison link ("Using something else?") under the home page's guides |
 | `windows-warning` | "Show me" under the Windows download button, to the help for Windows' warning |
+| `mac-warning` | "Show me" under the Mac download button, to the help for macOS's first-open message |
 | `home-all-questions` | "All questions" under the home page's FAQ |
 | `faq-ask-github` | "GitHub" in "Ask on Discord or GitHub" beside the home page's FAQ |
 | `faq-ask-discord` | "Discord" in the same line |

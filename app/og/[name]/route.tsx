@@ -15,7 +15,7 @@ export const dynamicParams = false
 
 const PAGES: Record<string, [eyebrow: string, title: string]> = {
   home: ["FREE · WINDOWS & LINUX", "A free Minecraft server for your friends, on your own PC."],
-  download: ["DOWNLOAD", "Get Oreyard for Windows and Linux. Free."],
+  download: ["DOWNLOAD", "Get Oreyard for Windows, Mac and Linux. Free."],
   guide: ["GUIDE", "Set up a Minecraft server for your friends."],
   faq: ["QUESTIONS", "Hosting Minecraft for friends, answered."],
   changelog: ["CHANGELOG", "What's new in each version of Oreyard."],

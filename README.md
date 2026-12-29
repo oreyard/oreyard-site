@@ -43,7 +43,7 @@ By hand from this PC: `npm run deploy`. `npm run deploy` first empties Next.js's
 | Page | What it is |
 |---|---|
 | `/` | Home: the app copy, how it works, features, guides, questions |
-| `/download` | Windows and Linux downloads, what a PC needs, the command line, every version |
+| `/download` | Windows, Mac and Linux downloads, what a PC needs, the command line, every version |
 | `/learn` | Guides about Minecraft servers (one page each, from `content/learn/`) |
 | `/guide` | How to use Oreyard, from installing to closing it |
 | `/faq` | Every question and answer |

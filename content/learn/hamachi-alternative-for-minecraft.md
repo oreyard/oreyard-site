@@ -3,10 +3,10 @@ title: "Hamachi alternative for Minecraft (no VPN for friends)"
 description: "A Hamachi alternative for Minecraft: Hamachi, Radmin VPN, ZeroTier and Tailscale compared with a relay address friends join without installing anything."
 short: Hamachi alternative
 keywords: hamachi alternative for minecraft, hamachi alternative, radmin vpn minecraft, zerotier minecraft server, tailscale minecraft server, minecraft lan over internet, play minecraft lan on different networks, hamachi minecraft not working
-updated: 2026-12-16
+updated: 2026-12-28
 ---
 
-Hamachi, Radmin VPN, ZeroTier and Tailscale all make a private network, so you and your friends seem to be on the same Wi-Fi. They work for Minecraft, but every friend has to install the same program and join your network, and the free plans limit how many can. The alternative is a relay address: your friends type one address into Minecraft and install nothing. Oreyard, a free app for Windows and Linux, runs a Minecraft Java server on your PC and gives it such an address with one button.
+Hamachi, Radmin VPN, ZeroTier and Tailscale all make a private network, so you and your friends seem to be on the same Wi-Fi. They work for Minecraft, but every friend has to install the same program and join your network, and the free plans limit how many can. The alternative is a relay address: your friends type one address into Minecraft and install nothing. Oreyard, a free app for Windows, Mac and Linux, runs a Minecraft Java server on your PC and gives it such an address with one button.
 
 ## Why people look for a Hamachi alternative
 
@@ -28,7 +28,7 @@ Checked on 15 December 2026, on each tool's own website.
 | [ZeroTier](https://www.zerotier.com/pricing/) | Yes | 10 devices, one network, non-commercial use | Windows, macOS, Linux, phones |
 | [Tailscale](https://tailscale.com/pricing) | Yes | Up to 6 users, or share one machine with friends | Windows, macOS, Linux, phones |
 | A relay like [playit.gg](https://playit.gg/) | No, only the host | 4 ports; one Minecraft world needs one | Host's PC; friends just use Minecraft |
-| Oreyard (relay built in) | No, only the host | Free and open source, up to 100 players | Host: Windows 11 or 64-bit Linux |
+| Oreyard (relay built in) | No, only the host | Free and open source, up to 100 players | Host: Windows 11, macOS 11 or newer, or 64-bit Linux |
 
 Free plans change. ZeroTier's free plan, for example, went from 25 devices in 2024 to 10 today, so check before you count on a number.
 
@@ -71,7 +71,7 @@ For every other way to play together, see [play Minecraft Java with friends](/le
 
 ### What is the best Hamachi alternative for Minecraft?
 
-If you want your friends to install nothing, a relay address is the easiest: they type one address into Minecraft. Oreyard gives your server such an address with one button, for free, on Windows and Linux. If you prefer a virtual LAN, Radmin VPN is free with no small limit but only runs on Windows, and ZeroTier and Tailscale run everywhere but have member limits on their free plans.
+If you want your friends to install nothing, a relay address is the easiest: they type one address into Minecraft. Oreyard gives your server such an address with one button, for free, on Windows, Mac and Linux. If you prefer a virtual LAN, Radmin VPN is free with no small limit but only runs on Windows, and ZeroTier and Tailscale run everywhere but have member limits on their free plans.
 
 ### Is Hamachi still free?
 
